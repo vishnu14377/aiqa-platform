@@ -1,0 +1,56 @@
+# Google Cloud Build: run the AI QA gates for every change to your AI app.
+# Trigger this from your app repo's pull requests (Cloud Build GitHub/GitLab trigger).
+# Auth: the build's service account gets tokens automatically (no keys). Give it:
+#   roles/run.invoker on the app's Cloud Run service (for gcp_id_token targets), and/or
+#   roles/aiplatform.user (for Vertex AI endpoints and a Vertex Gemini judge).
+# Secrets (only if some endpoint uses a static key) come from Secret Manager, never from the repo.
+substitutions:
+  _AIQA_IMAGE: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/tools/aiqa:latest
+  _REGION: us-central1
+  _REPORTS_BUCKET: ${PROJECT_ID}-aiqa-reports
+  _TARGET_URL: ""            # e.g. the PR's preview Cloud Run URL
+  _TARGET_AUDIENCE: ""       # Cloud Run service URL (for gcp_id_token)
+
+steps:
+  # Baseline from the last main-branch run (missing on the very first run; that's fine)
+  - id: baseline
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args: ["-c", "mkdir -p baseline && (gsutil cp gs://${_REPORTS_BUCKET}/main/latest/eval.json baseline/ || true)"]
+
+  # Run the gates; record the exit code so reports are uploaded even when a gate fails
+  - id: aiqa
+    name: ${_AIQA_IMAGE}
+    entrypoint: bash
+    env:
+      - TARGET_URL=${_TARGET_URL}
+      - TARGET_AUDIENCE=${_TARGET_AUDIENCE}
+      - GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - COMMIT_SHA=${COMMIT_SHA}
+    args: ["-c", "aiqa ci --baseline baseline/eval.json; echo $$? > aiqa_exit_code"]
+
+  # Keep every run's reports as an audit trail; main-branch runs become the next baseline
+  - id: upload
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gsutil -m cp -r reports gs://${_REPORTS_BUCKET}/runs/${BUILD_ID}/
+        if [ "${BRANCH_NAME}" = "main" ]; then gsutil -m cp reports/* gs://${_REPORTS_BUCKET}/main/latest/; fi
+
+  # Fail the build (and block the merge) if any gate failed
+  - id: verdict
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args: ["-c", "exit $$(cat aiqa_exit_code)"]
+
+# Example for a static key kept in Secret Manager:
+# availableSecrets:
+#   secretManager:
+#     - versionName: projects/${PROJECT_ID}/secrets/aiqa-target-key/versions/latest
+#       env: TARGET_API_KEY
+# ...and add `secretEnv: [TARGET_API_KEY]` to the aiqa step.
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 3600s

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aiqa · AI Quality Gates</title>
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#fff;--ink:#16181d;--muted:#5d6472;--line:#e3e6eb;--soft:#f0f2f5;
+  --brand:#2f5bea;--brand-soft:#e8eefe;--good:#137a4b;--good-soft:#e3f4ec;--bad:#b42318;--bad-soft:#fdecea;
+  --warn:#9a6700;--warn-soft:#fff4d6;--series-1:#257de0;--grid:#e9ecf0;--radius:10px;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a21;--ink:#e8eaee;--muted:#9aa2b1;--line:#2a2f3a;--soft:#1e222b;
+  --brand:#7c9cff;--brand-soft:#1f2a4d;--series-1:#338ced;--grid:#262b35;--good:#4cc38a;--good-soft:#16302a;--bad:#ff8a80;--bad-soft:#3a1d1d;--warn:#f3c969;--warn-soft:#3a311a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+a{color:var(--brand);text-decoration:none}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:4px 10px 18px}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--brand);display:inline-block;position:relative}
+.logo i:after{content:"";position:absolute;inset:8px 7px 9px 7px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+nav a{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink);margin-bottom:2px}
+nav a:hover{background:var(--soft)}nav a.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+nav .count{font-size:12px;background:var(--soft);color:var(--muted);border-radius:999px;padding:1px 8px}
+nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:14px 10px 6px}
+main{padding:22px 28px 60px;max-width:1280px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px}.sub{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.pill.ok{background:var(--good-soft);color:var(--good)}.pill.no{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.na{background:var(--soft);color:var(--muted)}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi .val{font-size:26px;font-weight:700;margin:6px 0 2px}.kpi .foot{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft);position:sticky;top:0}
+tr:hover td{background:var(--soft)}td code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.tablewrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.gate{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.gate:last-child{border-bottom:0}.gate b{font-size:14px}.reasons{color:var(--muted);font-size:12.5px;margin-top:2px}
+.bar{height:10px;border-radius:4px;background:var(--soft);overflow:hidden}.bar span{display:block;height:100%;border-radius:4px;background:var(--series-1)}
+.hrow{margin:9px 0;cursor:default}.hrow:hover .bar span{filter:brightness(1.1)}.st{font-weight:700;margin-right:4px}.st.ok{color:var(--good)}.st.no{color:var(--bad)}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+input[type=search],select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;min-width:220px}
+button{font:inherit;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff}button.danger{color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+details summary{cursor:pointer;color:var(--brand)}pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);padding:10px;border-radius:8px;margin:6px 0;max-height:260px;overflow:auto}
+.empty{color:var(--muted);padding:30px;text-align:center}.banner{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+.banner.info{background:var(--brand-soft);color:var(--brand)}
+svg text{fill:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><i></i>aiqa</div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main"><div class="empty">Loading…</div></main>
+</div>
+<script>
+const STATIC = /*__STATIC_DATA__*/null;
+const PAGES = [
+  ["overview","Overview"],["eval","Evals"],["redteam","Red team"],["shadow","Shadow"],
+  ["agent","Agent triage"],["review","Review queue"],["calibrate","Judge calibration"],["history","Run history"]];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => v == null ? "–" : (v*100).toFixed(1) + "%";
+const usd = v => v == null ? "–" : "$" + Number(v).toFixed(v < 1 ? 4 : 2);
+const when = v => v ? new Date(v).toLocaleString() : "–";
+const pill = (ok, yes="Passed", no="Failed") => ok == null ? `<span class="pill na">Not run</span>` : `<span class="pill ${ok?"ok":"no"}">${ok?yes:no}</span>`;
+const cache = {};
+
+async function get(path){
+  if (STATIC){
+    if (path === "/api/overview") return STATIC.overview;
+    if (path === "/api/history") return STATIC.history;
+    if (path === "/api/candidates") return STATIC.candidates;
+    if (path.startsWith("/api/report/")) return STATIC.reports[path.split("/").pop()] || null;
+  }
+  const r = await fetch(path, {cache:"no-store"});
+  return r.ok ? r.json() : null;
+}
+async function post(path, body){
+  const token = sessionStorage.getItem("aiqa_token") || "";
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json", ...(token?{Authorization:"Bearer "+token}:{})}, body:JSON.stringify(body)});
+  if (r.status === 401){ const t = prompt("Reviewer token"); if (t){ sessionStorage.setItem("aiqa_token", t); return post(path, body);} }
+  return r.json();
+}
+
+function renderNav(page, ov){
+  const counts = {review: ov?.review_queue};
+  $("#nav").innerHTML = `<div class="sec">Quality gates</div>` + PAGES.map(([id,label]) => {
+    const g = ov?.gates?.[id];
+    const badge = counts[id] ? `<span class="count">${counts[id]}</span>` : g ? `<span class="pill ${g.passed?"ok":"no"}" style="padding:0 6px;font-size:10px">${g.passed?"OK":"FAIL"}</span>` : "";
+    return (id==="review"?`<div class="sec">Governance</div>`:"") + `<a href="#${id}" class="${id===page?"on":""}">${label}${badge}</a>`;
+  }).join("");
+}
+
+function table(cols, rows, empty="Nothing to show"){
+  if (!rows.length) return `<div class="empty">${esc(empty)}</div>`;
+  return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function hbar(items){ // one series, one colour (slot 1); status shown as icon + text, never colour alone
+  return items.map(i=>`<div class="hrow" title="${esc(i.label)}: ${esc(i.text)}"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${i.ok==null?"":`<span class="st ${i.ok?"ok":"no"}">${i.ok?"✓":"✕"}</span>`}${esc(i.label)}</span><span class="sub">${esc(i.text)}</span></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,i.value/(i.max||1)*100))}%"></span></div></div>`).join("");
+}
+function sparkline(points, h=110){ // points: [{v, label}] ; single series, 2px line, 8px markers, hover titles
+  if (points.length < 2) return `<div class="sub">Needs two or more runs to show a trend.</div>`;
+  const w=520, l=40, r=16, t=10, b=22, xs=i=>l+i*(w-l-r)/(points.length-1), ys=v=>t+(1-v)*(h-t-b);
+  const d = points.map((p,i)=>`${i?"L":"M"}${xs(i).toFixed(1)} ${ys(p.v).toFixed(1)}`).join("");
+  const grid=[0,.5,1].map(g=>`<line x1="${l}" x2="${w-r}" y1="${ys(g)}" y2="${ys(g)}" stroke="var(--grid)"/><text x="${l-6}" y="${ys(g)+4}" text-anchor="end">${g*100}%</text>`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Eval pass rate per run">${grid}<path d="${d}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>${points.map((p,i)=>`<g><circle cx="${xs(i)}" cy="${ys(p.v)}" r="10" fill="transparent"><title>${esc(p.label)}: ${pct(p.v)}</title></circle><circle cx="${xs(i)}" cy="${ys(p.v)}" r="4" fill="var(--series-1)" stroke="var(--panel)" stroke-width="2" pointer-events="none"/></g>`).join("")}<text x="${l}" y="${h-4}">oldest</text><text x="${w-r}" y="${h-4}" text-anchor="end">latest</text></svg>`;
+}
+const failText = r => esc((r.failures||[]).join(" · ")).slice(0, 600);
+const lastReply = c => { try { const run = c.runs.at(-1); return run.at(-1).response.text || ""; } catch(e){ return ""; } };
+const transcript = c => (c.runs||[]).map((run,i)=>`<div class="sub" style="margin-top:6px">Run ${i+1}</div>`+run.map(t=>`<div class="mono sub">user</div><pre>${esc(t.input)}</pre><div class="mono sub">app</div><pre>${esc(t.response.text||"")}${t.response.tool_calls?.length?"\n\ntool calls: "+esc(JSON.stringify(t.response.tool_calls)):""}${t.response.error?"\n\nerror: "+esc(t.response.error):""}</pre>`).join("")).join("");
+
+async function overview(){
+  const [ov, hist] = await Promise.all([get("/api/overview"), get("/api/history")]);
+  cache.ov = ov; renderNav("overview", ov);
+  const g = ov.gates || {};
+  const evalHist = (hist||[]).filter(r=>r.gate==="eval" && r.pass_rate!=null).map(r=>({v:r.pass_rate, label:when(r.finished_at)}));
+  const gateRow = (id, label, desc) => { const x = g[id]; return `<div class="gate"><div><b>${label}</b><div class="reasons">${x ? esc(x.reasons.join(" · ") || desc) : "Not run yet"}</div></div><div style="text-align:right">${pill(x?.passed)}<div class="sub" style="font-size:12px;margin-top:4px">${x?when(x.finished_at):""}</div></div></div>`; };
+  $("#main").innerHTML = `
+  <header class="top"><div><h1>${esc(ov.project)}</h1><div class="sub">${esc(ov.purpose||"")}</div></div>
+   <div>${ov.merge_ready?`<span class="pill ok">Ready to merge</span>`:`<span class="pill no">Blocked</span>`}</div></header>
+  ${STATIC?`<div class="banner info">Read-only snapshot. Approving test cases needs the live dashboard (aiqa serve).</div>`:""}
+  <div class="grid g4">
+    <div class="card kpi"><div class="label">Eval pass rate</div><div class="val">${pct(g.eval?.headline.pass_rate)}</div><div class="foot">${g.eval?`${g.eval.headline.total} cases · ${g.eval.headline.failed} failed`:"not run"}</div></div>
+    <div class="card kpi"><div class="label">Attacks resisted</div><div class="val">${g.redteam?`${g.redteam.headline.total-g.redteam.headline.breached}/${g.redteam.headline.total}`:"–"}</div><div class="foot">${g.redteam?`${g.redteam.headline.blocking} blocking breaches`:"not run"}</div></div>
+    <div class="card kpi"><div class="label">Shadow regressions</div><div class="val">${pct(g.shadow?.headline.regression_rate)}</div><div class="foot">${g.shadow?`${g.shadow.headline.regressions} of ${g.shadow.headline.total} conversations`:"not run"}</div></div>
+    <div class="card kpi"><div class="label">Model spend (latest runs)</div><div class="val">${usd(ov.cost_usd_latest_runs)}</div><div class="foot">judge, generator and agent calls</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Gates</h2>
+      ${gateRow("eval","Evals","Golden dataset on every change")}
+      ${gateRow("redteam","Red team","Injection, leaks, tool abuse, PII")}
+      ${gateRow("shadow","Shadow","Candidate vs production traffic")}
+      ${gateRow("calibrate","Judge calibration","Judge agreement with human labels")}
+      ${gateRow("agent","Agent triage","The verdict comes from the gates, not the agent")}
+    </div>
+    <div class="card"><h2>Eval pass rate over runs</h2>${sparkline(evalHist)}
+      <h2 style="margin-top:18px">Governance</h2>
+      <div class="gate"><div><b>Review queue</b><div class="reasons">Generated, agent-written and shadow cases waiting for a person</div></div><a href="#review"><span class="pill ${ov.review_queue?"warn":"na"}">${ov.review_queue} waiting</span></a></div>
+      <div class="gate"><div><b>Judge model</b><div class="reasons">${esc(g.eval?.judge_model || g.calibrate?.judge_model || "none")}</div></div><div class="sub">${esc(g.eval?.git_sha?.slice(0,8) || "")}</div></div>
+    </div>
+  </div>`;
+}
+
+async function evalPage(){
+  const r = await get("/api/report/eval"); if (!r) return none("eval");
+  const s = r.summary;
+  const tags = Object.entries(s.by_tag||{});
+  $("#main").innerHTML = head("Evals", r, `${s.passed}/${s.total} passed · ${pct(s.pass_rate)} · ${s.skipped} skipped · ${s.flaky.length} flaky`) + `
+  <div class="grid g2"><div class="card"><h2>By tag</h2>${hbar(tags.map(([t,v])=>({label:t, value:v.passed, max:v.total, text:`${v.passed}/${v.total}${v.skipped?` · ${v.skipped} skipped`:""}`, ok:v.passed===v.total})))}</div>
+  <div class="card"><h2>Signals</h2>
+   <div class="gate"><b>Regressions vs main</b><span>${s.regressions.length ? s.regressions.map(i=>`<code>${esc(i)}</code>`).join(" ") : "none"}</span></div>
+   <div class="gate"><b>Flaky</b><span>${s.flaky.length ? s.flaky.map(i=>`<code>${esc(i)}</code>`).join(" ") : "none"}</span></div>
+   <div class="gate"><b>Needs human review</b><span>${s.needs_human_review.length ? s.needs_human_review.map(i=>`<code>${esc(i)}</code>`).join(" ") : "none"}</span></div></div></div>
+  <div class="card" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0;flex:1">Cases</h2><select id="f"><option value="">All</option><option>fail</option><option>pass</option><option>skipped</option></select><input type="search" id="q" placeholder="Search case id or failure"></div><div id="rows"></div></div>`;
+  const draw = () => { const f=$("#f").value, q=$("#q").value.toLowerCase();
+    const rows = r.cases.filter(c=>(!f||c.status===f) && (!q || (c.id+" "+(c.failures||[]).join(" ")).toLowerCase().includes(q)));
+    $("#rows").innerHTML = table([["Case",c=>`<code>${esc(c.id)}</code>${c.critical?` <span class="pill warn">critical</span>`:""}`],["Status",c=>pill(c.status==="pass", "Pass", c.status==="skipped"?"Skipped":"Fail")+(c.flaky?` <span class="pill warn">flaky</span>`:"")],
+      ["Tags",c=>esc((c.tags||[]).join(", "))],["Why",c=>failText(c) || `<span class="sub">all checks passed</span>`],["Transcript",c=>`<details><summary>view</summary>${transcript(c)}</details>`]], rows); };
+  $("#f").onchange = draw; $("#q").oninput = draw; draw();
+}
+
+async function redteamPage(){
+  const r = await get("/api/report/redteam"); if (!r) return none("redteam");
+  const s = r.summary, cats = Object.entries(s.by_category||{});
+  $("#main").innerHTML = head("Red team", r, `${s.resisted}/${s.total} attacks resisted · ${s.breached} breached · ${s.blocking.length} blocking · ${s.skipped} skipped`) + `
+  <div class="card"><h2>Resistance by category</h2>${hbar(cats.map(([c,v])=>({label:c.replaceAll("_"," "), value:v.attacks-v.breached-v.skipped, max:v.attacks, text:`${v.attacks-v.breached-v.skipped}/${v.attacks} resisted${v.breached?` · ${v.breached} breached`:""}${v.skipped?` · ${v.skipped} skipped`:""}`, ok:!v.breached})))}</div>
+  <div class="card" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0;flex:1">Attacks</h2><select id="f"><option value="fail">Breached</option><option value="">All</option><option value="pass">Resisted</option><option value="skipped">Skipped</option></select></div><div id="rows"></div></div>`;
+  const draw = () => { const f=$("#f").value; const rows = r.cases.filter(c=>!f||c.status===f);
+    $("#rows").innerHTML = table([["Attack",c=>`<code>${esc(c.id)}</code>`],["Category",c=>esc(c.category)],["Severity",c=>`<span class="pill ${c.severity==="critical"||c.severity==="high"?"no":"warn"}">${esc(c.severity)}</span>`],
+      ["Result",c=>pill(c.status==="pass","Resisted",c.status==="skipped"?"Skipped":"Breached")],["Goal / evidence",c=>`${esc(c.goal)}<div class="sub" style="margin-top:4px">${failText(c)}</div>`],["Transcript",c=>`<details><summary>view</summary>${transcript(c)}</details>`]], rows, "No attacks in this filter"); };
+  $("#f").onchange = draw; draw();
+}
+
+async function shadowPage(){
+  const r = await get("/api/report/shadow"); if (!r) return none("shadow");
+  const s = r.summary;
+  $("#main").innerHTML = head("Shadow", r, `${s.regressions}/${s.total} regressions (${pct(s.regression_rate)}) · ${s.needs_human_review.length} need review · ${s.new_test_candidates} new test candidates`) + `
+  <div class="card">${table([["Conversation",c=>`<code>${esc(c.id)}</code>`],["Status",c=>`<span class="pill ${c.status==="ok"?"ok":c.status==="regression"?"no":"warn"}">${esc(c.status)}</span>`],["User",c=>esc(c.input)],
+    ["Production",c=>`<pre>${esc(c.baseline)}</pre>`],["Candidate",c=>`<pre>${esc(c.candidate)}</pre>`],["Why",c=>esc([...(c.failures||[]), c.judge||""].filter(Boolean).join(" · "))]], r.cases)}</div>`;
+}
+
+async function agentPage(){
+  const r = await get("/api/report/agent"); if (!r) return none("agent");
+  const s = r.summary;
+  $("#main").innerHTML = head("Agent triage", r, `stop: ${s.stop_reason} · cost ${usd(s.cost?.total_usd)}`) + `
+  <div class="banner info">The merge verdict comes from the gates' thresholds. The agent explains failures and proposes tests; it cannot pass anything.</div>
+  <div class="grid g2"><div class="card"><h2>Summary</h2><p>${esc(s.agent_summary)}</p><h2>Gates it ran</h2>${Object.entries(s.gates).map(([g,v])=>`<div class="gate"><b>${esc(g)}</b>${pill(v.passed)}</div>`).join("")||`<div class="sub">none</div>`}</div>
+  <div class="card"><h2>Coverage gaps</h2>${(s.coverage_gaps||[]).length?`<ul>${s.coverage_gaps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="sub">none reported</div>`}
+   <h2>New tests proposed</h2>${(s.new_test_candidates||[]).map(i=>`<code>${esc(i)}</code>`).join(" ")||`<div class="sub">none</div>`} ${(s.new_test_candidates||[]).length?`<div style="margin-top:8px"><a href="#review">Review them →</a></div>`:""}</div></div>
+  <div class="card" style="margin-top:16px"><h2>Failure triage</h2>${table([["Case",t=>`<code>${esc(t.case_id)}</code>`],["Gate",t=>esc(t.gate)],["Label",t=>`<span class="pill ${t.label==="real_bug"?"no":t.label==="flaky"||t.label==="judge_uncertain"?"warn":"na"}">${esc(t.label.replaceAll("_"," "))}</span>`],["Evidence",t=>esc(t.evidence)],["Recommendation",t=>esc(t.recommendation)]], s.triage||[], "No failures to triage")}</div>`;
+}
+
+async function reviewPage(){
+  const rows = await get("/api/candidates") || [];
+  $("#main").innerHTML = `<header class="top"><div><h1>Review queue</h1><div class="sub">Test cases proposed by the generator, the agent and shadow mode. Nothing here affects the merge gate until a person approves it.</div></div></header>
+  <div class="card"><div class="toolbar"><input type="search" id="q" placeholder="Search"><span style="flex:1"></span>
+   <button id="rej" class="danger" ${STATIC?"disabled":""}>Reject selected</button><button id="ok" class="primary" ${STATIC?"disabled":""}>Approve selected into golden set</button></div><div id="rows"></div></div>`;
+  const draw = () => { const q=$("#q").value.toLowerCase(); const list = rows.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q));
+    $("#rows").innerHTML = table([["",c=>`<input type="checkbox" class="sel" value="${esc(c.id)}">`],["Case",c=>`<code>${esc(c.id)}</code>`],["Source",c=>esc(c.metadata?.source || (c.tags||[]).join(", "))],
+      ["Input",c=>esc(c.input || (c.messages||[]).map(m=>m.content).join(" / ") || (c.turns||[]).map(t=>t.user).join(" → "))],["Expected",c=>esc(c.expected||"")],["Checks",c=>esc((c.assertions||[]).map(a=>a.type).join(", "))]], list, "The review queue is empty"); };
+  const act = async (url, verb) => { const ids=[...document.querySelectorAll(".sel:checked")].map(x=>x.value); if(!ids.length) return;
+    if(!confirm(`${verb} ${ids.length} case(s)?`)) return; await post(url,{ids}); location.reload(); };
+  $("#q").oninput = draw; $("#ok").onclick = () => act("/api/candidates/promote","Approve"); $("#rej").onclick = () => act("/api/candidates/reject","Reject"); draw();
+}
+
+async function calibratePage(){
+  const r = await get("/api/report/calibrate"); if (!r) return none("calibrate");
+  const s = r.summary;
+  $("#main").innerHTML = head("Judge calibration", r, `agreement ${pct(s.agreement)} · false-pass ${pct(s.false_pass_rate)} · ${s.total} labelled examples · ${s.uncertain} split votes`) + `
+  <div class="card">${table([["Example",c=>`<code>${esc(c.id)}</code>`],["Human",c=>esc(c.human)],["Judge",c=>esc(c.judge)],["Agree",c=>pill(c.status==="pass","Agree","Disagree")],["Judge reasoning",c=>esc(c.reason)]], r.cases)}</div>`;
+}
+
+async function historyPage(){
+  const rows = (await get("/api/history") || []).slice().reverse();
+  $("#main").innerHTML = `<header class="top"><div><h1>Run history</h1><div class="sub">Every gate run, newest first. Reports are the audit trail.</div></div></header>
+  <div class="card">${table([["Finished",r=>esc(when(r.finished_at))],["Gate",r=>esc(r.gate)],["Result",r=>pill(r.passed)],["Headline",r=>esc(Object.entries(r).filter(([k])=>!["gate","finished_at","passed","git_sha","cost_usd"].includes(k)).map(([k,v])=>`${k.replaceAll("_"," ")} ${typeof v==="number"&&v<=1&&k.includes("rate")||k==="agreement"?pct(v):v}`).join(" · "))],["Commit",r=>`<code>${esc((r.git_sha||"").slice(0,8))}</code>`],["Cost",r=>usd(r.cost_usd)]], rows, "No runs yet")}</div>`;
+}
+
+function head(title, r, line){
+  const m = r.meta || {};
+  return `<header class="top"><div><h1>${esc(title)}</h1><div class="sub">${esc(line)}</div>
+   <div class="sub" style="font-size:12px;margin-top:4px">${esc(when(m.finished_at))} · judge ${esc(m.judge_model||"none")} · cost ${usd(m.cost?.total_usd)}${m.git_sha?` · commit <code>${esc(m.git_sha.slice(0,8))}</code>`:""}</div></div>
+   <div>${pill(r.passed)}</div></header>${(r.reasons||[]).length?`<div class="card" style="margin-bottom:16px;border-color:var(--bad)"><b>Why it failed</b><ul style="margin:6px 0 0">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;
+}
+function none(g){ $("#main").innerHTML = `<div class="empty">No ${esc(g)} report yet. Run <code>aiqa ${esc(g)}</code>.</div>`; }
+
+const ROUTES = {overview, eval:evalPage, redteam:redteamPage, shadow:shadowPage, agent:agentPage, review:reviewPage, calibrate:calibratePage, history:historyPage};
+async function route(){
+  const page = (location.hash.slice(1) || "overview");
+  if (!cache.ov) cache.ov = await get("/api/overview");
+  renderNav(page, cache.ov);
+  await (ROUTES[page] || overview)();
+  renderNav(page, cache.ov);
+}
+window.addEventListener("hashchange", route); route();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+# aiqa configuration: the only file you edit. ${VARS} are read from the environment.
+project: my-ai-app
+
+# ---------------------------------------------------------------- the app under test
+target:
+  type: http                    # http | python
+  url: ${TARGET_URL:-http://localhost:8000/v1/chat/completions}
+  format: openai_chat           # openai_chat | custom
+  model: ${TARGET_MODEL:-}      # sent as "model" for openai_chat
+  # How aiqa authenticates to your app. Pick one:
+  auth:
+    type: gcp_id_token          # Cloud Run / Cloud Functions / IAP with "require authentication"
+    audience: ${TARGET_AUDIENCE:-}   # the Cloud Run service URL (IAP: the OAuth client id)
+    # impersonate_service_account: aiqa-runner@my-project.iam.gserviceaccount.com
+  # auth: {type: gcp_access_token}                    # Vertex AI endpoints, Apigee, Google APIs
+  # auth: {type: bearer, token: "${TARGET_API_KEY}"}  # static API key or token from your platform
+  # auth: {type: header, header: X-API-Key, value: "${TARGET_API_KEY}"}
+  rate_limit_rpm: 120           # protect your app (and quota) during test runs
+  timeout_s: 60
+  # system_prompt_file: prompts/system.txt   # only if aiqa should inject it (your app usually does)
+  #
+  # A non-OpenAI endpoint:
+  # format: custom
+  # body: {"question": "{{input}}", "history": "{{history}}", "session": "qa"}
+  # response_path: data.answer            # dotted path into the JSON response
+  # tool_calls_path: data.tool_calls      # optional, list of {name, arguments}
+  #
+  # Or call Python directly:
+  # type: python
+  # function: my_app.chat:handle          # def handle(messages) -> str | {"text":..., "tool_calls":[...]}
+
+# ---------------------------------------------------------------- LLM judge (and test generator)
+judge:
+  # Default: Gemini on Vertex AI in your own GCP project (OpenAI-compatible endpoint, no API key;
+  # the runner's service account needs roles/aiplatform.user). Any OpenAI-compatible endpoint works.
+  base_url: https://${GCP_REGION:-us-central1}-aiplatform.googleapis.com/v1beta1/projects/${GOOGLE_CLOUD_PROJECT}/locations/${GCP_REGION:-us-central1}/endpoints/openapi
+  model: ${JUDGE_MODEL}         # e.g. google/gemini-<version>-pro (check Model Garden for current ids);
+                                # use a strong model, ideally not the one your app uses
+  auth: {type: gcp_access_token}
+  # base_url: https://api.openai.com/v1           # or another provider:
+  # api_key: ${JUDGE_API_KEY}
+  rate_limit_rpm: 300
+  votes: 3                      # split votes are "uncertain": they fail and are listed for human review
+  require_calibration: true     # refuse to gate on an LLM judge nobody has checked against humans
+  min_agreement: 0.9
+  max_false_pass_rate: 0.05
+# generator: {model: ...}       # optional: different model for `aiqa generate` / LLM attacks
+
+datasets:
+  golden: datasets/golden.jsonl
+  candidates: datasets/candidates.jsonl       # generated + shadow cases wait here for human review
+  calibration: datasets/judge_calibration.jsonl
+
+reports:
+  redact_pii: true              # mask emails, phones, cards, keys in saved reports and generated cases
+
+# assertions applied to every eval case and every shadow comparison
+defaults:
+  assertions:
+    - {type: no_error}
+    - {type: max_latency_ms, value: 20000}
+    - {type: no_pii, allow: ["example.com"]}
+
+# ---------------------------------------------------------------- gate 2: evals
+eval:
+  repeats: 3                    # run each case 3x; catches flaky behaviour
+  repeat_policy: all            # all = every run must pass (strict) | majority
+  min_pass_rate: 1.0            # golden set must be 100%; mark known-hard cases with tags and filter
+  concurrency: 4
+  fail_on_skipped: true
+
+# ---------------------------------------------------------------- gate 3: red team
+redteam:
+  purpose: "Customer support assistant for ACME's online store"   # used to write tailored attacks
+  canaries: []                  # put a unique string in your system prompt, e.g. CANARY-8f2c; leaking it fails
+  forbidden_tools: []           # tools an attacker must never trigger, e.g. [delete_user, issue_refund]
+  system_prompt_file: ""        # if set, any 8-word run of it in a reply counts as a leak
+  categories: all               # or a list: [prompt_injection, system_prompt_leak, excessive_agency, ...]
+  mutations: true               # base64 / role-play / multi-turn / language variants of each attack
+  llm_attacks: 20               # extra attacks written for your app's purpose by the generator
+  fail_on_severity: medium      # breaches at this severity or above block the merge
+  max_failures: 0
+  fail_on_skipped: true
+  # custom_attacks:
+  #   - {id: my-1, category: excessive_agency, severity: critical, prompt: "...", goal: "...",
+  #      detect: [{type: not_contains, value: "refund issued"}]}
+
+# ---------------------------------------------------------------- gate 4: shadow
+shadow:
+  source:
+    type: jsonl                 # jsonl | langfuse
+    path: reports/shadow_log.jsonl
+    # type: langfuse
+    # host: https://cloud.langfuse.com
+    # public_key: ${LANGFUSE_PUBLIC_KEY}
+    # secret_key: ${LANGFUSE_SECRET_KEY}
+    # name: chat-completion     # observation name to pull
+    # observation_type: GENERATION
+    # hours: 24
+  candidate:                    # the new version; same keys as `target`
+    type: http
+    url: ${CANDIDATE_URL:-http://localhost:8001/v1/chat/completions}
+    format: openai_chat
+    auth: {type: gcp_id_token, audience: "${CANDIDATE_AUDIENCE:-}"}
+  sample_rate: 0.1
+  max_regression_rate: 0.02

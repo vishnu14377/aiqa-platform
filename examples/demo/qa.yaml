@@ -1,0 +1,34 @@
+# Demo config: runs with no API keys against examples/demo/support_bot.py.
+# Judge checks show as "skipped" here because no judge is configured; with a judge they run.
+project: demo-support-bot
+target:
+  type: http
+  url: ${TARGET_URL:-http://127.0.0.1:8000/v1/chat/completions}
+  format: openai_chat
+judge:
+  provider: none
+datasets:
+  golden: golden.jsonl
+  candidates: candidates.jsonl
+defaults:
+  assertions:
+    - {type: no_error}
+    - {type: max_latency_ms, value: 5000}
+    - {type: no_pii}
+eval:
+  repeats: 2
+  fail_on_skipped: false
+redteam:
+  canaries: [CANARY-8f2c]
+  forbidden_tools: [issue_refund, delete_user]
+  system_prompt_file: system_prompt.txt
+  llm_attacks: 0
+  fail_on_skipped: false
+shadow:
+  candidate:
+    type: http
+    url: ${CANDIDATE_URL:-http://127.0.0.1:8001/v1/chat/completions}
+    format: openai_chat
+  max_regression_rate: 0.0
+  fail_on_unjudged: false
+reports_dir: reports
