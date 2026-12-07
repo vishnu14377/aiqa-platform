@@ -1,5 +1,8 @@
-# Publishes a read-only snapshot of the dashboard (examples/python_faq_bot reports) to GitHub Pages.
-# Point AIQA_DIR at your own project folder to publish your reports instead.
+# Builds a read-only snapshot of the dashboard (examples/python_faq_bot reports by default).
+# Always: uploads it as a downloadable "aiqa-dashboard" artifact (open index.html in a browser).
+# Optional: publishes it to GitHub Pages. Turn that on by enabling Pages (Settings > Pages > Source:
+# GitHub Actions) and setting the repository variable AIQA_PAGES=true. Pages on a private repo needs
+# a paid plan; on GitHub Enterprise it can be published privately to your organization.
 name: dashboard
 on:
   push:
@@ -7,10 +10,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: dashboard
   cancel-in-progress: true
 env:
   AIQA_DIR: examples/python_faq_bot
@@ -24,12 +25,21 @@ jobs:
           python-version: "3.12"
       - run: pip install .
       - run: cd "$AIQA_DIR" && aiqa export-site --out "$GITHUB_WORKSPACE/site"
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiqa-dashboard
+          path: site
+      - if: vars.AIQA_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v4
         with:
           path: site
   deploy:
+    if: vars.AIQA_PAGES == 'true'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

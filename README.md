@@ -114,7 +114,7 @@ Judge prompts use structured JSON output, never send `temperature`, and treat a 
     --add-volume name=reports,type=cloud-storage,bucket=<reports-bucket> \
     --add-volume-mount volume=reports,mount-path=/work
   ```
-- Read-only dashboard as static files: `aiqa export-site --out site/`, then publish `site/` to GitHub Pages or a GCS bucket behind IAP. `.github/workflows/pages.yml` does this on every push to `main`.
+- Read-only dashboard as static files: `aiqa export-site --out site/`, then publish `site/` to GitHub Pages or a GCS bucket behind IAP. `.github/workflows/pages.yml` builds it on every push to `main` and attaches it to the run as the `aiqa-dashboard` artifact; set the repository variable `AIQA_PAGES=true` (with Pages enabled) to also publish it to GitHub Pages.
 - `cloudbuild.yaml` runs `aiqa ci` for a PR's preview deployment, compares with the last `main` run, stores every run's reports in a GCS bucket (audit trail), and fails the build if a gate fails.
 - `aiqa/templates/aiqa.yml` (written to your app repo as `.github/workflows/aiqa.yml` by `aiqa init`) does the same on GitHub Actions with Workload Identity Federation.
 
