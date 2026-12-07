@@ -116,7 +116,7 @@ Judge prompts use structured JSON output, never send `temperature`, and treat a 
   ```
 - Read-only dashboard as static files: `aiqa export-site --out site/`, then publish `site/` to GitHub Pages or a GCS bucket behind IAP. `.github/workflows/pages.yml` does this on every push to `main`.
 - `cloudbuild.yaml` runs `aiqa ci` for a PR's preview deployment, compares with the last `main` run, stores every run's reports in a GCS bucket (audit trail), and fails the build if a gate fails.
-- `.github/workflows/aiqa.yml` does the same on GitHub Actions with Workload Identity Federation.
+- `aiqa/templates/aiqa.yml` (written to your app repo as `.github/workflows/aiqa.yml` by `aiqa init`) does the same on GitHub Actions with Workload Identity Federation.
 
 ## Try it in two minutes (no API keys)
 
