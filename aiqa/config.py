@@ -51,7 +51,12 @@ DEFAULTS: dict[str, Any] = {
         "require_calibration": False,
         "min_agreement": 0.9,
         "max_false_pass_rate": 0.05,
+        "early_stop": True,              # stop voting once the majority is decided
+        "cache": True,                   # never pay twice for the same judgment (.aiqa_cache/)
+        "escalate_to": None,             # e.g. {model: claude-sonnet-5-5}: settles split votes before a person
     },
+    "notify": {"webhook_url": None, "on": "fail"},   # Slack / Google Chat incoming webhook; on: fail | always
+    "roi": {"manual_minutes_per_case": 5, "hourly_cost": 50, "currency": "USD"},
     "defaults": {"assertions": [{"type": "no_error"}]},
     "eval": {
         "repeats": 1,

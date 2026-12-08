@@ -5,6 +5,7 @@
     aiqa export-site --out site/           # static, read-only snapshot for GitHub Pages or a GCS bucket
 
 API (all JSON):
+  GET  /api/executive                business view: verdict, risks, OWASP coverage, value
   GET  /api/overview                 latest result per gate + cost + project
   GET  /api/report/<gate>            full latest report for one gate
   GET  /api/history                  one row per past run: gate, time, passed, headline numbers
@@ -128,6 +129,9 @@ def serve(cfg, host: str = "127.0.0.1", port: int = 8090, token: str | None = No
                 return self._send(200, ui_html(), "text/html; charset=utf-8")
             if path == "/api/overview":
                 return self._send(200, store.overview())
+            if path == "/api/executive":
+                from .summary import executive
+                return self._send(200, executive(cfg))
             if path == "/api/history":
                 return self._send(200, store.history())
             if path == "/api/candidates":
@@ -165,7 +169,8 @@ def serve(cfg, host: str = "127.0.0.1", port: int = 8090, token: str | None = No
 def export_site(cfg, out: Path) -> Path:
     """Static, read-only snapshot: the UI with the data baked in (no server, no write actions)."""
     store = Store(cfg)
-    data = {"overview": store.overview(), "history": store.history(), "candidates": store.candidates(),
+    from .summary import executive
+    data = {"executive": executive(cfg), "overview": store.overview(), "history": store.history(), "candidates": store.candidates(),
             "reports": {g: store.report(g) for g in GATES if store.report(g)}}
     out.mkdir(parents=True, exist_ok=True)
     blob = json.dumps(data, default=str).replace("</", "<\\/")

@@ -25,6 +25,7 @@ def split_system(messages: list[dict]) -> tuple[str, list[dict]]:
 
 
 class AnthropicClient:
+    supports_prompt_cache = True  # the judge may send a cacheable source-document block
     def __init__(self, model: str, api_key: str = "", effort: str | None = None, max_tokens: int = 16000,
                  timeout_s: float = 120, rate_limit_rpm: float | None = None, base_url: str | None = None,
                  max_retries: int = 4):

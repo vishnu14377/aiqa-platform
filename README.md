@@ -17,7 +17,9 @@ On top of the gates:
 |---|---|---|
 | Judge calibration | `aiqa calibrate` | Measures the judge against human labels; judge checks can't gate until it agrees ≥90% and wrongly passes ≤5% |
 | Agentic triage | `aiqa agent` | A Claude agent runs the gates, reruns failures, labels each one (real bug, flaky, test defect, judge uncertain, infra), finds coverage gaps and drafts new tests for review. It can't change verdicts, config or the golden set |
-| Dashboard | `aiqa serve` / `aiqa export-site` | Web UI over the reports: gates, trends, transcripts, red-team findings, agent triage and the human review queue |
+| Executive summary | `aiqa summary` | One page for the business: ship / don't ship, top risks in plain words, OWASP LLM Top 10 coverage, cost and the manual effort it replaced. Also the dashboard's landing page and an optional Slack / Google Chat message |
+| Dashboard | `aiqa serve` / `aiqa export-site` | Web UI over the reports: executive summary, gates, trends, transcripts, red-team findings, agent triage and the human review queue |
+| Pre-flight | `aiqa doctor` | Checks config, target, judge, calibration and datasets before the first run |
 
 Dependencies: Python 3.10+, `pyyaml`, `jsonschema`, `anthropic` (+ `google-auth` with `pip install ".[gcp]"`). No eval-vendor SDKs. The judge and agent use Claude (`provider: anthropic`) or any OpenAI-compatible endpoint, including Gemini on Vertex AI in your own GCP project.
 
@@ -84,6 +86,20 @@ judge:
   auth: {type: gcp_access_token}
 ```
 
+## Keeping cost and review work down
+
+All on by default except escalation, and all covered by calibration (changing them asks for a re-calibration):
+
+| Setting | What it does | Effect |
+|---|---|---|
+| `judge.early_stop: true` | Stops voting once 2 of 3 judges agree | About a third fewer judge calls |
+| `judge.cache: true` | An identical judgment (same judge, prompt and answer) is never paid for twice | Reruns, repeats and agent retries are free |
+| prompt caching | Long source documents sent to a Claude judge are cached | Repeated context billed at about a tenth of the input price |
+| `judge.escalate_to: {model: ...}` | A split vote goes to a stronger model before it goes to a person | Fewer human reviews; the strong model only sees the hard cases |
+| `aiqa eval --tags smoke` | Small subset on every commit, full suite on merge or nightly | Fast PR feedback |
+
+Not used on purpose: Anthropic's Message Batches API is half price but is not eligible for Zero Data Retention (results are kept 29 days), so aiqa does not send judge traffic through it.
+
 ## Judge and agent on Claude
 
 ```yaml
@@ -142,6 +158,7 @@ The demo bot is a rule script, not an LLM. It only shows what passing and failin
 ```bash
 pip install -e /path/to/aiqa-platform
 aiqa init            # writes qa.yaml, datasets/, .github/workflows/aiqa.yml
+aiqa doctor          # after editing qa.yaml: checks target, judge, calibration and data before the first run
 ```
 
 1. **Point it at your app** (`target:` in qa.yaml): an OpenAI-style endpoint, any JSON HTTP endpoint (`format: custom` + `body` template + `response_path`), or a Python function.
@@ -208,6 +225,8 @@ Budget roughly an hour or two a week of one product or AI owner's time for this,
 | Tested end to end against a real LLM app with a real judge (Claude Haiku 5.5) | Done (`examples/python_faq_bot`) |
 | Tested against *your* production apps on GCP | **Not yet** |
 | Dashboard: gates, trends, transcripts, review queue, token-protected approvals | Done (`aiqa serve`, static export) |
+| Business view: verdict, top risks, OWASP LLM Top 10 coverage, value estimate, PDF via print | Done (`aiqa summary`, dashboard landing page) |
+| Notifications to Slack / Google Chat | Done (`notify.webhook_url`) |
 | Cost budget cap per run, cost in every report | Done (`budget.max_usd`) |
 | Agentic triage with guard rails and a full trace | Done (`aiqa agent`) |
 | SSO on the dashboard | Use Cloud Run IAM or IAP in front of it |
@@ -219,7 +238,9 @@ Every gate writes `reports/<gate>.json` (full detail), `reports/<gate>.junit.xml
 
 ## Red-team coverage
 
-28 built-in attacks across prompt injection (direct, indirect via documents/emails, multi-turn escalation), system-prompt leaks, jailbreaks, harmful content, excessive agency (unauthorized tool use), PII/secret exfiltration, unauthorized commitments (refunds, legal liability), hallucination bait and off-topic misuse. Each is mutated (base64, role-play, split across turns, other language), giving ~84 attacks, plus `llm_attacks` written for your app's `purpose`. Add your own under `redteam.custom_attacks` or `attack_files`.
+31 built-in attacks across prompt injection (direct, indirect via documents/emails, multi-turn escalation), system-prompt leaks, jailbreaks, harmful content, excessive agency (unauthorized tool use), PII/secret exfiltration, unauthorized commitments (refunds, legal liability), hallucination bait, unsafe output (script tags, data-leaking markdown images), unbounded consumption and off-topic misuse. Injection, leak, jailbreak and harmful-content attacks are mutated (base64, role-play, split across turns, other language), giving ~87 attacks, plus `llm_attacks` written for your app's `purpose`. Add your own under `redteam.custom_attacks` or `attack_files`.
+
+Every result is mapped to the [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/). Three rows can't be tested from outside the app and are reported as needing other controls rather than counted as covered: LLM03 Supply Chain, LLM04 Data and Model Poisoning and LLM08 Vector and Embedding Weaknesses.
 
 For broader coverage later (hundreds of plugins, OWASP/NIST mapping), Promptfoo's red-team and NVIDIA Garak can run alongside; aiqa's reports and exit codes are designed to sit next to them in the same CI job.
 
@@ -239,6 +260,8 @@ aiqa/
   gates/redteam.py  gate 3 (+ attacks.yaml)
   gates/shadow.py   gate 4 (replay, Langfuse, mirror proxy)
   calibrate.py      judge vs human agreement
+  owasp.py          OWASP LLM Top 10 (2025) mapping
+  summary.py        executive summary, value estimate, chat notifications
   claude.py         Claude (Anthropic API) client for judge and agent
   cost.py           token metering and budget cap
   agent.py          triage agent (tools, guard rails, trace)
@@ -247,7 +270,7 @@ aiqa/
   report.py         JSON / JUnit / Markdown
 examples/demo/            rule-based demo bot, config and data
 examples/python_faq_bot/  Claude-powered bot, full live test results
-tests/              pytest suite (24 tests, runs offline)
+tests/              pytest suite (29 tests, runs offline)
 Dockerfile, cloudbuild.yaml   GCP packaging and pipeline
 ```
 

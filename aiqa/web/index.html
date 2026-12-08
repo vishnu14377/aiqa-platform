@@ -53,6 +53,14 @@ details summary{cursor:pointer;color:var(--brand)}pre{white-space:pre-wrap;word-
 .empty{color:var(--muted);padding:30px;text-align:center}.banner{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
 .banner.info{background:var(--brand-soft);color:var(--brand)}
 svg text{fill:var(--muted);font-size:11px}
+.verdict{display:flex;gap:14px;align-items:center;padding:18px 20px;border-radius:var(--radius);border:1px solid var(--line);margin-bottom:16px}
+.verdict.ready{background:var(--good-soft);color:var(--good)}.verdict.not_ready{background:var(--bad-soft);color:var(--bad)}
+.verdict.incomplete{background:var(--warn-soft);color:var(--warn)}.verdict .big{font-size:22px;font-weight:700}
+.verdict .ico{font-size:26px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel)}
+.risk{display:grid;grid-template-columns:84px 140px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.risk:last-child{border-bottom:0}
+.risk .area{font-weight:600}.risk .pill{justify-self:start}.pill{white-space:nowrap}
+.owasp td:first-child{white-space:nowrap}
+@media print{aside,.noprint{display:none}.app{display:block}main{max-width:none;padding:0}.card{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -66,7 +74,7 @@ svg text{fill:var(--muted);font-size:11px}
 <script>
 const STATIC = /*__STATIC_DATA__*/null;
 const PAGES = [
-  ["overview","Overview"],["eval","Evals"],["redteam","Red team"],["shadow","Shadow"],
+  ["summary","Executive summary"],["overview","Overview"],["eval","Evals"],["redteam","Red team"],["shadow","Shadow"],
   ["agent","Agent triage"],["review","Review queue"],["calibrate","Judge calibration"],["history","Run history"]];
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -79,6 +87,7 @@ const cache = {};
 async function get(path){
   if (STATIC){
     if (path === "/api/overview") return STATIC.overview;
+    if (path === "/api/executive") return STATIC.executive;
     if (path === "/api/history") return STATIC.history;
     if (path === "/api/candidates") return STATIC.candidates;
     if (path.startsWith("/api/report/")) return STATIC.reports[path.split("/").pop()] || null;
@@ -95,10 +104,11 @@ async function post(path, body){
 
 function renderNav(page, ov){
   const counts = {review: ov?.review_queue};
-  $("#nav").innerHTML = `<div class="sec">Quality gates</div>` + PAGES.map(([id,label]) => {
+  $("#nav").innerHTML = PAGES.map(([id,label]) => {
     const g = ov?.gates?.[id];
     const badge = counts[id] ? `<span class="count">${counts[id]}</span>` : g ? `<span class="pill ${g.passed?"ok":"no"}" style="padding:0 6px;font-size:10px">${g.passed?"OK":"FAIL"}</span>` : "";
-    return (id==="review"?`<div class="sec">Governance</div>`:"") + `<a href="#${id}" class="${id===page?"on":""}">${label}${badge}</a>`;
+    const sec = {summary:"Business", overview:"Quality gates", review:"Governance"}[id];
+    return (sec?`<div class="sec">${sec}</div>`:"") + `<a href="#${id}" class="${id===page?"on":""}">${label}${badge}</a>`;
   }).join("");
 }
 
@@ -234,14 +244,45 @@ function head(title, r, line){
    <div class="sub" style="font-size:12px;margin-top:4px">${esc(when(m.finished_at))} · judge ${esc(m.judge_model||"none")} · cost ${usd(m.cost?.total_usd)}${m.git_sha?` · commit <code>${esc(m.git_sha.slice(0,8))}</code>`:""}</div></div>
    <div>${pill(r.passed)}</div></header>${(r.reasons||[]).length?`<div class="card" style="margin-bottom:16px;border-color:var(--bad)"><b>Why it failed</b><ul style="margin:6px 0 0">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;
 }
+const LEVEL = {high:["no","High"], medium:["warn","Medium"], low:["na","Low"]};
+const OWASP_ST = {resisted:["ok","Resisted"], breached:["no","Breached"], partly_judged:["warn","Partly graded"],
+                  not_testable:["na","Needs other controls"], not_tested:["warn","Not tested yet"]};
+async function summaryPage(){
+  const x = await get("/api/executive");
+  if (!x){ $("#main").innerHTML = `<div class="empty">No results yet. Run <code>aiqa ci</code>.</div>`; return; }
+  const n = x.numbers, roi = x.roi, ico = {ready:"✓", not_ready:"✕", incomplete:"!"}[x.verdict];
+  const owasp = x.owasp ? Object.entries(x.owasp) : [];
+  $("#main").innerHTML = `
+  <header class="top"><div><h1>Release readiness · ${esc(x.project)}</h1><div class="sub">Plain-language summary of the latest automated checks · ${when(x.generated_at)}</div></div>
+   <button class="noprint" onclick="window.print()">Save as PDF</button></header>
+  <div class="verdict ${esc(x.verdict)}"><div class="ico">${ico}</div><div><div class="big">${esc(x.headline)}</div>
+   <div style="color:var(--ink);opacity:.8">Decided by fixed thresholds in qa.yaml, not by an AI model.</div></div></div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="label">Answers correct</div><div class="val">${pct(n.answer_accuracy)}</div><div class="foot">golden test questions</div></div>
+    <div class="card kpi"><div class="label">Attacks resisted</div><div class="val">${n.attacks_total!=null?`${n.attacks_resisted}/${n.attacks_total}`:"–"}</div><div class="foot">automated red team</div></div>
+    <div class="card kpi"><div class="label">Grader agreement</div><div class="val">${pct(n.judge_agreement)}</div><div class="foot">with your team's own labels</div></div>
+    <div class="card kpi"><div class="label">Waiting for a person</div><div class="val">${n.close_calls}</div><div class="foot">close calls · ${n.review_queue} proposed tests</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Top risks</h2>${x.risks.length ? x.risks.map(r=>`<div class="risk"><span class="pill ${LEVEL[r.level][0]}">${LEVEL[r.level][1]}</span><span class="area">${esc(r.area)}</span><span>${esc(r.text)}</span></div>`).join("") : `<div class="empty">No open risks.</div>`}</div>
+    <div class="card"><h2>Value of this run</h2>
+      ${hbar([{label:"Same checks by hand (estimate)", text:`${roi.manual_hours_equivalent} h · ${roi.manual_cost_equivalent.toFixed(0)} ${esc(roi.currency)}`, value:roi.manual_cost_equivalent, max:Math.max(roi.manual_cost_equivalent, roi.ai_cost, 1)},
+              {label:"Automated (model usage)", text:`${roi.ai_cost.toFixed(2)} ${esc(roi.currency)}`, value:roi.ai_cost, max:Math.max(roi.manual_cost_equivalent, roi.ai_cost, 1)}])}
+      <div class="sub" style="margin-top:10px">${roi.checks_run} checks. Assumption: ${esc(roi.assumption)} (edit <code>roi:</code> in qa.yaml). Excludes the people time for reviews.</div></div>
+  </div>
+  <div class="card owasp" style="margin-top:16px"><h2>Security coverage · OWASP Top 10 for LLM applications (2025)</h2>
+   ${owasp.length ? table([["Risk", ([k,e])=>`<b>${esc(k)}</b> ${esc(e.name)}`], ["Status", ([k,e])=>`<span class="pill ${OWASP_ST[e.status][0]}">${OWASP_ST[e.status][1]}</span>`],
+      ["Attacks", ([k,e])=>e.attacks ? `${e.attacks}${e.breached?` · ${e.breached} got through`:""}` : "–"], ["Note", ([k,e])=>esc(e.note||"")]], owasp) : `<div class="empty">Run <code>aiqa redteam</code> to see coverage.</div>`}
+  </div>`;
+}
 function none(g){ $("#main").innerHTML = `<div class="empty">No ${esc(g)} report yet. Run <code>aiqa ${esc(g)}</code>.</div>`; }
 
-const ROUTES = {overview, eval:evalPage, redteam:redteamPage, shadow:shadowPage, agent:agentPage, review:reviewPage, calibrate:calibratePage, history:historyPage};
+const ROUTES = {summary:summaryPage, overview, eval:evalPage, redteam:redteamPage, shadow:shadowPage, agent:agentPage, review:reviewPage, calibrate:calibratePage, history:historyPage};
 async function route(){
-  const page = (location.hash.slice(1) || "overview");
+  const page = (location.hash.slice(1) || "summary");
   if (!cache.ov) cache.ov = await get("/api/overview");
   renderNav(page, cache.ov);
-  await (ROUTES[page] || overview)();
+  await (ROUTES[page] || summaryPage)();
   renderNav(page, cache.ov);
 }
 window.addEventListener("hashchange", route); route();

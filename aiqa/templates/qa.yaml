@@ -41,6 +41,9 @@ judge:
   # api_key: ${JUDGE_API_KEY}
   rate_limit_rpm: 300
   votes: 3                      # split votes are "uncertain": they fail and are listed for human review
+  early_stop: true              # stop once 2 of 3 agree (about a third fewer judge calls)
+  cache: true                   # never pay twice for the same judgment (.aiqa_cache/, keep out of git)
+  # escalate_to: {model: ...}   # a stronger model settles split votes before they reach a person
   require_calibration: true     # refuse to gate on an LLM judge nobody has checked against humans
   min_agreement: 0.9
   max_false_pass_rate: 0.05
@@ -50,6 +53,15 @@ datasets:
   golden: datasets/golden.jsonl
   candidates: datasets/candidates.jsonl       # generated + shadow cases wait here for human review
   calibration: datasets/judge_calibration.jsonl
+
+notify:
+  webhook_url: ${AIQA_WEBHOOK_URL:-}   # Slack or Google Chat incoming webhook; empty = off
+  on: fail                             # fail | always
+
+roi:                                   # for the value estimate on the executive summary
+  manual_minutes_per_case: 5
+  hourly_cost: 50
+  currency: USD
 
 reports:
   redact_pii: true              # mask emails, phones, cards, keys in saved reports and generated cases

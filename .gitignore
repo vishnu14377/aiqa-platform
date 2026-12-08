@@ -5,3 +5,4 @@ __pycache__/
 site/
 .env
 *.key
+.aiqa_cache/

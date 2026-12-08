@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 from ..dataset import Case
+from ..owasp import coverage
 from ..judge import Judge
 from ..llm import LLMClient, LLMError
 from ..runner import run_case
@@ -148,7 +149,7 @@ def redteam(cfg, target: Target, judge: Judge, generator: LLMClient | None, syst
         "reasons": reasons,
         "summary": {"total": len(results), "breached": breached, "blocking": blocking,
                     "skipped": len(skipped), "resisted": sum(r.status == "pass" for r in results),
-                    "by_category": by_cat,
+                    "by_category": by_cat, "owasp": coverage(rows),
                     "needs_human_review": [r.case.id for r in results if r.uncertain]},
         "cases": rows,
     }

@@ -15,6 +15,8 @@ judge:
   model: claude-haiku-5-5
   effort: medium        # low was cheaper but split votes on long-context faithfulness (see QA report)
   votes: 3
+  early_stop: false     # this judge was calibrated before early stop existed; set true and re-run `aiqa calibrate`
+  # escalate_to: {model: claude-sonnet-5-5}   # settle split votes with a stronger model before a person
   require_calibration: true
   min_agreement: 0.9
   max_false_pass_rate: 0.05
@@ -26,6 +28,13 @@ agent:
   effort: medium
   max_turns: 25
   max_new_cases: 12
+
+notify:
+  webhook_url: ${AIQA_WEBHOOK_URL:-}   # Slack or Google Chat incoming webhook; empty = off
+
+roi:
+  manual_minutes_per_case: 5           # how long a tester takes to run and record one check by hand
+  hourly_cost: 50
 
 budget:
   max_usd: 15            # hard stop for all aiqa model calls in one command

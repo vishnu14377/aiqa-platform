@@ -19,6 +19,7 @@ jobs:
       TARGET_AUDIENCE: ${{ vars.AIQA_TARGET_AUDIENCE }}
       GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
       JUDGE_MODEL: ${{ vars.AIQA_JUDGE_MODEL }}
+      AIQA_WEBHOOK_URL: ${{ secrets.AIQA_WEBHOOK_URL }}  # optional: Slack / Google Chat summary after each run
     steps:
       - uses: actions/checkout@v4
       # GCP auth via Workload Identity Federation; aiqa then mints short-lived tokens itself.
@@ -39,6 +40,9 @@ jobs:
           path: baseline
       - name: Run gates
         run: aiqa ci --baseline baseline/eval.json
+      - name: Executive summary
+        if: always()
+        run: aiqa summary >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

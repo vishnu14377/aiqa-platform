@@ -13,7 +13,7 @@ from .auth import AuthError
 from .cost import METER
 from .config import ConfigError, load_config
 from .dataset import DatasetError
-from .judge import build_judge
+from .judge import STATS as JUDGE_STATS, build_judge
 from .llm import build_llm
 from .report import write_reports
 from .targets import build_target
@@ -53,6 +53,7 @@ def _run_meta(cfg) -> dict:
         "target": (cfg["target"].get("url") or cfg["target"].get("function") or "").split("?")[0],
         "judge_model": j.get("model") if j.get("provider") != "none" else None,
         "cost": METER.summary(),
+        "judge_stats": dict(JUDGE_STATS),
         "config_sha256": hashlib.sha256(_json.dumps(cfg.data, sort_keys=True, default=str).encode()).hexdigest()[:16],
     }
 
@@ -205,13 +206,85 @@ def cmd_export(args) -> int:
 
 def cmd_ci(args) -> int:
     """The merge gate: eval + redteam (+ shadow replay if configured). Fails if any gate fails."""
+    from .summary import executive, notify, write
     codes = {"eval": cmd_eval(args), "redteam": cmd_redteam(args)}
     if args.with_shadow:
         codes["shadow"] = cmd_shadow(args)
     print("=" * 60)
     for g, c in codes.items():
         print(f"{g:8s} {'PASS' if c == 0 else 'FAIL'}")
+    cfg = _load(args.config)
+    x = executive(cfg)
+    write(cfg, x)
+    print(x["headline"])
+    print(notify(cfg, x))
     return 0 if all(c == 0 for c in codes.values()) else 1
+
+
+def cmd_summary(args) -> int:
+    """Business view of the latest results: verdict, top risks, OWASP coverage, cost and value."""
+    from .summary import executive, markdown, notify, write
+    cfg = _load(args.config)
+    x = executive(cfg)
+    write(cfg, x)
+    print(markdown(x))
+    if args.notify:
+        print(notify(cfg, x))
+    return {"ready": 0, "not_ready": 1, "incomplete": 2}[x["verdict"]]
+
+
+def cmd_doctor(args) -> int:
+    """Pre-flight check for a new app: config, target, judge, calibration, data. Spends at most two model calls."""
+    from .judge import load_calibration
+    cfg = _load(args.config)
+    problems = 0
+
+    def line(ok: bool | None, text: str) -> None:
+        nonlocal problems
+        mark = {True: "ok  ", False: "FAIL", None: "warn"}[ok]
+        problems += ok is False
+        print(f"[{mark}] {text}")
+
+    line(True, f"config {Path(args.config).resolve()} (project {cfg['project']})")
+    try:
+        r = build_target(cfg["target"], cfg.root).call([{"role": "user", "content": "Hello"}])
+        line(not r.error, f"target answered in {r.latency_ms:.0f} ms" if not r.error else f"target: {r.error}")
+    except Exception as e:  # noqa: BLE001
+        line(False, f"target: {e}")
+    judge = build_judge(cfg)
+    if not judge.available:
+        line(False, "judge: not configured (set judge.provider and judge.model)")
+    else:
+        try:
+            judge.client.chat([{"role": "user", "content": "Reply with the word OK."}])
+            line(True, f"judge {judge.client.model} reachable")
+        except Exception as e:  # noqa: BLE001
+            line(False, f"judge {judge.client.model}: {e}")
+        cal = load_calibration(cfg.reports_dir)
+        problem = None if not cfg["judge"].get("require_calibration") else judge.trust_problem()
+        if problem:
+            line(False, f"calibration: {problem}")
+        elif not cal:
+            line(None, "calibration: never run (recommended: `aiqa calibrate` with 30+ labelled examples)")
+        else:
+            line(True, f"calibration: {cal.get('agreement', 0):.0%} agreement, "
+                       f"{cal.get('false_pass_rate', 0):.0%} false passes")
+        if judge.escalate:
+            line(True, f"escalation judge: {judge.escalate.client.model}")
+    for name in ("golden", "calibration"):
+        p = cfg.path(cfg["datasets"][name])
+        n = sum(1 for ln in p.read_text().splitlines() if ln.strip()) if p.exists() else 0
+        want = 30 if name == "calibration" else 20
+        line(True if n >= want else None, f"{name} dataset: {n} rows" + ("" if n >= want else f" (aim for {want}+)"))
+    rc = cfg["redteam"]
+    line(True if rc.get("canaries") else None,
+         "red team canary set" if rc.get("canaries") else "no red-team canary (add a unique string to the system prompt)")
+    b = (cfg.get("budget") or {}).get("max_usd")
+    line(True if b else None, f"budget cap {b} USD per run" if b else "no budget cap (set budget.max_usd)")
+    nc = (cfg.get("notify") or {}).get("webhook_url")
+    line(True if nc else None, "notifications on" if nc else "no notifications (set notify.webhook_url)")
+    print("\nready for `aiqa ci`" if not problems else f"\n{problems} problem(s) to fix first")
+    return 0 if not problems else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -284,6 +357,13 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("export-site", help="static read-only dashboard snapshot (GitHub Pages, GCS)")
     s.add_argument("--out", default="site")
     s.set_defaults(fn=cmd_export)
+
+    s = sub.add_parser("summary", help="business view: verdict, top risks, OWASP coverage, cost and value")
+    s.add_argument("--notify", action="store_true", help="also post it to notify.webhook_url")
+    s.set_defaults(fn=cmd_summary)
+
+    s = sub.add_parser("doctor", help="pre-flight check of config, target, judge, calibration and data")
+    s.set_defaults(fn=cmd_doctor)
 
     s = sub.add_parser("ci", help="merge gate: eval + redteam (+ shadow)")
     eval_args(s)

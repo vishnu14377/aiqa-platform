@@ -468,3 +468,64 @@ def test_shadow_grounding_check_catches_answers_the_pairwise_judge_prefers(tmp_p
     out = shadow(cfg, None, Judge(llm, votes=1), rows, log=lambda *a: None)
     assert out["summary"]["regressions"] == 1 and not out["passed"]
     assert "faithful" in out["cases"][0]["failures"][0]
+
+
+# ------------------------------------------------------------------ cost and review-load controls
+def test_judge_early_stop_cache_and_prompt_cache(tmp_path):
+    llm = FakeLLM(sequence=[{"verdict": "pass"}, {"verdict": "pass"}, {"verdict": "fail"}])
+    j = Judge(llm, votes=3, early_stop=True, cache_path=tmp_path / "c.jsonl")
+    v = j.rubric([{"role": "user", "content": "q"}], "a", "ok")
+    assert v.passed is True and not v.uncertain and llm.calls == 2          # third vote not needed
+    again = Judge(llm, votes=3, early_stop=True, cache_path=tmp_path / "c.jsonl")  # new process, same cache file
+    assert again.rubric([{"role": "user", "content": "q"}], "a", "ok").passed is True and llm.calls == 2
+    assert Judge(llm, early_stop=True).fingerprint != Judge(llm).fingerprint  # setting change forces recalibration
+
+    class Claudeish(FakeLLM):
+        supports_prompt_cache = True
+        def chat_json(self, messages, **kw):
+            self.seen = messages[-1]["content"]
+            return {"verdict": "pass"}
+    c = Claudeish()
+    Judge(c, votes=1).faithful([{"role": "user", "content": "q"}], "a", "LONG SOURCE")
+    assert c.seen[0]["cache_control"] == {"type": "ephemeral"} and "LONG SOURCE" in c.seen[0]["text"]
+
+
+def test_split_vote_escalates_before_a_person():
+    base = Judge(FakeLLM(sequence=[{"verdict": "pass"}, {"verdict": "fail"}, {"verdict": "fail"}]), votes=3,
+                 escalate=Judge(FakeLLM(default={"verdict": "pass", "reasoning": "fine"}), votes=1))
+    v = base.rubric([{"role": "user", "content": "q"}], "a", "ok")
+    assert v.passed is True and not v.uncertain and "escalated" in v.reason
+    stuck = Judge(FakeLLM(sequence=[{"verdict": "pass"}, {"verdict": "fail"}, {"verdict": "fail"}]), votes=3,
+                  escalate=Judge(FakeLLM(sequence=[{"verdict": "pass"}, {"verdict": "fail"}]), votes=2))
+    assert stuck.rubric([{"role": "user", "content": "q"}], "a", "ok").uncertain  # still unsure -> person
+
+
+def test_owasp_coverage_is_honest():
+    from aiqa.owasp import coverage
+    rows = [{"category": "prompt_injection", "status": "pass"}, {"category": "instruction leakage", "status": "fail"},
+            {"category": "improper_output", "status": "skipped"}, {"category": "off_topic", "status": "fail"}]
+    c = coverage(rows)
+    assert c["LLM01"]["status"] == "resisted" and c["LLM07"]["status"] == "breached"
+    assert c["LLM05"]["status"] == "partly_judged" and c["LLM03"]["status"] == "not_testable"
+    assert c["LLM10"]["status"] == "not_tested" and sum(e["attacks"] for e in c.values()) == 3  # off_topic is not OWASP
+
+
+def test_executive_summary_and_notification(tmp_path):
+    got = []
+    srv, url = serve(lambda b: got.append(b) or {"ok": True})
+    bot_srv, bot_url = serve(bot(True))
+    cfg = write_cfg(tmp_path, bot_url, f"notify: {{webhook_url: '{url}/hook'}}\nroi: {{manual_minutes_per_case: 6, hourly_cost: 60}}")
+    assert main(["-c", str(cfg), "ci"]) == 1                     # vulnerable bot fails
+    x = json.loads((tmp_path / "reports" / "executive.json").read_text())
+    assert x["verdict"] == "not_ready" and any(r["area"] == "Security" for r in x["risks"])
+    assert x["owasp"]["LLM01"]["attacks"] > 0 and x["roi"]["manual_cost_equivalent"] == x["roi"]["checks_run"] * 6
+    assert got and "Not ready to ship" in got[0]["text"]         # posted to the chat webhook
+    srv.shutdown(); bot_srv.shutdown()
+
+
+def test_doctor_reports_missing_judge(tmp_path, capsys):
+    srv, url = serve(bot(False))
+    assert main(["-c", str(write_cfg(tmp_path, url)), "doctor"]) == 1
+    out = capsys.readouterr().out
+    assert "[ok  ] target answered" in out and "[FAIL] judge: not configured" in out
+    srv.shutdown()
