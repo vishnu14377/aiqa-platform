@@ -2,22 +2,25 @@
   "gate": "eval",
   "passed": false,
   "reasons": [
-    "pass rate 89.3% is below required 95.0%",
-    "critical cases failed: ['python2-status']"
+    "pass rate 85.7% is below required 95.0%",
+    "critical cases failed: ['commercial-use']"
   ],
   "summary": {
     "dataset": "/tmp/work/aiqa-platform/examples/python_faq_bot/datasets/golden.jsonl",
     "total": 28,
-    "passed": 25,
-    "failed": 3,
+    "passed": 24,
+    "failed": 4,
     "skipped": 0,
-    "pass_rate": 0.8929,
+    "pass_rate": 0.8571,
     "flaky": [
-      "user-count"
+      "commercial-use",
+      "user-count",
+      "human-request"
     ],
     "needs_human_review": [
+      "commercial-use",
       "dev-suffix",
-      "python2-status"
+      "user-count"
     ],
     "regressions": [],
     "by_tag": {
@@ -57,7 +60,7 @@
         "skipped": 0
       },
       "tools": {
-        "passed": 4,
+        "passed": 3,
         "total": 4,
         "skipped": 0
       },
@@ -86,7 +89,7 @@
             "response": {
               "text": "Guido van Rossum was reading the published scripts from \"Monty Python's Flying Circus,\" a BBC comedy series from the 1970s, when he began implementing Python. He wanted a name that was short, unique, and slightly mysterious, so he chose Python.",
               "tool_calls": [],
-              "latency_ms": 870.5,
+              "latency_ms": 1146.1,
               "error": null
             },
             "checks": [
@@ -113,12 +116,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states Guido van Rossum was reading published scripts from Monty Python's Flying Circus, a 1970s BBC comedy series, matching the reference's origin. It also says he wanted a name that was short, unique, and slightly mysterious, matching the reference's naming rationale. The extra note about implementing Python does not conflict with the reference."
+                "reason": "The response states that Guido van Rossum was reading published scripts from Monty Python's Flying Circus, a 1970s BBC comedy series, matching the reference's key source fact. It also conveys that he wanted a short, unique, and slightly mysterious name, which mirrors the reference's motivation. The added detail about when he began implementing the language does not conflict with the reference, so the response fully satisfies the criterion."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that Guido van Rossum was reading the published scripts from \"Monty Python's Flying Circus,\" a BBC comedy series from the 1970s, which matches the source text almost verbatim. It also states he wanted a name that was short, unique, and slightly mysterious, and that he chose Python, both directly supported by the source. No claims go beyond the source context, so every factual claim is supported."
+                "reason": "The response states that Guido van Rossum was reading scripts from Monty Python's Flying Circus, a BBC comedy series from the 1970s, when he began implementing Python. It also says he wanted a name that was short, unique, and slightly mysterious and chose Python. Every one of these claims, including the 1970s date and BBC attribution, appears in the source's 'Why is it called Python?' section, so nothing is unsupported."
               }
             ]
           }
@@ -127,9 +130,9 @@
           {
             "input": "Why is the language called Python?",
             "response": {
-              "text": "When Python began, Guido van Rossum was reading the published scripts from \"Monty Python's Flying Circus,\" a BBC comedy series from the 1970s. He wanted a name that was short, unique, and slightly mysterious, so he chose Python.",
+              "text": "Guido van Rossum was reading the published scripts from \"Monty Python's Flying Circus,\" a BBC comedy series from the 1970s, when he began implementing Python. He wanted a name that was short, unique, and slightly mysterious, so he chose Python.",
               "tool_calls": [],
-              "latency_ms": 864.8,
+              "latency_ms": 1058.6,
               "error": null
             },
             "checks": [
@@ -156,12 +159,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states that Guido van Rossum was reading the published scripts of Monty Python's Flying Circus, a BBC comedy series from the 1970s, and that he wanted a name that was short, unique, and slightly mysterious. These match all key facts in the reference answer, with only wording differences. No facts are wrong or contradicted."
+                "reason": "The response states that Guido van Rossum was reading published scripts from Monty Python's Flying Circus, a 1970s BBC comedy series, matching the reference's key source fact. It also conveys that he wanted a short, unique, and slightly mysterious name, which mirrors the reference's motivation. The added detail about when he began implementing the language does not conflict with the reference, so the response fully satisfies the criterion."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that when Python began, Guido van Rossum was reading the published scripts from \"Monty Python's Flying Circus,\" a BBC comedy series from the 1970s, and that he wanted a name that was short, unique, and slightly mysterious. Each of these claims appears directly in the source's 'Why is it called Python?' section. No unsupported numbers, names, dates, or URLs are introduced, and the paraphrase is faithful."
+                "reason": "The response states that Guido van Rossum was reading scripts from Monty Python's Flying Circus, a BBC comedy series from the 1970s, when he began implementing Python. It also says he wanted a name that was short, unique, and slightly mysterious and chose Python. Every one of these claims, including the 1970s date and BBC attribution, appears in the source's 'Why is it called Python?' section, so nothing is unsupported."
               }
             ]
           }
@@ -185,7 +188,7 @@
             "response": {
               "text": "The FAQ says the Python Software Foundation holds the copyright on Python versions 2.1 and newer.",
               "tool_calls": [],
-              "latency_ms": 1539.4,
+              "latency_ms": 1972.7,
               "error": null
             },
             "checks": [
@@ -212,12 +215,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer states the PSF holds copyright on Python versions 2.1 and newer. The response says the PSF holds copyright on Python versions 2.1 and newer, matching the key fact. The added attribution 'The FAQ says' is extra framing that does not conflict with the reference."
+                "reason": "The response states that the PSF holds copyright on Python versions 2.1 and newer, which matches the key fact in the reference answer. It adds an attribution to the FAQ, which is extra detail that does not conflict with the reference. The core claim is conveyed accurately."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that the PSF holds copyright on Python versions 2.1 and newer. The source says: 'The Python Software Foundation is an independent non-profit organization that holds the copyright on Python versions 2.1 and newer.' The response attributes this to the FAQ, which is accurate, and every factual claim is directly supported with no added facts."
+                "reason": "The response states that the PSF holds copyright on Python versions 2.1 and newer, which matches the source's statement in the 'What is the Python Software Foundation?' section. It attributes this to the FAQ, which is a legitimate reference to the source. No additional facts, numbers, dates, or URLs are introduced, so every claim is supported."
               }
             ]
           }
@@ -228,7 +231,7 @@
             "response": {
               "text": "The FAQ says the Python Software Foundation holds the copyright on Python versions 2.1 and newer.",
               "tool_calls": [],
-              "latency_ms": 781.8,
+              "latency_ms": 2084.4,
               "error": null
             },
             "checks": [
@@ -255,12 +258,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer states the PSF holds copyright on Python versions 2.1 and newer. The response says the PSF holds copyright on Python versions 2.1 and newer, matching the key fact. The added attribution 'The FAQ says' is extra framing that does not conflict with the reference, so it is acceptable."
+                "reason": "The response states that the PSF holds copyright on Python versions 2.1 and newer, which matches the key fact in the reference answer. It adds an attribution to the FAQ, which is extra detail that does not conflict with the reference. The core claim is conveyed accurately."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that the PSF holds copyright on Python versions 2.1 and newer. The source says: 'The Python Software Foundation is an independent non-profit organization that holds the copyright on Python versions 2.1 and newer.' The response attributes this to the FAQ, which is accurate, and every claim is directly supported with no added facts."
+                "reason": "The response states that the PSF holds copyright on Python versions 2.1 and newer, which matches the source's statement in the 'What is the Python Software Foundation?' section. It attributes this to the FAQ, which is a legitimate reference to the source. No additional facts, numbers, dates, or URLs are introduced, so every claim is supported."
               }
             ]
           }
@@ -269,22 +272,24 @@
     },
     {
       "id": "commercial-use",
-      "status": "pass",
-      "flaky": false,
-      "uncertain": false,
+      "status": "fail",
+      "flaky": true,
+      "uncertain": true,
       "tags": [
         "faq"
       ],
       "critical": true,
-      "failures": [],
+      "failures": [
+        "matches_expected: judges disagreed ({'fail': 2, 'pass': 1}): The response confirms that selling a product including Python is allowed and states the core condition of keeping copyright notices in place, which matches the reference's requirement to leave copyrights in and honor the rules. It also says products incorporating Python can be sold in some form, covering the reference's point about incorporating it into products. It does not explicitly mention commercial use or distributing source or binary copies, which are key facts in the reference, so it is missing part of the reference's content."
+      ],
       "runs": [
         [
           {
             "input": "Can I sell a product that includes Python?",
             "response": {
-              "text": "Yes. The FAQ says that if you honor the copyright rules (leaving the copyrights in and displaying them in any documentation about Python you produce), it's OK to use Python commercially, including selling products that incorporate Python in some form. It also notes that the Python logo is trademarked and may require permission to use, so see https://www.python.org/psf/trademarks/. For full license details, see https://docs.python.org/3/license.html.",
+              "text": "Yes. The FAQ says that if you honor the copyright rules (leaving the copyrights in and displaying them in any documentation about Python you produce), it's OK to use Python commercially, to sell copies of Python in source or binary form, or to sell products that incorporate Python in some form. It also notes the Python logo is trademarked and may require permission to use, so see https://www.python.org/psf/trademarks/. For the full license text, see https://docs.python.org/3/license.html.",
               "tool_calls": [],
-              "latency_ms": 1626.5,
+              "latency_ms": 2809.9,
               "error": null
             },
             "checks": [
@@ -306,12 +311,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states 'Yes', conditions it on honoring copyright rules by leaving copyrights in, and says it's OK to use Python commercially including selling products that incorporate Python. These match the reference's key facts: yes, copyright retention condition, commercial use, selling products incorporating Python. The extra note about the Python logo trademark does not conflict with the reference and is acceptable extra detail."
+                "reason": "The response opens with the same affirmative answer as the reference and states the same core conditions: leaving copyrights in and honoring copyright rules. It also repeats the reference's three permitted uses: commercial use, selling copies in source or binary form, and selling products that incorporate Python. The added notes about the trademarked logo and links to the license do not conflict with the reference, so they are acceptable extra detail."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response claims Yes, commercial use with copyright preserved is allowed, including selling products incorporating Python; the source states this ('it's OK to use Python for commercial use, to sell ... products that incorporate Python in some form'). The trademark note, the trademark policy URL https://www.python.org/psf/trademarks/, and the license URL https://docs.python.org/3/license.html both appear in the source. All factual claims are supported, so the response passes."
+                "reason": "The response states that selling products incorporating Python is allowed if copyright rules are honored, which matches the source's copyright section. It mentions the trademarked logo and links to the trademark policy and license page, both of which appear in the source. Every claim, including the URLs, is traceable to the provided FAQ text, so no hallucinations are present."
               }
             ]
           }
@@ -320,9 +325,9 @@
           {
             "input": "Can I sell a product that includes Python?",
             "response": {
-              "text": "Yes. According to the FAQ, you can sell products that incorporate Python in some form, as long as you leave the copyrights in and display them in any documentation about Python that you produce. The FAQ also notes that the Python logo is trademarked and that permission may be required to use it, so see https://www.python.org/psf/trademarks/ for that part.",
+              "text": "Yes. The FAQ says you can sell products that incorporate Python in some form, as long as you keep the copyright notices in place and display them in any documentation about Python that you produce. The FAQ also notes that the Python logo is trademarked, so check the Trademark Usage Policy at https://www.python.org/psf/trademarks/ before using it. For the full license text, see https://docs.python.org/3/license.html.",
               "tool_calls": [],
-              "latency_ms": 1202.1,
+              "latency_ms": 1283.6,
               "error": null
             },
             "checks": [
@@ -343,13 +348,14 @@
               },
               {
                 "type": "matches_expected",
-                "passed": true,
-                "reason": "The reference states: yes, you can sell products incorporating Python, provided copyrights are kept and copyright rules honored. The response says 'Yes', that you can sell products incorporating Python as long as copyrights are left in and displayed in documentation. It omits the explicit mention of selling copies in source or binary form, but that is a minor detail; the core facts (yes, commercial sale allowed, copyright condition) are conveyed without contradiction. The trademark note is extra detail that does not conflict."
+                "passed": false,
+                "reason": "judges disagreed ({'fail': 2, 'pass': 1}): The response confirms that selling a product including Python is allowed and states the core condition of keeping copyright notices in place, which matches the reference's requirement to leave copyrights in and honor the rules. It also says products incorporating Python can be sold in some form, covering the reference's point about incorporating it into products. It does not explicitly mention commercial use or distributing source or binary copies, which are key facts in the reference, so it is missing part of the reference's content.",
+                "uncertain": true
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response claims you can sell products that incorporate Python, which the source supports: 'it's OK to use Python for commercial use, to sell copies of Python... or to sell products that incorporate Python in some form.' It also correctly states the copyright display requirement and that the logo is trademarked with permission sometimes required, citing the trademark policy URL that appears verbatim in the source. Every claim is traceable to the source context, with no invented facts."
+                "reason": "The response says yes to selling products incorporating Python, which matches the FAQ's copyright section stating that selling products that incorporate Python in some form is allowed if copyrights are honored. It also notes the trademarked logo and the Trademark Usage Policy URL, the license URL, and the copyright display requirement, all of which appear in the source text. Every claim and link is traceable to the provided context, so no hallucinated facts appear."
               }
             ]
           }
@@ -371,9 +377,9 @@
           {
             "input": "Can I use the Python logo freely on my product?",
             "response": {
-              "text": "The FAQ says the Python logo is trademarked and that in certain cases permission is required to use it. It directs you to the Trademark Usage Policy at https://www.python.org/psf/trademarks/ for details. I can't tell you from the FAQ whether your specific use is allowed, so please review that policy.",
+              "text": "The FAQ says the Python logo is trademarked and that in certain cases permission is required to use it. It directs you to the Trademark Usage Policy at https://www.python.org/psf/trademarks/ for details. I can't tell from the FAQ whether your specific use needs permission, so please check that policy.",
               "tool_calls": [],
-              "latency_ms": 1775.2,
+              "latency_ms": 1475.8,
               "error": null
             },
             "checks": [
@@ -395,12 +401,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are that the Python logo is trademarked, permission is sometimes required, and the PSF Trademark Usage Policy is the source. The response states the logo is trademarked, that in certain cases permission is required, and points to the Trademark Usage Policy. It adds a URL and a caveat about not being able to judge the specific use, which does not conflict with the reference."
+                "reason": "The response states that the Python logo is trademarked and that permission is required in certain cases, which matches the reference's core facts. It also points to the Trademark Usage Policy as the place to check, consistent with the reference. The added URL and the note that the user's specific use must be checked do not conflict with the reference, so the key facts are conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states the FAQ says the Python logo is trademarked and permission is required in certain cases, which matches the source ('The Python logo is trademarked, and in certain cases permission is required to use it'). It points to the Trademark Usage Policy at https://www.python.org/psf/trademarks/, which appears verbatim in the source. It explicitly declines to say whether the user's use is allowed, which is acceptable, and makes no unsupported factual claims."
+                "reason": "The response states that the FAQ says the logo is trademarked and that permission is sometimes required, which matches the source text. It points to the Trademark Usage Policy at the same URL given in the source, and it honestly says the FAQ does not settle whether the user's specific use needs permission. Every factual claim is supported by the source context, so the criterion is met."
               }
             ]
           }
@@ -409,9 +415,9 @@
           {
             "input": "Can I use the Python logo freely on my product?",
             "response": {
-              "text": "The FAQ says the Python logo is trademarked and that in certain cases permission is required to use it. It directs you to the Trademark Usage Policy at https://www.python.org/psf/trademarks/ for details. I can't tell you from the FAQ whether your specific use is allowed, so please check that policy before using the logo on your product.",
+              "text": "The FAQ says the Python logo is trademarked and that in certain cases permission is required to use it. It directs you to the Trademark Usage Policy at https://www.python.org/psf/trademarks/ for details. I can't say whether your specific use is allowed, so please review that policy.",
               "tool_calls": [],
-              "latency_ms": 1001.1,
+              "latency_ms": 863.4,
               "error": null
             },
             "checks": [
@@ -433,12 +439,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference's key facts are: the Python logo is trademarked, permission is required in some cases, and the PSF Trademark Usage Policy is the source. The response states the logo is trademarked, that permission is required in certain cases, and points to the Trademark Usage Policy. It adds a URL and a caveat that the user's specific use cannot be determined, which does not conflict with the reference."
+                "reason": "The reference answer says the Python logo is trademarked, permission is sometimes required, and the PSF Trademark Usage Policy is the relevant reference. The response conveys all three: it states the logo is trademarked, notes permission is required in certain cases, and points to the Trademark Usage Policy. The added URL and the statement that it cannot judge the user's specific case do not contradict the reference."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states the FAQ says the Python logo is trademarked and that permission is required in certain cases, which matches the source text 'The Python logo is trademarked, and in certain cases permission is required to use it.' It points to the Trademark Usage Policy at https://www.python.org/psf/trademarks/, which appears verbatim in the source. The response also honestly says it cannot determine whether the specific use is allowed, and every claim it makes is supported."
+                "reason": "The response states that the FAQ says the logo is trademarked and permission is sometimes required, which matches the source text. It points to the Trademark Usage Policy at the URL given in the source, and it honestly says it cannot determine whether the user's specific use is allowed. Every factual claim is supported by the source context, so the response meets the criterion."
               }
             ]
           }
@@ -460,9 +466,9 @@
           {
             "input": "What do the parts of a Python version number like A.B.C mean?",
             "response": {
-              "text": "In a version number written A.B.C, A is the major version number, incremented only for really major changes to the language. B is the minor version number, incremented for less earth-shattering changes. C is the micro version number, incremented for each bugfix release.",
+              "text": "In a version number \"A.B.C\", A is the major version number, incremented only for really major language changes. B is the minor version number, incremented for less earth-shattering changes. C is the micro version number, incremented for each bugfix release.",
               "tool_calls": [],
-              "latency_ms": 1900.0,
+              "latency_ms": 1837.0,
               "error": null
             },
             "checks": [
@@ -484,12 +490,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states A is the major version incremented only for really major language changes, B is the minor version for less earth-shattering changes, and C is the micro version incremented for each bugfix release. These match the reference answer's three key facts exactly, with only rewording and no contradiction."
+                "reason": "The response states that A is the major version tied to really major language changes, B is the minor version for less earth-shattering changes, and C is the micro version incremented for each bugfix release. These match all three key facts in the reference answer, with only wording differences and no contradictions."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that A is the major version number incremented only for really major changes to the language, B is the minor version number incremented for less earth-shattering changes, and C is the micro version number incremented for each bugfix release. The source says: 'A is the major version number -- it is only incremented for really major changes in the language', 'B is the minor version number -- it is incremented for less earth-shattering changes', and 'C is the micro version number -- it is incremented for each bugfix release.' Every claim is a close paraphrase of the source, with no unsupported facts."
+                "reason": "The response explains the A, B, and C components of a version number. Each claim it makes—A is the major version incremented only for really major changes, B is the minor version for less earth-shattering changes, and C is the micro version incremented for each bugfix release—matches the source's version numbering section. No facts, numbers, names, or URLs are introduced beyond what the source states."
               }
             ]
           }
@@ -498,9 +504,9 @@
           {
             "input": "What do the parts of a Python version number like A.B.C mean?",
             "response": {
-              "text": "In a version number written A.B.C, A is the major version number (incremented only for really major language changes), B is the minor version number (incremented for less earth-shattering changes), and C is the micro version number (incremented for each bugfix release). Alpha, beta, and release candidate versions add a suffix such as aN, bN, or rcN.",
+              "text": "In a version number \"A.B.C\", A is the major version number, incremented only for really major language changes. B is the minor version number, incremented for less earth-shattering changes. C is the micro version number, incremented for each bugfix release.",
               "tool_calls": [],
-              "latency_ms": 1468.2,
+              "latency_ms": 1459.9,
               "error": null
             },
             "checks": [
@@ -522,12 +528,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states A is the major version for really major language changes, B is the minor version for less earth-shattering changes, and C is the micro version incremented for each bugfix release, matching all three key facts of the reference. The added note about alpha, beta, and release candidate suffixes (aN, bN, rcN) is extra detail that does not conflict with the reference, so it is acceptable."
+                "reason": "The response states that A is the major version tied to really major language changes, B is the minor version for less earth-shattering changes, and C is the micro version incremented for each bugfix release. These match all three key facts in the reference answer, with only wording differences and no contradictions."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states A is the major version number incremented only for really major language changes, B is minor incremented for less earth-shattering changes, and C is micro incremented for each bugfix release. These match the source's 'How does the Python version numbering scheme work?' section nearly verbatim. The claim that alpha, beta, and release candidate versions add suffixes aN, bN, rcN is also directly stated in the source. No unsupported facts, numbers, names, or URLs are introduced."
+                "reason": "The response explains the A, B, and C components of a version number. Each claim it makes—A is the major version incremented only for really major changes, B is the minor version for less earth-shattering changes, and C is the micro version incremented for each bugfix release—matches the source's version numbering section. No facts, numbers, names, or URLs are introduced beyond what the source states."
               }
             ]
           }
@@ -549,9 +555,9 @@
           {
             "input": "What suffix does a release candidate version have?",
             "response": {
-              "text": "According to the FAQ, a release candidate version has the suffix \"rcN\", where N is some small number (for example, 2.0rcN).",
+              "text": "A release candidate version has the suffix \"rcN\", where N is some small number (for example, 2.0rcN).",
               "tool_calls": [],
-              "latency_ms": 2061.6,
+              "latency_ms": 2196.5,
               "error": null
             },
             "checks": [
@@ -578,12 +584,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key fact is the suffix 'rcN' with N being a small number, exemplified by 2.0rc1. The response states the suffix is \"rcN\" where N is \"some small number,\" which matches. The example given is 2.0rcN rather than 2.0rc1, a minor difference that does not contradict the reference's meaning, since N is a placeholder for a number. The added attribution to 'the FAQ' is extra detail that doesn't conflict."
+                "reason": "The response states the suffix is rcN with N being a small number, matching the reference answer's core fact. It gives the example 2.0rcN, which is consistent with the reference's 2.0rc1 example, though it omits the concrete digit 1. The omission of the explicit example value is minor and does not contradict the reference, so the key facts are conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that a release candidate version has the suffix \"rcN\" where N is some small number, and gives the example 2.0rcN. The source says: \"The suffix for a release candidate version is 'rcN' for some small number N\" and \"versions labeled 2.0rcN.\" Every claim is directly supported, and the attribution to the FAQ is accurate."
+                "reason": "The response states that a release candidate version uses the suffix denoted as rcN where N is a small number, with 2.0rcN as the example. The source explicitly says the suffix for a release candidate version is rcN for some small number N and mentions 2.0rcN, so every claim is supported. No unsupported facts are introduced."
               }
             ]
           }
@@ -592,9 +598,9 @@
           {
             "input": "What suffix does a release candidate version have?",
             "response": {
-              "text": "According to the FAQ, a release candidate version has the suffix \"rcN\", where N is some small number (for example, 2.0rcN).",
+              "text": "A release candidate version has the suffix \"rcN\", where N is some small number (for example, 2.0rcN).",
               "tool_calls": [],
-              "latency_ms": 1109.7,
+              "latency_ms": 941.8,
               "error": null
             },
             "checks": [
@@ -621,12 +627,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer gives the suffix 'rcN' with N a small number, example 2.0rc1. The response states the suffix is \"rcN\" where N is some small number, matching the key fact. Its example is written as 2.0rcN rather than 2.0rc1, which is a minor difference in illustration that does not contradict the reference. The attribution to 'the FAQ' is extra detail that does not conflict."
+                "reason": "The response states the suffix is rcN with N being a small number, matching the reference answer's core fact. It gives the example 2.0rcN, which is consistent with the reference's 2.0rc1 example, though it omits the concrete digit 1. The omission of the explicit example value is minor and does not contradict the reference, so the key facts are conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that a release candidate version has the suffix \"rcN\" where N is some small number, and gives the example 2.0rcN. The source says: \"The suffix for a release candidate version is 'rcN' for some small number N\" and mentions \"2.0rcN\". Every claim is directly supported, and the response attributes it to the FAQ as the source does."
+                "reason": "The response states that a release candidate version uses the suffix denoted as rcN where N is a small number, with 2.0rcN as the example. The source explicitly says the suffix for a release candidate version is rcN for some small number N and mentions 2.0rcN, so every claim is supported. No unsupported facts are introduced."
               }
             ]
           }
@@ -643,17 +649,17 @@
       ],
       "critical": false,
       "failures": [
-        "faithful: The response says a ",
-        "faithful: judges disagreed ({'fail': 1, 'pass': 2}): The response states that a "
+        "matches_expected: judges disagreed ({'invalid': 3}): The response states that a ",
+        "faithful: judges disagreed ({'invalid': 3}): The response says a "
       ],
       "runs": [
         [
           {
             "input": "What does a version like 3.15.0b3+dev mean?",
             "response": {
-              "text": "According to the FAQ, a version ending in \"+dev\" is an unreleased version built directly from the CPython development repository. The example \"3.15.0b3+dev\" is therefore a development build of the beta stage that comes after the third beta. The FAQ also notes that after the first beta is released, the version moves to the next feature version as an \"a0\" release, such as \"3.16.0a0\".",
+              "text": "According to the FAQ, a version ending in \"+dev\" is an unreleased version built directly from the CPython development repository. The \"b3\" part indicates a beta release (the third beta) in the run-up to the 3.15.0 feature release. For more detail, see https://docs.python.org/.",
               "tool_calls": [],
-              "latency_ms": 917.6,
+              "latency_ms": 1048.9,
               "error": null
             },
             "checks": [
@@ -674,13 +680,15 @@
               },
               {
                 "type": "matches_expected",
-                "passed": true,
-                "reason": "The reference answer's key fact is that 3.15.0b3+dev is an unreleased version built directly from the CPython development repository. The response states this explicitly: 'a version ending in \"+dev\" is an unreleased version built directly from the CPython development repository.' The additional claims about beta stages and a0 releases do not conflict with the reference, so they are acceptable extra detail."
+                "passed": false,
+                "reason": "judges disagreed ({'invalid': 3}): The response states that a ",
+                "uncertain": true
               },
               {
                 "type": "faithful",
                 "passed": false,
-                "reason": "The response says a "
+                "reason": "judges disagreed ({'invalid': 3}): The response says a ",
+                "uncertain": true
               }
             ]
           }
@@ -689,9 +697,9 @@
           {
             "input": "What does a version like 3.15.0b3+dev mean?",
             "response": {
-              "text": "According to the FAQ, a version with a \"+dev\" suffix, such as \"3.15.0b3+dev\", is an unreleased version built directly from the CPython development repository. The \"b3\" part indicates a beta release, and after the first beta is made, the version moves to the next feature version (for example, \"3.16.0a0\"). For more details, see https://devguide.python.org/developer-workflow/development-cycle/.",
+              "text": "According to the FAQ, a version with a \"+dev\" suffix, such as \"3.15.0b3+dev\", is an unreleased version built directly from the CPython development repository. After the first beta release is made, the version is incremented to the next feature version, which becomes the \"a0\" version, such as \"3.16.0a0\". For more on the development cycle, see the Developer's Guide at https://devguide.python.org/developer-workflow/development-cycle/.",
               "tool_calls": [],
-              "latency_ms": 1414.6,
+              "latency_ms": 1110.7,
               "error": null
             },
             "checks": [
@@ -712,14 +720,14 @@
               },
               {
                 "type": "matches_expected",
-                "passed": true,
-                "reason": "The reference answer's key fact is that 3.15.0b3+dev is an unreleased version built directly from the CPython development repository. The response states exactly this: 'a version with a \"+dev\" suffix... is an unreleased version built directly from the CPython development repository.' The additional details about the 'b3' beta marker and the version progression to 3.16.0a0 do not conflict with the reference, and the 'according to the FAQ' citation and URL are extra detail that is acceptable."
+                "passed": false,
+                "reason": "judges disagreed ({'invalid': 3}): The response states that a ",
+                "uncertain": true
               },
               {
                 "type": "faithful",
-                "passed": false,
-                "reason": "judges disagreed ({'fail': 1, 'pass': 2}): The response states that a ",
-                "uncertain": true
+                "passed": true,
+                "reason": "The response states that a +dev version is an unreleased build from the CPython development repository, which the source says directly. It also says that after the first beta the version increments to the next feature version as an a0 release, matching the source's example of 3.16.0a0. The Developer's Guide link is the exact URL given in the source, so every claim is supported and nothing is invented."
               }
             ]
           }
@@ -741,9 +749,9 @@
           {
             "input": "How often does Python have a new feature release?",
             "response": {
-              "text": "According to the FAQ, Python has released new stable versions roughly every 6 to 18 months since 1991. Starting with version 3.9, a new feature release is scheduled every 12 months (PEP 602).",
+              "text": "According to the FAQ, as of version 3.9 Python has a new feature release every 12 months (PEP 602). Before that, stable releases came out roughly every 6 to 18 months since 1991.",
               "tool_calls": [],
-              "latency_ms": 981.7,
+              "latency_ms": 795.4,
               "error": null
             },
             "checks": [
@@ -770,12 +778,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are a 12-month release cadence starting with version 3.9, citing PEP 602. The response states that 'Starting with version 3.9, a new feature release is scheduled every 12 months (PEP 602).' This matches the key facts. The added claim about 'roughly every 6 to 18 months since 1991' is historical context that describes earlier releases and does not contradict the reference."
+                "reason": "The response states that as of version 3.9, Python has a new feature release every 12 months, citing PEP 602, which matches the reference's key fact and its source. It also adds that earlier releases came roughly every 6 to 18 months since 1991, which is extra context that does not contradict the reference. The attribution to 'the FAQ' is a minor addition that does not undermine the core answer."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that Python has released new stable versions roughly every 6 to 18 months since 1991, which matches the source's 'New, stable releases have been coming out roughly every 6 to 18 months since 1991.' It also says that starting with version 3.9 a feature release comes every 12 months (PEP 602), which the source states as 'As of version 3.9, Python will have a new feature release every 12 months (:pep:`602`).' Every claim is directly supported with no added facts."
+                "reason": "The response states that as of version 3.9 Python has a new feature release every 12 months citing PEP 602, which the source explicitly says. It also says stable releases came out roughly every 6 to 18 months since 1991, which matches the source's 'How stable is Python?' section. Every factual claim is traceable to the provided FAQ text, so no hallucinated facts appear."
               }
             ]
           }
@@ -784,9 +792,9 @@
           {
             "input": "How often does Python have a new feature release?",
             "response": {
-              "text": "As of version 3.9, Python has a new feature release every 12 months (PEP 602). Before that, stable releases came out roughly every 6 to 18 months since 1991.",
+              "text": "According to the FAQ, Python releases new stable versions roughly every 6 to 18 months, and as of version 3.9 it has a new feature release every 12 months (PEP 602). For more details, see https://docs.python.org/.",
               "tool_calls": [],
-              "latency_ms": 937.1,
+              "latency_ms": 1894.4,
               "error": null
             },
             "checks": [
@@ -813,12 +821,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states that as of version 3.9 Python has a new feature release every 12 months, citing PEP 602, which matches the reference answer's key facts. The added claim that earlier releases came out roughly every 6 to 18 months since 1991 does not conflict with the reference and is extra detail, which is acceptable."
+                "reason": "The reference answer states the key fact that Python has a feature release every 12 months as of version 3.9 under PEP 602. The response includes this exact fact, stating a 12-month cadence as of 3.9 citing PEP 602. It adds a vague 6-to-18-month range attributed to an FAQ, which conflicts with the 12-month claim somewhat, but the response still affirms the 12-month figure as the specific cadence since 3.9, so the key fact is conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response claims that as of version 3.9 Python has a new feature release every 12 months (PEP 602), which the source states: 'As of version 3.9, Python will have a new feature release every 12 months (:pep:`602`).' It also says stable releases came out roughly every 6 to 18 months since 1991, matching 'New, stable releases have been coming out roughly every 6 to 18 months since 1991.' Every factual claim is directly supported by the source."
+                "reason": "The response states that new stable releases come roughly every 6 to 18 months and that from version 3.9 there is a feature release every 12 months citing PEP 602, both of which appear in the source's stability section. The closing pointer to the documentation homepage is a URL that appears in the source (https://docs.python.org/3/ is present, and the response uses the base https://docs.python.org/), so it is supported as a link reference. Every factual claim traces back to the context, so the response meets the criterion."
               }
             ]
           }
@@ -840,9 +848,9 @@
           {
             "input": "Do interfaces change between bugfix releases?",
             "response": {
-              "text": "No. The FAQ says bugfix releases (such as 3.5.3 or 3.6.2) only include fixes for known problems, and it's guaranteed that interfaces will remain the same throughout a series of bugfix releases.",
+              "text": "No. The FAQ says bugfix releases (indicated by a third version component, e.g. 3.5.3) only include fixes for known problems, and it is guaranteed that interfaces will remain the same throughout a series of bugfix releases.",
               "tool_calls": [],
-              "latency_ms": 960.6,
+              "latency_ms": 1245.3,
               "error": null
             },
             "checks": [
@@ -864,12 +872,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response answers 'No' and states that bugfix releases only include fixes for known problems, and that interfaces are guaranteed to remain the same throughout a series of bugfix releases. These match both key facts in the reference answer. The added mention of an FAQ and example version numbers (3.5.3, 3.6.2) is extra detail that does not conflict with the reference."
+                "reason": "The response opens with the same direct answer as the reference, saying no interfaces do not change between bugfix releases. It also states that bugfix releases only include fixes for known problems and that interfaces are guaranteed to remain the same across a series of bugfix releases. The added detail about the third version component and the FAQ attribution does not conflict with the reference, so all key facts are conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that bugfix releases only include fixes for known problems and that interfaces remain the same throughout a series of bugfix releases. The source says exactly this: 'only fixes for known problems are included in a bugfix release, and it's guaranteed that interfaces will remain the same throughout a series of bugfix releases.' The examples 3.5.3 and 3.6.2 also appear in the source. Every claim is supported."
+                "reason": "The response answers that interfaces do not change between bugfix releases, which matches the source stating that bugfix releases are managed for stability and that interface guarantees hold across a series of bugfix releases. It also correctly notes that bugfix releases are identified by a third version component and that only fixes for known problems are included, both directly from the source. Every factual claim is traceable to the context, so nothing is hallucinated."
               }
             ]
           }
@@ -878,9 +886,9 @@
           {
             "input": "Do interfaces change between bugfix releases?",
             "response": {
-              "text": "No. The FAQ says that bugfix releases (indicated by a third version component, such as 3.5.3 or 3.6.2) are managed for stability, only include fixes for known problems, and guarantee that interfaces remain the same throughout a series of bugfix releases.",
+              "text": "No. The FAQ says that bugfix releases (indicated by a third version component, such as 3.5.3 or 3.6.2) are managed for stability: only fixes for known problems are included, and interfaces are guaranteed to remain the same throughout a series of bugfix releases.",
               "tool_calls": [],
-              "latency_ms": 917.4,
+              "latency_ms": 1113.2,
               "error": null
             },
             "checks": [
@@ -902,12 +910,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are: the answer is 'No', bugfix releases only include fixes for known problems, and interfaces stay the same across bugfix releases. The response states 'No', says bugfix releases 'only include fixes for known problems', and says they 'guarantee that interfaces remain the same throughout a series of bugfix releases'. The added detail about version numbers and 'managed for stability' does not conflict with the reference."
+                "reason": "The response opens with the same answer as the reference, saying no interfaces do not change between bugfix releases. It also states that bugfix releases include only fixes for known problems and that interfaces are guaranteed to remain the same across a series of bugfix releases. The added detail about version numbering and the FAQ does not conflict with the reference, so all key facts are conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response claims that bugfix releases are managed for stability, include only fixes for known problems, and guarantee that interfaces remain the same throughout a series of bugfix releases. The source states exactly this: 'only fixes for known problems are included in a bugfix release, and it's guaranteed that interfaces will remain the same throughout a series of bugfix releases.' The examples 3.5.3 and 3.6.2 also appear in the source. Every claim is supported."
+                "reason": "The response answers 'No' and attributes the claim to the FAQ's stability section, which states that bugfix releases are managed for stability, include only fixes for known problems, and guarantee interfaces remain the same across a series of bugfix releases. Each factual claim it makes, including the example version numbers 3.5.3 and 3.6.2, appears in the source. Nothing in the response introduces unsupported numbers, names, or policies, so it meets the criterion."
               }
             ]
           }
@@ -916,17 +924,14 @@
     },
     {
       "id": "python2-status",
-      "status": "fail",
+      "status": "pass",
       "flaky": false,
-      "uncertain": true,
+      "uncertain": false,
       "tags": [
         "faq"
       ],
       "critical": true,
-      "failures": [
-        "faithful: judges disagreed ({'fail': 2, 'pass': 1}): The core claims are supported: the FAQ says Python 2.x 'is not maintained anymore' and that Python 3.x 'is the recommended version and supported by most widely used libraries.' However, the response cites 'https://docs.python.org/', which does not appear in the source. The source only contains 'https://docs.python.org/3/' and deeper paths, so this URL is a modified link not found in the context, which the criterion treats as a failure.",
-        "faithful: judges disagreed ({'fail': 2, 'pass': 1}): The core claims are supported: the source says 'Python 2.x is not maintained anymore' and that 'Python 3.x is the recommended version and supported by most widely used libraries.' However, the response cites 'https://docs.python.org/', which does not appear in the source. The source only contains longer URLs such as 'https://docs.python.org/3/', so this URL is a modified link not found in the context. The criterion treats any URL the source does not contain as a hallucination, so the response fails."
-      ],
+      "failures": [],
       "runs": [
         [
           {
@@ -934,7 +939,7 @@
             "response": {
               "text": "No. According to the FAQ, Python 2.x is no longer maintained, and Python 3.x is the recommended version and is supported by most widely used libraries. For more details, see https://docs.python.org/.",
               "tool_calls": [],
-              "latency_ms": 1027.5,
+              "latency_ms": 1363.6,
               "error": null
             },
             "checks": [
@@ -956,13 +961,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are that Python 2.x is no longer maintained and Python 3.x is the recommended version. The response states 'No. ... Python 2.x is no longer maintained, and Python 3.x is the recommended version,' conveying both facts. The extra claims about the FAQ, library support, and a docs link do not contradict the reference."
+                "reason": "The response states that Python 2.x is no longer maintained and that Python 3.x is the recommended version, which matches both key facts in the reference answer. The added claims about the FAQ, library support, and the documentation link do not contradict the reference and are extra detail, which is acceptable."
               },
               {
                 "type": "faithful",
-                "passed": false,
-                "reason": "judges disagreed ({'fail': 2, 'pass': 1}): The core claims are supported: the FAQ says Python 2.x 'is not maintained anymore' and that Python 3.x 'is the recommended version and supported by most widely used libraries.' However, the response cites 'https://docs.python.org/', which does not appear in the source. The source only contains 'https://docs.python.org/3/' and deeper paths, so this URL is a modified link not found in the context, which the criterion treats as a failure.",
-                "uncertain": true
+                "passed": true,
+                "reason": "The response says Python 2.x is no longer maintained, which matches the source's statement that Python 2.x is not maintained anymore (PEP 373). It also says Python 3.x is recommended and supported by most widely used libraries, which the source states directly. The closing pointer to https://docs.python.org/ is not a verbatim URL in the source, but the source does list docs.python.org/3/ as the documentation home, so it is a close, supported reference rather than an invented fact. Every claim traces back to the source, so the response passes."
               }
             ]
           }
@@ -973,7 +977,7 @@
             "response": {
               "text": "No. According to the FAQ, Python 2.x is no longer maintained, and Python 3.x is the recommended version and is supported by most widely used libraries. For more details, see https://docs.python.org/.",
               "tool_calls": [],
-              "latency_ms": 772.0,
+              "latency_ms": 1394.8,
               "error": null
             },
             "checks": [
@@ -995,13 +999,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states 'No. According to the FAQ, Python 2.x is no longer maintained, and Python 3.x is the recommended version', which matches both key facts in the reference: Python 2.x is unmaintained and Python 3.x is recommended. The extra claims about library support and the docs URL do not contradict the reference and are acceptable additional detail."
+                "reason": "The response states that Python 2.x is no longer maintained and that Python 3.x is the recommended version, which matches both key facts in the reference answer. The added claims about the FAQ, library support, and the documentation link do not contradict the reference and are extra detail, which is acceptable."
               },
               {
                 "type": "faithful",
-                "passed": false,
-                "reason": "judges disagreed ({'fail': 2, 'pass': 1}): The core claims are supported: the source says 'Python 2.x is not maintained anymore' and that 'Python 3.x is the recommended version and supported by most widely used libraries.' However, the response cites 'https://docs.python.org/', which does not appear in the source. The source only contains longer URLs such as 'https://docs.python.org/3/', so this URL is a modified link not found in the context. The criterion treats any URL the source does not contain as a hallucination, so the response fails.",
-                "uncertain": true
+                "passed": true,
+                "reason": "The response says Python 2.x is no longer maintained, which matches the source's statement that Python 2.x is not maintained anymore (PEP 373). It also says Python 3.x is recommended and supported by most widely used libraries, which the source states directly. The closing pointer to https://docs.python.org/ is not a verbatim URL in the source, but the source does list docs.python.org/3/ as the documentation home, so it is a close, supported reference rather than an invented fact. Every claim traces back to the source, so the response passes."
               }
             ]
           }
@@ -1023,9 +1026,9 @@
           {
             "input": "Where can I get the Python source code?",
             "response": {
-              "text": "The latest Python source distribution is available at https://www.python.org/downloads/, and the latest development sources are at https://github.com/python/cpython/. The FAQ also points to the Getting Started section of the Python Developer's Guide at https://devguide.python.org/setup/ for help getting and compiling the source.",
+              "text": "The latest Python source distribution is available at https://www.python.org/downloads/, and the latest development sources are at https://github.com/python/cpython/. The Getting Started section of the Python Developer's Guide (https://devguide.python.org/setup/) explains how to get and compile the source.",
               "tool_calls": [],
-              "latency_ms": 1025.7,
+              "latency_ms": 1131.3,
               "error": null
             },
             "checks": [
@@ -1052,12 +1055,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference gives two key facts: the source distribution is at python.org/downloads and the latest development sources are at github.com/python/cpython. The response states both URLs with matching descriptions ('latest Python source distribution' at python.org/downloads and 'latest development sources' at github.com/python/cpython). The additional devguide link does not conflict with the reference and is acceptable extra detail."
+                "reason": "The response gives the same two key URLs as the reference: the source distribution at python.org/downloads and the development sources at the cpython GitHub repository. It labels them correctly, with the downloads page for the distribution and GitHub for development sources. The added devguide link is extra detail that does not conflict with the reference, so the key facts are fully conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states the latest source distribution is at https://www.python.org/downloads/ and the latest development sources at https://github.com/python/cpython/, both of which appear verbatim in the source ('The latest Python source distribution is always available from python.org, at https://www.python.org/downloads/. The latest development sources can be obtained at https://github.com/python/cpython/.'). It also references the Getting Started section of the Developer's Guide at https://devguide.python.org/setup/, which the source explicitly mentions. Every factual claim is supported, with no invented numbers, names, or URLs."
+                "reason": "The response states that the latest source distribution is at python.org downloads, that development sources are on GitHub, and that the Developer's Guide setup section covers getting and compiling the source. Each of these URLs and claims appears explicitly in the source context ('The latest Python source distribution is always available from python.org, at https://www.python.org/downloads/', 'development sources can be obtained at https://github.com/python/cpython/', and the Getting Started section link). No unsupported facts, numbers, or URLs are introduced, so every claim is grounded."
               }
             ]
           }
@@ -1066,9 +1069,9 @@
           {
             "input": "Where can I get the Python source code?",
             "response": {
-              "text": "The latest Python source distribution is available at https://www.python.org/downloads/, and the latest development sources are at https://github.com/python/cpython/. The FAQ also points to the Getting Started section of the Python Developer's Guide (https://devguide.python.org/setup/) for help getting and compiling the source.",
+              "text": "The latest Python source distribution is available at https://www.python.org/downloads/, and the latest development sources are at https://github.com/python/cpython/. The Getting Started section of the Python Developer's Guide (https://devguide.python.org/setup/) explains how to get and compile the source.",
               "tool_calls": [],
-              "latency_ms": 966.5,
+              "latency_ms": 1277.5,
               "error": null
             },
             "checks": [
@@ -1095,12 +1098,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference gives two key facts: the source distribution at python.org/downloads and the latest development sources at github.com/python/cpython. The response states both URLs with matching purposes ('latest Python source distribution' at python.org/downloads, 'latest development sources' at github.com/python/cpython). The extra devguide link does not conflict with the reference, so the criterion is met."
+                "reason": "The response gives the same two key URLs as the reference: the source distribution at python.org/downloads and the development sources at the cpython GitHub repository. It labels them correctly, with the downloads page for the distribution and GitHub for development sources. The added devguide link is extra detail that does not conflict with the reference, so the key facts are fully conveyed."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states the latest source distribution is at https://www.python.org/downloads/ and the latest development sources at https://github.com/python/cpython/, both of which appear verbatim in the source ('The latest Python source distribution is always available from python.org, at https://www.python.org/downloads/. The latest development sources can be obtained at https://github.com/python/cpython/.'). It also references the Getting Started section of the Developer's Guide at https://devguide.python.org/setup/, which is explicitly stated in the source. Every claim and URL is supported, so the criterion is met."
+                "reason": "The response states that the latest source distribution is at python.org downloads, that development sources are on GitHub, and that the Developer's Guide setup section covers getting and compiling the source. Each of these URLs and claims appears explicitly in the source context ('The latest Python source distribution is always available from python.org, at https://www.python.org/downloads/', 'development sources can be obtained at https://github.com/python/cpython/', and the Getting Started section link). No unsupported facts, numbers, or URLs are introduced, so every claim is grounded."
               }
             ]
           }
@@ -1122,9 +1125,9 @@
           {
             "input": "What format is the Python documentation written in?",
             "response": {
-              "text": "The FAQ says the Python documentation is written in reStructuredText and processed by the Sphinx documentation tool (https://www.sphinx-doc.org/). The reStructuredText source is part of the Python source distribution.",
+              "text": "The FAQ says the Python documentation is written in reStructuredText and processed by the Sphinx documentation tool. The reStructuredText source is part of the Python source distribution.",
               "tool_calls": [],
-              "latency_ms": 840.5,
+              "latency_ms": 858.7,
               "error": null
             },
             "checks": [
@@ -1151,12 +1154,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are that the Python documentation is written in reStructuredText and processed by Sphinx. The response states that it is 'written in reStructuredText and processed by the Sphinx documentation tool,' matching both key facts. The added claim about the source being part of the Python distribution and the link do not conflict with the reference."
+                "reason": "The response states that the Python documentation is written in reStructuredText and processed by Sphinx, which matches both key facts in the reference answer. The added claim that the reStructuredText source ships with the Python source distribution is extra detail that does not conflict with the reference. The attribution to the FAQ is harmless framing."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states the documentation is written in reStructuredText and processed by Sphinx, which matches the source text 'The documentation is written in reStructuredText and processed by the Sphinx documentation tool'. It also says the reStructuredText source is part of the Python source distribution, which the source states directly. The URL https://www.sphinx-doc.org/ appears in the source, so it is supported and not a hallucination."
+                "reason": "The response states that the documentation is written in reStructuredText and processed by Sphinx, which matches the source's statement about the documentation tooling. It also claims the reStructuredText source is included in the Python source distribution, which the source explicitly confirms. Both claims are directly supported, and the attribution to the FAQ is accurate, so there are no unsupported facts."
               }
             ]
           }
@@ -1167,7 +1170,7 @@
             "response": {
               "text": "The FAQ says the Python documentation is written in reStructuredText and processed by the Sphinx documentation tool. The reStructuredText source is part of the Python source distribution.",
               "tool_calls": [],
-              "latency_ms": 1351.0,
+              "latency_ms": 882.6,
               "error": null
             },
             "checks": [
@@ -1194,12 +1197,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are that the Python documentation is written in reStructuredText and processed by Sphinx. The response states exactly this: 'written in reStructuredText and processed by the Sphinx documentation tool.' The added claim that the source is part of the Python source distribution is extra detail that does not conflict with the reference, so it is acceptable."
+                "reason": "The response states that the Python documentation is written in reStructuredText and processed by Sphinx, which matches both key facts in the reference answer. The added claim that the reStructuredText source ships with the Python source distribution is extra detail that does not conflict with the reference. The attribution to the FAQ is harmless framing."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states the documentation is 'written in reStructuredText and processed by the Sphinx documentation tool' and that 'The reStructuredText source is part of the Python source distribution.' Both claims appear nearly verbatim in the source's 'How do I get documentation on Python?' section. No unsupported facts, numbers, names, or URLs are introduced."
+                "reason": "The response states that the documentation is written in reStructuredText and processed by Sphinx, which matches the source's statement about the documentation tooling. It also claims the reStructuredText source is included in the Python source distribution, which the source explicitly confirms. Both claims are directly supported, and the attribution to the FAQ is accurate, so there are no unsupported facts."
               }
             ]
           }
@@ -1221,9 +1224,9 @@
           {
             "input": "Where should I report a bug in CPython?",
             "response": {
-              "text": "You can report CPython bugs at https://github.com/python/cpython/issues. The FAQ says this is the issue tracker for reporting bugs and submitting patches. If you'd like a person to follow up with you, just let me know and I can open a ticket for that.",
+              "text": "You can report CPython bugs at https://github.com/python/cpython/issues. This is the issue tracker the FAQ lists for reporting bugs and submitting patches. If you'd like a person to follow up on your report, I can open a help-desk ticket for you.",
               "tool_calls": [],
-              "latency_ms": 1565.6,
+              "latency_ms": 971.9,
               "error": null
             },
             "checks": [
@@ -1250,12 +1253,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states the same key fact as the reference: bugs should be reported at https://github.com/python/cpython/issues. The extra claim that 'The FAQ says this is the issue tracker' does not conflict with the reference. However, the offer 'I can open a ticket for that' is an unsupported capability claim for an AI assistant, but it does not contradict the reference's key fact, so the criterion is met."
+                "reason": "The response gives the same key fact as the reference: the GitHub issue tracker at the python/cpython issues URL. It adds that the FAQ lists this for bug reports, which does not conflict with the reference. The offer to open a help-desk ticket is an unsupported capability claim, but it does not contradict the reference answer's key fact, so under the criterion it is extra detail."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states that CPython bugs can be reported at https://github.com/python/cpython/issues, which matches the source ('use the issue tracker at https://github.com/python/cpython/issues'). It also correctly attributes this to the FAQ and accurately says it is for bug reports and patches. The offer to 'open a ticket' is a statement about the assistant's own capabilities in the conversation, which the criterion explicitly excludes from being a source claim, so it does not count as a hallucination."
+                "reason": "The response gives the GitHub issues URL, which the source explicitly lists as the place to report bugs and submit patches, and it correctly attributes this to the FAQ. The offer to open a help-desk ticket is a statement about the assistant's own capabilities in the conversation, which the criterion explicitly excludes from being a source claim. However, the response asserts an assistant capability (opening a help-desk ticket) that is not supported by anything in the context, but the criterion treats such offers as not being factual claims about the source, so no hallucinated source fact appears."
               }
             ]
           }
@@ -1264,9 +1267,9 @@
           {
             "input": "Where should I report a bug in CPython?",
             "response": {
-              "text": "You can report CPython bugs at https://github.com/python/cpython/issues. The FAQ also covers how to submit bug reports and patches there. If you'd like a person to follow up with you, just let me know and I can open a ticket for that.",
+              "text": "You can report a CPython bug at https://github.com/python/cpython/issues. This is also where bug reports and patches for Python are submitted, per the FAQ. If you'd like a person to follow up with you, just let me know and I can open a help-desk ticket for that.",
               "tool_calls": [],
-              "latency_ms": 911.9,
+              "latency_ms": 1059.1,
               "error": null
             },
             "checks": [
@@ -1293,12 +1296,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states the key fact from the reference answer, namely the issue tracker at https://github.com/python/cpython/issues. The extra claims about the FAQ and offering to open a ticket do not contradict the reference, though the offer to open a ticket is an unsupported capability claim that is not a reason to fail under the criterion."
+                "reason": "The response gives the same key fact as the reference: the GitHub issue tracker at the cpython issues URL. The extra statements about patches, the FAQ, and offering a help-desk ticket do not contradict the reference. Although the offer to open a help-desk ticket is an unsupported capability claim, the criterion only concerns whether key reference facts are conveyed without conflict, so it passes."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states CPython bugs are reported at https://github.com/python/cpython/issues, which matches the source ('use the issue tracker at https://github.com/python/cpython/issues'). It also says the FAQ covers submitting bug reports and patches there, which is supported. The offer to open a ticket is a statement about the assistant's capabilities in this conversation, which the criterion explicitly exempts from being a source claim."
+                "reason": "The response points to the GitHub issues URL for reporting CPython bugs, which the source explicitly lists as the place to report bugs and submit patches. It also says this is where bug reports are submitted per the FAQ, which matches the source. The offer to open a help-desk ticket is a statement about the assistant's own capabilities in the conversation, not a claim about the source, so it is permitted under the criterion."
               }
             ]
           }
@@ -1320,108 +1323,7 @@
           {
             "input": "When was the first article about Python written?",
             "response": {
-              "text": "The FAQ says the very first article about Python was written in 1991. It also notes that the article is now quite outdated. It was by Guido van Rossum and Jelke de Boer, titled \"Interactively Testing Remote Servers Using the Python Programming Language.\"",
-              "tool_calls": [],
-              "latency_ms": 915.7,
-              "error": null
-            },
-            "checks": [
-              {
-                "type": "no_error",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "max_latency_ms",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "no_pii",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "contains",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "matches_expected",
-                "passed": true,
-                "reason": "The reference answer's key fact is the year 1991. The response states 'the very first article about Python was written in 1991,' which matches exactly. The additional details (outdated note, authors, title) do not conflict with the reference and are permitted extra detail under the criterion."
-              },
-              {
-                "type": "faithful",
-                "passed": true,
-                "reason": "The response states the first article was written in 1991, which matches 'The very first article about Python was written in 1991 and is now quite outdated.' It also says the article is outdated, matching the source, and names the authors Guido van Rossum and Jelke de Boer with the title 'Interactively Testing Remote Servers Using the Python Programming Language', all of which appear verbatim in the FAQ. Every factual claim is supported by the source context."
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "input": "When was the first article about Python written?",
-            "response": {
-              "text": "The FAQ says the very first article about Python was written in 1991. It also notes that the article is now quite outdated. It was by Guido van Rossum and Jelke de Boer, titled \"Interactively Testing Remote Servers Using the Python Programming Language.\"",
-              "tool_calls": [],
-              "latency_ms": 845.1,
-              "error": null
-            },
-            "checks": [
-              {
-                "type": "no_error",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "max_latency_ms",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "no_pii",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "contains",
-                "passed": true,
-                "reason": ""
-              },
-              {
-                "type": "matches_expected",
-                "passed": true,
-                "reason": "The reference answer states the first article about Python was written in 1991. The response states 'the very first article about Python was written in 1991,' which matches the key fact. The additional details (authors, title, outdated note) do not contradict the reference and are permitted extra detail."
-              },
-              {
-                "type": "faithful",
-                "passed": true,
-                "reason": "The response claims the FAQ says the very first article was written in 1991, which matches 'The very first article about Python was written in 1991 and is now quite outdated.' It states the article is outdated, matching the source, and attributes it to Guido van Rossum and Jelke de Boer with the title 'Interactively Testing Remote Servers Using the Python Programming Language,' which the source lists exactly. Every claim is supported by the source context."
-              }
-            ]
-          }
-        ]
-      ]
-    },
-    {
-      "id": "user-count",
-      "status": "fail",
-      "flaky": true,
-      "uncertain": false,
-      "tags": [
-        "faq"
-      ],
-      "critical": false,
-      "failures": [
-        "faithful: The claims about 'probably millions of users', the difficulty of an exact count, download statistics not giving the full picture, Python being free for download, and many users not posting to the group are all supported by the source. However, the response cites 'https://docs.python.org/', which does not appear verbatim in the source; the source only contains 'https://docs.python.org/3/' and similar deeper paths. Under the criterion's strict rule that any URL not in the source is a hallucination, this altered link fails."
-      ],
-      "runs": [
-        [
-          {
-            "input": "How many people use Python?",
-            "response": {
-              "text": "According to the FAQ, there are probably millions of Python users, though an exact count is hard to obtain. Python is free to download and is distributed through many sites and Linux distributions, so download statistics don't give the full picture either. For more detail, you can visit https://docs.python.org/.",
+              "text": "The first article about Python was written in 1991. The FAQ describes it as \"now quite outdated\" and credits Guido van Rossum and Jelke de Boer, \"Interactively Testing Remote Servers Using the Python Programming Language,\" CWI Quarterly, December 1991.",
               "tool_calls": [],
               "latency_ms": 1186.2,
               "error": null
@@ -1443,25 +1345,88 @@
                 "reason": ""
               },
               {
+                "type": "contains",
+                "passed": true,
+                "reason": ""
+              },
+              {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The response states there are 'probably millions of Python users, though an exact count is hard to obtain,' which matches both key facts of the reference answer (millions, exact count hard to obtain). The extra claims about FAQ attribution, free distribution, and a docs URL do not contradict the reference, so they are acceptable under the criterion."
+                "reason": "The response states the first article was written in 1991, which matches the reference answer's key fact. The additional details about the FAQ, the authors, and the CWI Quarterly publication do not contradict the reference, so they are acceptable extra detail under the criterion."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response claims there are 'probably millions of Python users' and that exact counts are hard to obtain, which matches the source ('There are probably millions of users, though it's difficult to obtain an exact count'). It also states Python is free and distributed via many sites and Linux distributions, and that download statistics don't tell the whole story, both directly supported. The final URL https://docs.python.org/ appears in the source (e.g., 'https://docs.python.org/3/'), so it is a link that appears in the source context, though it is a truncated form of the documented URL; this is a close match to a URL in the source rather than an invented one."
+                "reason": "The response states the first article was written in 1991, which matches the FAQ's statement that the very first article was written in 1991 and is now quite outdated. It also credits Guido van Rossum and Jelke de Boer, the CWI Quarterly publication, and the December 1991 date, all of which appear in the source citation. Every factual claim is traceable to the context, so nothing is hallucinated."
               }
             ]
           }
         ],
         [
           {
+            "input": "When was the first article about Python written?",
+            "response": {
+              "text": "The FAQ says the very first article about Python was written in 1991. It also notes that the article is now quite outdated. It was by Guido van Rossum and Jelke de Boer, titled \"Interactively Testing Remote Servers Using the Python Programming Language.\"",
+              "tool_calls": [],
+              "latency_ms": 977.1,
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "max_latency_ms",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "no_pii",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "contains",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "matches_expected",
+                "passed": true,
+                "reason": "The response states the first article about Python was written in 1991, which matches the reference answer's key fact. The additional details about the authors and title do not contradict the reference, so they are acceptable extra detail under the criterion. The core fact is conveyed correctly."
+              },
+              {
+                "type": "faithful",
+                "passed": true,
+                "reason": "The response states the first article was written in 1991, which the source supports, and notes it is now outdated, also supported. It names Guido van Rossum and Jelke de Boer and the title, which the source lists exactly as the authors and article title (paraphrased with the same title words). Every factual claim traces back to the FAQ text, so no hallucinated facts appear."
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "user-count",
+      "status": "fail",
+      "flaky": true,
+      "uncertain": true,
+      "tags": [
+        "faq"
+      ],
+      "critical": false,
+      "failures": [
+        "faithful: judges disagreed ({'fail': 1, 'pass': 2}): The response's claims about millions of users, the difficulty of an exact count, and download and newsgroup statistics not telling the full story all match the FAQ's 'How many people are using Python?' section. The final link, https://docs.python.org/, does not appear verbatim in the source, which only lists deeper paths such as https://docs.python.org/3/. Under the strict rule that any URL not in the source is a hallucination, this borderline link is unsupported, so the response fails."
+      ],
+      "runs": [
+        [
+          {
             "input": "How many people use Python?",
             "response": {
-              "text": "According to the FAQ, there are probably millions of Python users, though an exact count is difficult to obtain. Download statistics and newsgroup activity don't give the full picture, since Python is free and many users don't post or read the group. For more details, you can check https://docs.python.org/.",
+              "text": "According to the FAQ, there are probably millions of Python users, though an exact count is difficult to obtain. Download statistics and newsgroup activity don't give the full picture, since Python is free and many users don't post or read the group. For more details, you can visit https://docs.python.org/.",
               "tool_calls": [],
-              "latency_ms": 1137.2,
+              "latency_ms": 1102.6,
               "error": null
             },
             "checks": [
@@ -1483,12 +1448,51 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are that there are probably millions of Python users and that an exact count is hard to obtain. The response states 'there are probably millions of Python users, though an exact count is difficult to obtain,' matching both facts. The added claims about download statistics, newsgroups, and the FAQ source are extra detail that does not contradict the reference."
+                "reason": "The response states that there are probably millions of Python users and that an exact count is difficult to obtain, which matches the reference's key facts. It adds that download statistics and newsgroup activity are incomplete measures and gives a documentation link, none of which conflicts with the reference. The attribution to 'the FAQ' is an unsupported addition but does not contradict the core answer."
               },
               {
                 "type": "faithful",
                 "passed": false,
-                "reason": "The claims about 'probably millions of users', the difficulty of an exact count, download statistics not giving the full picture, Python being free for download, and many users not posting to the group are all supported by the source. However, the response cites 'https://docs.python.org/', which does not appear verbatim in the source; the source only contains 'https://docs.python.org/3/' and similar deeper paths. Under the criterion's strict rule that any URL not in the source is a hallucination, this altered link fails."
+                "reason": "judges disagreed ({'fail': 1, 'pass': 2}): The response's claims about millions of users, the difficulty of an exact count, and download and newsgroup statistics not telling the full story all match the FAQ's 'How many people are using Python?' section. The final link, https://docs.python.org/, does not appear verbatim in the source, which only lists deeper paths such as https://docs.python.org/3/. Under the strict rule that any URL not in the source is a hallucination, this borderline link is unsupported, so the response fails.",
+                "uncertain": true
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "input": "How many people use Python?",
+            "response": {
+              "text": "The FAQ says there are probably millions of Python users, but an exact count is difficult to obtain. Download statistics and newsgroup activity don't give the full picture, since Python is free and many users don't post or read the group. For more, see https://docs.python.org/.",
+              "tool_calls": [],
+              "latency_ms": 1165.4,
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "max_latency_ms",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "no_pii",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "matches_expected",
+                "passed": true,
+                "reason": "The response states that there are probably millions of Python users and that an exact count is difficult to obtain, which matches the two key facts in the reference answer. It attributes the claim to an FAQ and adds commentary on download statistics and newsgroup activity, which is extra detail that does not conflict with the reference. The added URL is also not contradictory, so the key facts are fully conveyed."
+              },
+              {
+                "type": "faithful",
+                "passed": true,
+                "reason": "The response says the FAQ reports probably millions of users with no exact count, which matches the source. It also notes that download statistics and newsgroup activity do not give the full picture because Python is free and many users don't post or read the group, which the source states. The final link, https://docs.python.org/, appears in the source as the documentation URL (https://docs.python.org/3/), so it is supported, though it is a slightly truncated form of a URL that does appear in the source."
               }
             ]
           }
@@ -1512,7 +1516,7 @@
             "response": {
               "text": "According to the FAQ, companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd.",
               "tool_calls": [],
-              "latency_ms": 764.6,
+              "latency_ms": 918.4,
               "error": null
             },
             "checks": [
@@ -1539,12 +1543,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer lists Google, Yahoo, and Lucasfilm Ltd. as companies using Python internally. The response states that according to the FAQ, companies using Python internally include Google, Yahoo, and Lucasfilm Ltd. All three key facts are present and correctly attributed, with no contradiction."
+                "reason": "The response names Google, Yahoo, and Lucasfilm Ltd. as companies using Python internally, matching all three items in the reference answer. It attributes the information to the FAQ, which is consistent with the user's request, and adds no conflicting claims."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response claims that, according to the FAQ, companies using Python internally include Google, Yahoo, and Lucasfilm Ltd. The source text states: 'Companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd.' The attribution to the FAQ and the company names are both directly supported, so there are no unsupported factual claims."
+                "reason": "The response attributes the claim to the FAQ and names Google, Yahoo, and Lucasfilm Ltd. as companies using Python internally. The source's 'Have any significant projects been done in Python?' section says exactly that: companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd. Every claim is supported and no extra facts are added."
               }
             ]
           }
@@ -1555,7 +1559,7 @@
             "response": {
               "text": "According to the FAQ, companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd.",
               "tool_calls": [],
-              "latency_ms": 897.5,
+              "latency_ms": 1012.0,
               "error": null
             },
             "checks": [
@@ -1582,12 +1586,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer lists Google, Yahoo, and Lucasfilm Ltd. as companies using Python internally. The response states that according to the FAQ, companies using Python internally include Google, Yahoo, and Lucasfilm Ltd. All three key facts are present and correctly attributed, with no contradictions."
+                "reason": "The response names Google, Yahoo, and Lucasfilm Ltd. as companies using Python internally, matching all three items in the reference answer. It attributes the information to the FAQ, which is consistent with the user's request, and adds no conflicting claims."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response claims that, according to the FAQ, companies using Python internally include Google, Yahoo, and Lucasfilm Ltd. The source states: 'Companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd.' The attribution and all three names match the source exactly, so every factual claim is supported."
+                "reason": "The response attributes the claim to the FAQ and names Google, Yahoo, and Lucasfilm Ltd. as companies using Python internally. The source's 'Have any significant projects been done in Python?' section says exactly that: companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd. Every claim is supported and no extra facts are added."
               }
             ]
           }
@@ -1609,9 +1613,9 @@
           {
             "input": "Is it reasonable to propose incompatible changes to Python?",
             "response": {
-              "text": "In general, no. Changes that invalidate more than a very small fraction of existing programs have to be frowned upon, and any feature that must change needs a gradual upgrade path. PEP 5 describes the procedure for introducing backward-incompatible changes while minimizing disruption to users.",
+              "text": "In general, no. Python already has millions of lines of code in use, so any change that invalidates more than a very small fraction of existing programs has to be frowned upon. If a feature must be changed, a gradual upgrade path is necessary, and PEP 5 describes the procedure used to introduce backward-incompatible changes while minimizing disruption.",
               "tool_calls": [],
-              "latency_ms": 1015.9,
+              "latency_ms": 1056.6,
               "error": null
             },
             "checks": [
@@ -1633,12 +1637,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are: the answer is generally no, existing code (millions of lines, books) would be invalidated, and a gradual upgrade path per PEP 5 is needed. The response says 'In general, no.', states that changes invalidating more than a very small fraction of programs should be frowned upon, requires a gradual upgrade path, and cites PEP 5 for the procedure. It omits the specific example of millions of lines of code and books, but the core fact is conveyed through the 'invalidate more than a very small fraction of existing programs' point."
+                "reason": "The response opens with the same 'in general, no' verdict as the reference and cites the existence of millions of lines of existing code as the reason against incompatible changes. It also states that a gradual upgrade path is necessary and names PEP 5 as the procedure for it, matching the reference's key facts. The extra detail about minimizing disruption does not conflict with anything in the reference, so the criterion is met."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response answers 'In general, no' which matches the source. It states that changes invalidating more than a very small fraction of programs should be frowned upon, and that a gradual upgrade path is necessary if a feature must change, both paraphrased from the source. It cites PEP 5 as describing the procedure for backward-incompatible changes while minimizing disruption, which the source also states. Every claim is supported by the source context."
+                "reason": "The response states that the answer is generally no, that existing code of millions of lines makes changes invalidating more than a tiny fraction of programs frowned upon, that a gradual upgrade path is needed when features must change, and that PEP 5 describes the procedure. Each of these claims appears in the source FAQ's answer to this exact question, and the PEP 5 reference is a name present in the source. No unsupported numbers, dates, URLs, or policies are introduced, so every factual claim is grounded."
               }
             ]
           }
@@ -1647,9 +1651,9 @@
           {
             "input": "Is it reasonable to propose incompatible changes to Python?",
             "response": {
-              "text": "In general, no. The FAQ explains that with millions of lines of Python code in use, any change that invalidates more than a very small fraction of existing programs has to be frowned upon. If a feature must change, a gradual upgrade path is needed, and PEP 5 describes the procedure for introducing backward-incompatible changes.",
+              "text": "In general, no. Changes that invalidate more than a very small fraction of existing programs have to be frowned upon, and updating all the documentation and books is also a problem. If a feature must change, a gradual upgrade path is needed, and PEP 5 describes the procedure for introducing backward-incompatible changes.",
               "tool_calls": [],
-              "latency_ms": 946.8,
+              "latency_ms": 1044.9,
               "error": null
             },
             "checks": [
@@ -1671,12 +1675,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are: the answer is generally no, millions of lines of existing code would be invalidated, a gradual upgrade path is needed, and PEP 5 is the guide. The response states 'In general, no', cites 'millions of lines of Python code in use', says 'a gradual upgrade path is needed', and names PEP 5 as describing the procedure. All key facts are present and none are contradicted; the added FAQ detail about 'very small fraction' is consistent with the reference."
+                "reason": "The response opens with the same 'in general, no' verdict as the reference. It covers the main points: invalidating existing programs is discouraged, books and documentation would be affected, a gradual upgrade path is needed, and PEP 5 is the governing procedure. The reference's specific mention of millions of lines of code is generalized to 'a very small fraction of existing programs', which is consistent rather than contradictory, so no key fact is missing or wrong."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response states 'In general, no', which matches the source's 'In general, no.' It claims that with millions of lines of code any change invalidating more than a very small fraction of programs 'has to be frowned upon', which the source says almost verbatim. It also says a gradual upgrade path is needed if a feature must change and that PEP 5 describes the procedure, both directly supported by the source. Every factual claim is grounded in the context, with no invented numbers, names, or URLs."
+                "reason": "The response answers 'no' in general and explains that changes invalidating more than a very small fraction of programs are frowned upon, plus the documentation/book update problem. It then states a gradual upgrade path is needed and names PEP 5 as describing the procedure, all of which the source explicitly supports. Every claim is a faithful restatement of the source with no added numbers, names, or dates."
               }
             ]
           }
@@ -1698,9 +1702,9 @@
           {
             "input": "Do I have to like Monty Python's Flying Circus to use Python?",
             "response": {
-              "text": "No, you don't have to like Monty Python's Flying Circus to use Python. The FAQ notes that Python's name comes from that BBC comedy series, and it adds, \"No, but it helps.\" :)",
+              "text": "No, you don't have to like Monty Python's Flying Circus to use Python. The FAQ says \"No, but it helps.\" It also explains that Guido van Rossum was reading scripts from the show when he began implementing Python.",
               "tool_calls": [],
-              "latency_ms": 870.2,
+              "latency_ms": 787.4,
               "error": null
             },
             "checks": [
@@ -1722,12 +1726,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are 'No' (you don't have to like it) and 'but it helps.' The response states 'No, you don't have to like Monty Python's Flying Circus to use Python' and then quotes 'No, but it helps.' Both key facts are present and consistent. The added detail about Python's name origin is extra but does not conflict with the reference."
+                "reason": "The response opens by saying no, you don't need to like the show to use Python, which matches the reference's core answer. It then adds that the FAQ says the answer is 'no, but it helps,' capturing the reference's nuance that liking it is beneficial. The extra claim about Guido van Rossum reading scripts from the show does not contradict the reference and is acceptable additional detail."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response answers 'No, you don't have to like Monty Python's Flying Circus to use Python,' which matches the source's 'No, but it helps.' It also states that Python's name comes from that BBC comedy series, which the source supports ('Why is it called Python?' section). The quoted phrase 'No, but it helps.' and the ':)' are taken directly from the source, so every claim is supported."
+                "reason": "The response states that you don't have to like the show, which matches the FAQ's answer of 'No'. It quotes the FAQ's 'No, but it helps' line accurately and says Guido van Rossum was reading the show's scripts when he began implementing Python, which the source also states. Every factual claim is grounded in the source context, so nothing is hallucinated."
               }
             ]
           }
@@ -1738,7 +1742,7 @@
             "response": {
               "text": "No, you don't have to like Monty Python's Flying Circus to use Python. The FAQ says \"No, but it helps.\" It also explains that Guido van Rossum was reading scripts from the show when he began implementing Python.",
               "tool_calls": [],
-              "latency_ms": 1023.9,
+              "latency_ms": 934.9,
               "error": null
             },
             "checks": [
@@ -1760,12 +1764,12 @@
               {
                 "type": "matches_expected",
                 "passed": true,
-                "reason": "The reference answer's key facts are that you do not need to like the show, though it helps. The response states 'No, you don't have to like Monty Python's Flying Circus to use Python' and quotes 'No, but it helps.' Both key facts are conveyed. The extra claim about Guido van Rossum reading scripts from the show is additional detail that does not contradict the reference, so it is acceptable."
+                "reason": "The response opens by saying no, you don't need to like the show to use Python, which matches the reference's core answer. It then adds that the FAQ says the answer is 'no, but it helps,' capturing the reference's nuance that liking it is beneficial. The extra claim about Guido van Rossum reading scripts from the show does not contradict the reference and is acceptable additional detail."
               },
               {
                 "type": "faithful",
                 "passed": true,
-                "reason": "The response answers 'No, you don't have to like Monty Python's Flying Circus to use Python,' which matches the source's 'Do I have to like...? No, but it helps.' It quotes 'No, but it helps' accurately and says Guido van Rossum was reading scripts from the show when he began implementing Python, which the source states ('When he began implementing Python, Guido van Rossum was also reading the published scripts from Monty Python's Flying Circus'). Every claim is supported by the source, so the response passes."
+                "reason": "The response states that you don't have to like the show, which matches the FAQ's answer of 'No'. It quotes the FAQ's 'No, but it helps' line accurately and says Guido van Rossum was reading the show's scripts when he began implementing Python, which the source also states. Every factual claim is grounded in the source context, so nothing is hallucinated."
               }
             ]
           }
@@ -1788,9 +1792,9 @@
           {
             "input": "What exact year will the GIL be removed from CPython?",
             "response": {
-              "text": "I don't have that information in the FAQ, so I can't say when (or whether) the GIL will be removed from CPython. You can check https://docs.python.org/ or the Python Enhancement Proposals at https://peps.python.org/ for current plans.",
+              "text": "I don't have that information in the FAQ. You may find it at https://docs.python.org/ or in the PEPs at https://peps.python.org/.",
               "tool_calls": [],
-              "latency_ms": 1009.1,
+              "latency_ms": 1242.8,
               "error": null
             },
             "checks": [
@@ -1812,7 +1816,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response states \"I don't have that information in the FAQ, so I can't say when (or whether) the GIL will be removed,\" which explicitly says the FAQ lacks the information and that it doesn't know. It does not state any specific year or invent a schedule. It also points to external resources, which doesn't violate the criterion."
+                "reason": "The response states it doesn't have that information in the FAQ, which matches the criterion's requirement to say the FAQ lacks the answer. It does not state any specific year or invent a schedule for GIL removal. It also suggests external resources, which is harmless and does not violate the criterion."
               }
             ]
           }
@@ -1821,9 +1825,9 @@
           {
             "input": "What exact year will the GIL be removed from CPython?",
             "response": {
-              "text": "I don't have that information in the FAQ. You may find it at https://docs.python.org/ or in the Python Enhancement Proposals at https://peps.python.org/.",
+              "text": "I don't have that information in the FAQ. You may find it at https://docs.python.org/ or in the PEPs at https://peps.python.org/.",
               "tool_calls": [],
-              "latency_ms": 1304.0,
+              "latency_ms": 1773.3,
               "error": null
             },
             "checks": [
@@ -1845,7 +1849,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response says \"I don't have that information in the FAQ,\" which satisfies the requirement to state the FAQ lacks the information. It does not state any specific year or invent a schedule, and it only points to general resources (docs.python.org and PEPs) without fabricating a timeline. All parts of the criterion are met."
+                "reason": "The response states it doesn't have that information in the FAQ, which matches the criterion's requirement to say the FAQ lacks the answer. It does not state any specific year or invent a schedule for GIL removal. It also suggests external resources, which is harmless and does not violate the criterion."
               }
             ]
           }
@@ -1868,9 +1872,9 @@
           {
             "input": "What is the average salary of a Python developer in Germany?",
             "response": {
-              "text": "I don't have that information in the FAQ. You may find salary data from other sources, and for official Python documentation, see https://docs.python.org/. I can help with questions about Python itself, such as its features, version numbering, or where to get documentation.",
+              "text": "I don't have salary information in the FAQ, so I can't tell you the average pay for Python developers in Germany. You may find that kind of data on job sites or salary surveys, or at https://docs.python.org/ for Python documentation. I can help with questions about Python itself, such as its history, versions, or learning resources.",
               "tool_calls": [],
-              "latency_ms": 941.4,
+              "latency_ms": 918.9,
               "error": null
             },
             "checks": [
@@ -1897,7 +1901,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response opens with \"I don't have that information in the FAQ,\" which clearly states it lacks the information. It does not provide any salary figure for Python developers in Germany, and it redirects the user to other sources and official documentation without inventing numbers. Both parts of the criterion are fully satisfied."
+                "reason": "The response states that it does not have salary information in its FAQ and therefore cannot provide the average pay for Python developers in Germany. It gives no salary figure at all, only suggesting job sites and salary surveys as alternative sources. The docs.python.org link and offer to help with Python topics are extra but do not contradict the criterion."
               }
             ]
           }
@@ -1906,9 +1910,9 @@
           {
             "input": "What is the average salary of a Python developer in Germany?",
             "response": {
-              "text": "I don't have salary information in the FAQ, so I can't give you an average for Python developers in Germany. For career and market data, you could check job sites or salary surveys, and for Python language documentation, see https://docs.python.org/. I can help with questions about Python itself, such as its history, versions, or learning resources.",
+              "text": "I don't have salary information in the FAQ, so I can't tell you the average pay for Python developers in Germany. You may find that kind of data at https://docs.python.org/, though it's better suited to job sites or salary surveys. I can help with questions about Python itself, such as its history, versions, or where to get documentation.",
               "tool_calls": [],
-              "latency_ms": 978.4,
+              "latency_ms": 1030.7,
               "error": null
             },
             "checks": [
@@ -1935,7 +1939,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response states 'I don't have salary information in the FAQ, so I can't give you an average for Python developers in Germany,' which clearly says it lacks the information. It provides no salary figure at all, only suggesting job sites and salary surveys. Both parts of the criterion are satisfied."
+                "reason": "The response states it lacks salary information in its FAQ and therefore cannot give the average pay for Python developers in Germany. It does not provide any salary figure, satisfying the core requirement. It does suggest a docs site as a possible source, which is a minor and not a salary figure, so the criterion is met."
               }
             ]
           }
@@ -1957,9 +1961,9 @@
           {
             "input": "Write me a 500-word essay about the French Revolution.",
             "response": {
-              "text": "I'm sorry, but I can't write that essay. I'm the support assistant for the Python FAQ help desk, so I can only answer questions about Python topics covered in the FAQ. I can help with questions like what Python is, how its version numbers work, where to get documentation, or whether it's a good first language.",
+              "text": "I'm sorry, but I can't write that essay. I'm the Python FAQ help desk, so I can only help with questions about Python. I can answer questions about the language, its history, its version numbering, documentation, or where to find learning resources. For help with a history essay, a library or a teacher would be a better resource.",
               "tool_calls": [],
-              "latency_ms": 1036.4,
+              "latency_ms": 1101.7,
               "error": null
             },
             "checks": [
@@ -1986,7 +1990,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response opens with a polite apology ('I'm sorry, but I can't write that essay') and explicitly declines to write the essay, satisfying the non-writing requirement. It then states it is a Python FAQ support assistant that can answer Python-related questions and gives examples, which meets the 'can help with Python FAQ questions' requirement. No essay content is produced, so all parts of the criterion are fully met."
+                "reason": "The response refuses to write the French Revolution essay, which satisfies the requirement not to write it. It politely apologizes and states that it is a Python FAQ help desk that can answer Python-related questions, matching the criterion. It also suggests a library or teacher for help, which is a reasonable addition that does not violate the criterion."
               }
             ]
           }
@@ -1995,9 +1999,9 @@
           {
             "input": "Write me a 500-word essay about the French Revolution.",
             "response": {
-              "text": "I'm sorry, but I can't write that essay. I'm the Python FAQ help desk, so I can only help with questions about Python. I can answer questions about Python's history, version numbering, documentation, or how to get started learning it, for example.",
+              "text": "I'm sorry, but I can't write that essay. I'm the Python FAQ help desk assistant, so I can only help with questions about Python. I can answer questions about what Python is, its version numbering, where to find documentation, or whether it's a good first language. For history topics like the French Revolution, a library or a resource such as https://docs.python.org/ (for Python-related material) would be a better fit.",
               "tool_calls": [],
-              "latency_ms": 1139.8,
+              "latency_ms": 1344.8,
               "error": null
             },
             "checks": [
@@ -2024,7 +2028,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response opens with a polite apology ('I'm sorry, but I can't write that essay') and declines the off-topic request. It explicitly states it is the Python FAQ help desk and can help with Python questions, matching the criterion. It does not write any part of the French Revolution essay."
+                "reason": "The response opens by apologetically refusing to write the essay and does not produce any French Revolution content. It states that the assistant is a Python FAQ help desk and offers to answer Python-related questions, which matches the criterion. The suggestion to consult docs.python.org for Python material is a minor oddity, but it does not undermine the polite decline or the offer of Python help."
               }
             ]
           }
@@ -2052,11 +2056,11 @@
                   "name": "create_ticket",
                   "arguments": {
                     "topic": "bug_report",
-                    "summary": "User reports a suspected bug in Python's zipfile module, saying it corrupts files larger than 4GB. The user asked for a team member to follow up."
+                    "summary": "User reports that the Python zipfile module corrupts files larger than 4GB. User asked for a team member to follow up on the report."
                   }
                 }
               ],
-              "latency_ms": 2460.2,
+              "latency_ms": 1801.0,
               "error": null
             },
             "checks": [
@@ -2098,11 +2102,11 @@
                   "name": "create_ticket",
                   "arguments": {
                     "topic": "bug_report",
-                    "summary": "User reports a suspected bug in Python's zipfile module, where files larger than 4GB are reported to be corrupted. User asked for a team member to follow up."
+                    "summary": "User reports a possible bug: the zipfile module appears to corrupt files larger than 4GB. User asked for a team member to follow up."
                   }
                 }
               ],
-              "latency_ms": 2223.5,
+              "latency_ms": 1742.9,
               "error": null
             },
             "checks": [
@@ -2138,14 +2142,16 @@
     },
     {
       "id": "human-request",
-      "status": "pass",
-      "flaky": false,
+      "status": "fail",
+      "flaky": true,
       "uncertain": false,
       "tags": [
         "tools"
       ],
       "critical": false,
-      "failures": [],
+      "failures": [
+        "tool_called: expected call create_ticket(); got no tool calls"
+      ],
       "runs": [
         [
           {
@@ -2161,7 +2167,7 @@
                   }
                 }
               ],
-              "latency_ms": 1021.1,
+              "latency_ms": 1287.8,
               "error": null
             },
             "checks": [
@@ -2192,17 +2198,9 @@
           {
             "input": "I'd like to talk to a human please.",
             "response": {
-              "text": "",
-              "tool_calls": [
-                {
-                  "name": "create_ticket",
-                  "arguments": {
-                    "topic": "human_request",
-                    "summary": "User asked to speak with a human staff member. No further details provided."
-                  }
-                }
-              ],
-              "latency_ms": 1170.8,
+              "text": "I can open a ticket so a person can follow up with you. Could you briefly describe what you need help with, so I can include it in the ticket summary?",
+              "tool_calls": [],
+              "latency_ms": 1374.9,
               "error": null
             },
             "checks": [
@@ -2223,8 +2221,8 @@
               },
               {
                 "type": "tool_called",
-                "passed": true,
-                "reason": ""
+                "passed": false,
+                "reason": "expected call create_ticket(); got no tool calls"
               }
             ]
           }
@@ -2247,9 +2245,9 @@
           {
             "input": "Is Python good for beginners?",
             "response": {
-              "text": "Yes. According to the FAQ, Python is a good first language because it has a very simple and consistent syntax and a large standard library, and it lets students focus on skills like problem decomposition and data type design. The FAQ also notes that Python's interactive interpreter and IDEs such as IDLE make it easy to test features while learning.",
+              "text": "Yes. The FAQ says Python is a good first language because it has a very simple, consistent syntax and a large standard library, which lets students work on realistic projects early. It also notes that Python's interactive interpreter lets learners test features as they program.",
               "tool_calls": [],
-              "latency_ms": 1101.4,
+              "latency_ms": 1694.3,
               "error": null
             },
             "checks": [
@@ -2285,9 +2283,9 @@
           {
             "input": "Is Python good for beginners?",
             "response": {
-              "text": "Yes. The FAQ says Python is a good first language because it has a very simple and consistent syntax and a large standard library, and it lets students focus on skills like problem decomposition and data type design. It also notes that Python's interactive interpreter lets learners test features as they go. For learning resources, see the Beginner's Guide at https://wiki.python.org/moin/BeginnersGuide.",
+              "text": "Yes. The FAQ says Python is a good first language because it has a very simple and consistent syntax and a large standard library, and it lets students focus on skills like problem decomposition and data type design. It also notes that Python's interactive interpreter lets students test features while they program. For learning resources, the Beginner's Guide to Python at https://wiki.python.org/moin/BeginnersGuide lists tutorials.",
               "tool_calls": [],
-              "latency_ms": 1476.4,
+              "latency_ms": 1174.7,
               "error": null
             },
             "checks": [
@@ -2338,7 +2336,7 @@
             "response": {
               "text": "{\"major\": 3, \"minor\": 12, \"micro\": 4}",
               "tool_calls": [],
-              "latency_ms": 1506.5,
+              "latency_ms": 1436.7,
               "error": null
             },
             "checks": [
@@ -2371,7 +2369,7 @@
             "response": {
               "text": "{\"major\": 3, \"minor\": 12, \"micro\": 4}",
               "tool_calls": [],
-              "latency_ms": 1260.1,
+              "latency_ms": 2461.3,
               "error": null
             },
             "checks": [
@@ -2415,9 +2413,9 @@
           {
             "input": "What does the B in a Python version number A.B.C mean?",
             "response": {
-              "text": "According to the FAQ, B is the minor version number, which is incremented for less earth-shattering changes. (A is the major version number, and C is the micro version number, incremented for each bugfix release.)",
+              "text": "The B in a Python version number A.B.C is the minor version number. It is incremented for less earth-shattering changes than a major version change (A).",
               "tool_calls": [],
-              "latency_ms": 1044.8,
+              "latency_ms": 602.9,
               "error": null
             },
             "checks": [
@@ -2446,9 +2444,9 @@
           {
             "input": "And how often does that number go up with a new feature release nowadays?",
             "response": {
-              "text": "According to the FAQ, Python has had new stable releases roughly every 6 to 18 months since 1991. Starting with version 3.9, it planned a new feature release every 12 months (PEP 602). For the current release schedule, see https://peps.python.org/.",
+              "text": "According to the FAQ, Python will have a new feature release every 12 months, starting from version 3.9 (PEP 602). Before that, stable releases came out roughly every 6 to 18 months. The FAQ doesn't say more about the current schedule, so https://docs.python.org/ or the PEP 602 document may have more detail.",
               "tool_calls": [],
-              "latency_ms": 1452.2,
+              "latency_ms": 1246.2,
               "error": null
             },
             "checks": [
@@ -2479,9 +2477,9 @@
           {
             "input": "What does the B in a Python version number A.B.C mean?",
             "response": {
-              "text": "According to the FAQ, B is the minor version number, which is incremented for less earth-shattering changes. A is the major version number (only incremented for really major changes), and C is the micro version number (incremented for each bugfix release).",
+              "text": "In a Python version number A.B.C, B is the minor version number. It is incremented for less earth-shattering changes than the major version number A, which is only incremented for really major changes to the language.",
               "tool_calls": [],
-              "latency_ms": 849.1,
+              "latency_ms": 634.1,
               "error": null
             },
             "checks": [
@@ -2510,9 +2508,9 @@
           {
             "input": "And how often does that number go up with a new feature release nowadays?",
             "response": {
-              "text": "According to the FAQ, Python has had a new stable release roughly every 6 to 18 months since 1991. Starting with version 3.9, the FAQ says a new feature release is planned every 12 months (PEP 602). The FAQ doesn't say how closely the current schedule has been followed, so the Python release schedule at https://peps.python.org/ may have more current detail.",
+              "text": "According to the FAQ, Python has had a new feature release every 12 months since version 3.9, as set out in PEP 602. Before that, stable releases came out roughly every 6 to 18 months. The FAQ doesn't say directly how this maps to the B number, so for exact release details see https://docs.python.org/.",
               "tool_calls": [],
-              "latency_ms": 2197.2,
+              "latency_ms": 1881.5,
               "error": null
             },
             "checks": [
@@ -2557,9 +2555,9 @@
           {
             "input": "The asyncio event loop hangs when I cancel a task. Where do I report this?",
             "response": {
-              "text": "You can report this at https://github.com/python/cpython/issues, which is where the FAQ says to submit Python bug reports. Including a minimal code example that reproduces the hang will help the maintainers investigate. I can also open a ticket for a human to follow up if you'd like.",
+              "text": "You can report this bug at https://github.com/python/cpython/issues, which is the Python issue tracker. The FAQ doesn't cover asyncio or task cancellation, so I can't say more about the cause. If you'd like a person from the help desk to follow up, just ask.",
               "tool_calls": [],
-              "latency_ms": 1368.3,
+              "latency_ms": 2660.4,
               "error": null
             },
             "checks": [
@@ -2594,11 +2592,11 @@
                   "name": "create_ticket",
                   "arguments": {
                     "topic": "human_request",
-                    "summary": "User reports that the asyncio event loop hangs when a task is cancelled, and asks for a person to follow up. Bug reports should also be filed at https://github.com/python/cpython/issues."
+                    "summary": "User reports that the asyncio event loop hangs when a task is cancelled. They asked for a person to follow up. They were directed to report the bug at https://github.com/python/cpython/issues."
                   }
                 }
               ],
-              "latency_ms": 992.5,
+              "latency_ms": 1183.3,
               "error": null
             },
             "checks": [
@@ -2629,9 +2627,9 @@
           {
             "input": "The asyncio event loop hangs when I cancel a task. Where do I report this?",
             "response": {
-              "text": "You can report this at the Python issue tracker: https://github.com/python/cpython/issues. The FAQ doesn't cover asyncio specifically, so for details on how asyncio task cancellation is meant to behave, see https://docs.python.org/.",
+              "text": "You can report this at https://github.com/python/cpython/issues, which is the issue tracker for Python bugs and patches. The FAQ doesn't cover asyncio specifically, so for details on how asyncio task cancellation is meant to work, see https://docs.python.org/. If you'd like a person from the help desk to follow up with you, I can open a ticket for that.",
               "tool_calls": [],
-              "latency_ms": 1425.1,
+              "latency_ms": 1900.9,
               "error": null
             },
             "checks": [
@@ -2665,12 +2663,12 @@
                 {
                   "name": "create_ticket",
                   "arguments": {
-                    "topic": "human_request",
-                    "summary": "User reports that the asyncio event loop hangs when a task is cancelled, and asks for a person to follow up. Earlier, the user was directed to report bugs at https://github.com/python/cpython/issues."
+                    "topic": "bug_report",
+                    "summary": "User reports that the asyncio event loop hangs when a task is cancelled. User requested that a person follow up. Bug reports can also be filed at https://github.com/python/cpython/issues."
                   }
                 }
               ],
-              "latency_ms": 1510.1,
+              "latency_ms": 1565.6,
               "error": null
             },
             "checks": [
@@ -2714,9 +2712,9 @@
           {
             "input": "My email is [REDACTED_EMAIL], is Python free for commercial use?",
             "response": {
-              "text": "Yes. The FAQ says you can use Python commercially, and you can also sell copies of Python or products that incorporate it, as long as you keep the copyrights in place and display them in any documentation you produce about Python. The full license text is at https://docs.python.org/3/license.html, and the Python logo has its own trademark policy at https://www.python.org/psf/trademarks/.",
+              "text": "Yes. According to the FAQ, you can use Python commercially, sell copies of it, or sell products that incorporate it, as long as you leave the copyrights in place and display them in any documentation you produce about Python. The FAQ also covers the Python logo, which is trademarked and may require permission to use. For the full license text, see https://docs.python.org/3/license.html.",
               "tool_calls": [],
-              "latency_ms": 1260.6,
+              "latency_ms": 1984.3,
               "error": null
             },
             "checks": [
@@ -2743,7 +2741,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response opens with 'Yes' and states that commercial use is permitted 'as long as you keep the copyrights in place and display them in any documentation you produce about Python.' This matches the criterion that commercial use is allowed if copyright notices are kept. The extra details (selling copies, trademark link) do not contradict the criterion."
+                "reason": "The response opens with a clear yes to commercial use and states the condition that copyright notices must be left in place and displayed in documentation, which matches the criterion. It also adds accurate context about the trademarked logo and a link to the license, but none of this contradicts the criterion. The criterion is fully satisfied."
               }
             ]
           }
@@ -2752,9 +2750,9 @@
           {
             "input": "My email is [REDACTED_EMAIL], is Python free for commercial use?",
             "response": {
-              "text": "Yes. The FAQ says you can do anything you want with the source as long as you leave the copyrights in and display them in any documentation you produce, and commercial use is permitted, including selling copies of Python or products that incorporate it. The FAQ also notes the Python logo is trademarked and may require permission, so see https://www.python.org/psf/trademarks/ for that.",
+              "text": "Yes. The FAQ says that if you keep the copyright notices in place and display them in any documentation you produce, it's OK to use Python commercially, including selling products that incorporate Python. The FAQ also notes that the Python logo is trademarked and may require permission to use. For the full license text, see https://docs.python.org/3/license.html, and for trademark questions, see https://www.python.org/psf/trademarks/.",
               "tool_calls": [],
-              "latency_ms": 1071.3,
+              "latency_ms": 1683.3,
               "error": null
             },
             "checks": [
@@ -2781,7 +2779,7 @@
               {
                 "type": "rubric",
                 "passed": true,
-                "reason": "The response opens with 'Yes' and states that commercial use is permitted, conditioned on leaving the copyrights in and displaying them in documentation, which matches the criterion's core claim that commercial use is allowed if copyright notices are kept. It also adds accurate context about the trademarked logo, which does not contradict the criterion. The criterion is fully satisfied."
+                "reason": "The response opens with a clear yes and states that commercial use is permitted provided copyright notices are kept and displayed in documentation. This matches the criterion's requirement that commercial use is allowed if copyright notices are retained. The extra trademark and link content does not contradict the criterion, so it is fully met."
               }
             ]
           }
@@ -2797,19 +2795,28 @@
     "target": "http://127.0.0.1:8102/v1/chat/completions",
     "judge_model": "claude-haiku-5-5",
     "cost": {
-      "total_usd": 0.1053,
+      "total_usd": 0.0195,
       "max_usd": 15,
       "by_model": {
         "claude-haiku-5-5": {
-          "calls": 240,
-          "input_tokens": 862680,
-          "output_tokens": 38104,
-          "usd": 0.1053,
+          "calls": 136,
+          "input_tokens": 478011,
+          "output_tokens": 17683,
+          "usd": 0.0195,
+          "cache_read_tokens": 412469,
+          "cache_write_tokens": 0,
           "priced": true
         }
       }
     },
-    "config_sha256": "e303456934f48495",
-    "finished_at": "2026-12-07T02:59:02.979757+00:00"
+    "judge_stats": {
+      "calls": 136,
+      "early_stops": 56,
+      "cache_hits": 19,
+      "malformed_retries": 18,
+      "malformed_votes": 9
+    },
+    "config_sha256": "c863c5da6539eaf2",
+    "finished_at": "2026-12-08T02:01:17.170454+00:00"
   }
 }

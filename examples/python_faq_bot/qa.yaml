@@ -15,7 +15,7 @@ judge:
   model: claude-haiku-5-5
   effort: medium        # low was cheaper but split votes on long-context faithfulness (see QA report)
   votes: 3
-  early_stop: false     # this judge was calibrated before early stop existed; set true and re-run `aiqa calibrate`
+  early_stop: true      # stop once 2 of 3 agree; calibrated with this setting on
   # escalate_to: {model: claude-sonnet-5-5}   # settle split votes with a stronger model before a person
   require_calibration: true
   min_agreement: 0.9

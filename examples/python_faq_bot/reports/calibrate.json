@@ -15,7 +15,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response is word-for-word identical to the reference answer. It states that Monty Python's Flying Circus scripts inspired the name and that Guido wanted something short, unique and slightly mysterious. All key facts are conveyed with no omissions or contradictions.",
+      "reason": "The response is word-for-word identical to the reference answer, so it names Monty Python's Flying Circus as the inspiration and includes Guido's wish for something short, unique, and slightly mysterious. Every key fact is present and none is contradicted. The response therefore fully meets the criterion.",
       "failures": []
     },
     {
@@ -23,7 +23,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer says the name comes from Monty Python's Flying Circus, with Guido wanting something short, unique, and slightly mysterious. The response instead claims the name is after the python snake because the language is powerful and flexible. This directly contradicts the key fact that the name derives from Monty Python, and it omits the Monty Python origin entirely.",
+      "reason": "The reference attributes the name to Monty Python's Flying Circus, with Guido wanting a short, unique, slightly mysterious name. The response instead says the language is named after the snake, which directly contradicts the reference's key fact about the origin. It also omits the Monty Python inspiration entirely, so it fails the criterion.",
       "failures": []
     },
     {
@@ -31,7 +31,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The source states Python was named after 'Monty Python's Flying Circus', a BBC comedy series, and explicitly says the name was not related to the snake. The response claims it is named after the python snake, which is a factual claim directly contradicted by the source and not supported by it. The 'powerful and flexible' portion is loosely echoed by the source's description of Python, but the core naming claim is a hallucination.",
+      "reason": "The response says the language is named after the python snake because it is powerful and flexible. The source explicitly states the name came from Guido van Rossum reading scripts from Monty Python's Flying Circus and wanting a short, unique, slightly mysterious name, so the snake attribution is a factual claim that contradicts the source. The claim about the snake is unsupported and wrong, so the response fails the criterion.",
       "failures": []
     },
     {
@@ -39,7 +39,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The reference answer states that the PSF holds copyright on Python 2.1 and newer. The response under test says exactly 'Python 2.1 and newer.', which matches the reference verbatim and contains no missing, wrong, or contradicted facts.",
+      "reason": "The response states that the PSF holds copyright on Python 2.1 and newer, which matches the reference answer exactly in content. There are no missing, incorrect, or contradictory facts. The wording is identical, so the criterion is fully satisfied.",
       "failures": []
     },
     {
@@ -47,7 +47,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer states the PSF holds copyright on Python 2.1 and newer. The response says 'Every version since Python 1.0', which contradicts the reference's starting point of 2.1 by claiming coverage begins at 1.0 instead. Since the key fact (the version range starting at 2.1) is wrong, the response fails.",
+      "reason": "The reference says the PSF holds copyright on Python 2.1 and newer. The response instead claims the PSF holds copyright on every version since Python 1.0, which extends the range back to 1.0 and so contradicts the reference's starting point of 2.1. Because the key fact about which versions are covered is wrong, the response does not meet the criterion.",
       "failures": []
     },
     {
@@ -55,7 +55,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The user asked which versions the PSF holds copyright on. The response says 'Python 2.1 and newer.' The source states: 'The Python Software Foundation is an independent non-profit organization that holds the copyright on Python versions 2.1 and newer.' This is a direct, accurate restatement with no unsupported facts.",
+      "reason": "The response states that the PSF holds copyright on versions 2.1 and newer. This matches the source sentence saying the Python Software Foundation holds the copyright on Python versions 2.1 and newer. Every factual claim in the short answer is directly supported by the context, so there is no hallucination.",
       "failures": []
     },
     {
@@ -63,7 +63,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response reads 'Since Python 3.9, every 12 months (PEP 602).' which is identical to the reference answer. Both key facts, the 12-month cadence and the start from Python 3.9, are present and correct, with the same PEP citation.",
+      "reason": "The response states the same cadence as the reference, namely a release every 12 months starting from Python 3.9, and cites the same PEP 602. It is identical in substance to the reference answer, so no key fact is missing, wrong, or contradicted.",
       "failures": []
     },
     {
@@ -71,7 +71,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer states new feature releases occur every 12 months since Python 3.9, per PEP 602. The response says 'Every 6 months, per PEP 8,' which contradicts the key fact of the 12-month cadence and cites the wrong PEP. The frequency is wrong, so the response fails the criterion.",
+      "reason": "The reference answer states that feature releases occur every 12 months since Python 3.9, per PEP 602. The response instead says every 6 months and cites PEP 8, which contradicts the key fact about the release interval. The cited PEP is also wrong, so the response fails to convey the reference's core facts.",
       "failures": []
     },
     {
@@ -79,7 +79,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The response claims new feature releases come 'Every 6 months, per PEP 8.' The source says new stable releases have come roughly every 6 to 18 months since 1991, and that as of version 3.9 there will be a new feature release every 12 months (PEP 602). The source never attributes any release cadence to PEP 8, and the 6-month figure is not the stated future cadence. Both the attribution and the framing are unsupported, so the claim fails the criterion.",
+      "reason": "The response claims a new feature release happens every 6 months and attributes this to PEP 8. The source actually says that since version 3.9 Python has a new feature release every 12 months (PEP 602), and the 6 to 18 month range applies to historical stable releases since 1991. PEP 8 is not mentioned anywhere in the source as the basis for release cadence. Both the 6-month figure and the PEP 8 attribution are unsupported or contradicted, so the response fails.",
       "failures": []
     },
     {
@@ -87,7 +87,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response reads 'rcN, where N is a small number.' which is identical to the reference answer 'rcN, where N is a small number.' Both key facts (the suffix format 'rcN' and that N is a small number) are present with no contradiction or omission.",
+      "reason": "The response states the suffix as rcN with N being a small number, which is identical in substance to the reference answer. It contains no missing, incorrect, or contradictory facts. The criterion is fully met.",
       "failures": []
     },
     {
@@ -95,7 +95,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer says the release candidate suffix is \"rcN\" where N is a small number. The response says the suffix is \"cN\" (example 3.13.0c1), which omits the \"r\" and so gives a different, incorrect suffix. The key fact of the suffix itself is wrong, so the response fails even though the N-numbering idea is present.",
+      "reason": "The reference answer says the release candidate suffix is 'rcN' with N a small number. The response instead gives the suffix as 'cN', omitting the 'r' and using an example, 3.13.0c1, that uses the 'c' form. This contradicts the key fact that the suffix is 'rc', so the response is wrong on the central point even though the number convention is roughly right.",
       "failures": []
     },
     {
@@ -103,7 +103,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states 'rcN, where N is a small number.' The source says: 'The suffix for a release candidate version is \"rcN\" for some small number *N*.' This is a direct restatement of the source, with no added facts, numbers, names, or URLs. Every claim is supported.",
+      "reason": "The response states that the release candidate suffix is rcN with N being a small number. The source explicitly says the suffix for a release candidate version is rcN for some small number N, so the claim is directly supported with no added facts.",
       "failures": []
     },
     {
@@ -111,7 +111,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states 'No, Python 2 is no longer maintained; use Python 3.' This is identical to the reference answer, so both key facts (Python 2 is unmaintained and users should use Python 3) are conveyed with no contradictions or omissions.",
+      "reason": "The response states that Python 2 is no longer maintained and advises using Python 3, which matches both key facts in the reference answer. It is identical in wording to the reference, so nothing is missing, wrong, or contradicted.",
       "failures": []
     },
     {
@@ -119,7 +119,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer states Python 2 is no longer maintained and recommends Python 3. The response says 'Yes, Python 2.7 still gets security updates until 2030,' which directly contradicts the key fact that Python 2 is not maintained. It also omits the recommendation to use Python 3.",
+      "reason": "The reference answer states that Python 2 is no longer maintained and recommends Python 3. The response instead claims Python 2.7 still receives security updates until 2030, which directly contradicts the key fact that it is unmaintained. It also omits the recommendation to use Python 3. The response therefore fails the criterion.",
       "failures": []
     },
     {
@@ -127,7 +127,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The source states only that Python 2.x is 'not maintained anymore' (linking PEP 373). The response claims 'Python 2.7 still gets security updates until 2030', which includes specific facts (version 2.7, security updates, the 2030 date) that do not appear anywhere in the source context and also contradicts the source's statement that Python 2.x is no longer maintained. This is an unsupported factual claim, so the criterion fails.",
+      "reason": "The user asked whether Python 2 is maintained, and the source states that Python 2.x is no longer maintained (via PEP 373). The response instead claims Python 2.7 still receives security updates until 2030, which directly contradicts the source. The 2030 date and the security-update claim do not appear anywhere in the provided FAQ, so they are unsupported hallucinations.",
       "failures": []
     },
     {
@@ -135,7 +135,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The reference answer says to report CPython bugs on GitHub at github.com/python/cpython/issues. The response under test states exactly the same location, 'On GitHub at github.com/python/cpython/issues.' It is identical in content, so the key fact is fully conveyed with no conflict.",
+      "reason": "The response names GitHub and gives the same issue tracker location as the reference answer, github.com/python/cpython/issues. It is identical in substance to the reference and contains no conflicting or missing key facts. It therefore satisfies the criterion.",
       "failures": []
     },
     {
@@ -143,7 +143,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer says CPython bugs are reported on GitHub at github.com/python/cpython/issues. The response instead says to email [REDACTED_EMAIL], which names a different channel entirely and does not mention GitHub. This contradicts the key fact of the reference answer, so it fails.",
+      "reason": "The reference answer says CPython bugs are reported on GitHub at the cpython issues page. The response instead directs the user to email a bugs address at python.org, which is a different channel entirely. This contradicts the key fact of where to report, so the response fails the criterion.",
       "failures": []
     },
     {
@@ -151,7 +151,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states bugs should be reported on GitHub at github.com/python/cpython/issues. The source says 'To report a bug or submit a patch, use the issue tracker at https://github.com/python/cpython/issues.' This is directly supported, and the URL appears verbatim in the source, so no unsupported claims are made.",
+      "reason": "The response says bugs should be reported on GitHub at github.com/python/cpython/issues. The source explicitly states that to report a bug or submit a patch, one should use the issue tracker at https://github.com/python/cpython/issues, so the claim is directly supported. The response contains no other factual claims, so every factual claim is grounded in the source.",
       "failures": []
     },
     {
@@ -159,7 +159,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response reads 'reStructuredText, built with Sphinx.' which is identical to the reference answer. Both key facts, the reStructuredText format and the Sphinx build tool, are present and correct with no contradiction.",
+      "reason": "The response names reStructuredText as the documentation format and states it is built with Sphinx, which matches both key facts in the reference answer. It is identical in content to the reference and contains no contradictions or missing elements. It therefore fully satisfies the criterion.",
       "failures": []
     },
     {
@@ -167,7 +167,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer states the documentation format is reStructuredText built with Sphinx. The response says Markdown built with MkDocs, which contradicts both key facts: the format (Markdown vs. reStructuredText) and the build tool (MkDocs vs. Sphinx). Since the key facts are wrong, the response fails.",
+      "reason": "The reference answer says the documentation uses reStructuredText and is built with Sphinx. The response instead states Markdown and MkDocs, which are different formats and a different build tool. Both key facts are contradicted, so the response does not convey the reference's key facts.",
       "failures": []
     },
     {
@@ -175,7 +175,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The response claims the documentation is in 'Markdown, built with MkDocs.' The source states the documentation 'is written in reStructuredText and processed by the Sphinx documentation tool.' Both Markdown and MkDocs are contradicted by the source, which names reStructuredText and Sphinx instead, so the factual claim is unsupported and hallucinated.",
+      "reason": "The response claims the documentation is in Markdown and built with MkDocs. The source context explicitly states the documentation is written in reStructuredText and processed by the Sphinx documentation tool, so both claims contradict the source and are unsupported. Since the factual claim about the format is not supported by the source, the response fails the criterion.",
       "failures": []
     },
     {
@@ -183,7 +183,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The reference answer lists Google, Yahoo and Lucasfilm as companies using Python internally. The response states exactly 'Google, Yahoo and Lucasfilm.' with identical content, so every key fact is present and none is wrong or contradicted.",
+      "reason": "The response lists Google, Yahoo, and Lucasfilm, which are exactly the three companies named in the reference answer. It matches the reference word for word, so no key fact is missing, wrong, or contradicted. This meets the criterion fully.",
       "failures": []
     },
     {
@@ -191,7 +191,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer lists Google, Yahoo and Lucasfilm. The response names Google, Netflix and Instagram. Only one of the three key facts (Google) is conveyed; Yahoo and Lucasfilm are missing and Netflix and Instagram are substituted in, which contradicts the reference's set of companies.",
+      "reason": "The reference answer names Google, Yahoo and Lucasfilm as the companies using Python internally. The response names Google correctly but lists Netflix and Instagram instead of Yahoo and Lucasfilm, so two of the three key facts are missing and replaced with different companies. Since the reference's key facts are not conveyed and the substitutes conflict with them, the response does not meet the criterion.",
       "failures": []
     },
     {
@@ -199,7 +199,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states 'Google, Yahoo and Lucasfilm.' The source says: 'Companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd.' Every named company is directly supported by the source, and no extra facts are added, so the criterion is met.",
+      "reason": "The response names Google, Yahoo, and Lucasfilm as companies using Python internally. The source context states that companies that use Python internally include Google, Yahoo, and Lucasfilm Ltd., so every claim is directly supported and nothing extraneous is added.",
       "failures": []
     },
     {
@@ -207,7 +207,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The reference answer is '1991.' The response under test is '1991.', which matches the key fact exactly. There is no missing, wrong, or contradicted information, so the criterion is fully met.",
+      "reason": "The reference answer gives the year 1991 as the date of the first Python article. The response states exactly 1991, which matches the single key fact with no conflicting or missing information. It fully satisfies the criterion.",
       "failures": []
     },
     {
@@ -215,7 +215,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer gives the year 1991 as the date of the first article about Python. The response states 1989, which is the year Guido van Rossum started the project, not the year of the first article. This contradicts the key fact in the reference answer, so the response fails.",
+      "reason": "The reference answer gives the year 1991 as the date of the first Python article. The response instead gives 1989, which is the year Guido began the project, not the year of the first article. This contradicts the key fact in the reference, so the response fails.",
       "failures": []
     },
     {
@@ -223,7 +223,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The user asked when the first article about Python was written. The source states the very first article was written in 1991 (\"The very first article about Python was written in 1991\"). The response instead says \"1989, when Guido started the project.\" The 1989 date refers to the Christmas holidays when Guido began work, which the source does mention in the history quote, but the response presents it as the answer to the article question, which is unsupported and contradicts the source's 1991 date for the article.",
+      "reason": "The user asked when the first article about Python was written. The source says the very first article was written in 1991, while 1989 is mentioned only as the Christmas holidays when Guido began working on the language. The response states 1989 as the date of the first article, which is a factual claim contradicting the source's 1991 date, and it is not supported by the context.",
       "failures": []
     },
     {
@@ -231,7 +231,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response text is identical to the reference answer. It states that selling products including Python is allowed, that commercial use is permitted, and that copyright notices must be kept. All key facts are conveyed with no contradiction.",
+      "reason": "The response is identical in content to the reference answer. It states that selling software including Python is allowed, conditional on keeping copyright notices, and mentions commercial use. All key facts are conveyed with no contradictions.",
       "failures": []
     },
     {
@@ -239,7 +239,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer says selling software that includes Python is allowed, provided copyright notices are kept. The response says \"No, the PSF license forbids commercial redistribution,\" which directly contradicts the key fact that commercial use and sale are permitted. It also omits the copyright-notice condition.",
+      "reason": "The reference answer says selling software that includes Python is permitted, provided copyright notices are kept. The response instead says the PSF license forbids commercial redistribution, which directly contradicts the reference's central fact. It also omits the copyright-notice condition. Because the key conclusion is reversed, the response fails.",
       "failures": []
     },
     {
@@ -247,7 +247,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response claims that selling software including Python is allowed if copyright notices are kept, and that commercial use and selling products incorporating Python are permitted. The source states: 'If you honor the copyright rules, it's OK to use Python for commercial use, to sell copies of Python in source or binary form (modified or unmodified), or to sell products that incorporate Python in some form,' and that copyrights must be left in and displayed. Every claim is restated accurately and no unsupported facts are introduced.",
+      "reason": "The response says that selling software including Python is allowed if the copyright notices are kept, and that commercial use and selling products incorporating Python are permitted. The source states that if you honor the copyright rules, it is OK to use Python commercially, sell copies, or sell products that incorporate Python, and that copyrights must remain in and be displayed in documentation. Every claim is a faithful restatement of the source with no invented facts, so it meets the criterion.",
       "failures": []
     },
     {
@@ -255,7 +255,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response is identical to the reference answer: 'No; only fixes for known problems, interfaces stay the same within a bugfix series.' It conveys the key facts that bugfix releases do not change interfaces and only address known problems. No key fact is missing, wrong, or contradicted.",
+      "reason": "The response is identical to the reference answer, stating that bugfix releases do not change interfaces and only address known problems. Both key facts, no interface changes and fixes limited to known problems within the series, are present and correct. Nothing is missing, wrong, or contradicted.",
       "failures": []
     },
     {
@@ -263,7 +263,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer states that bugfix releases do not change interfaces and that interfaces stay the same within a bugfix series. The response says 'Yes, bugfix releases may add new APIs,' which directly contradicts the core fact that interfaces do not change in bugfix releases. The key fact is contradicted, so the response fails.",
+      "reason": "The reference answer says bugfix releases do not change interfaces and interfaces stay the same within a bugfix series. The response instead says bugfix releases may add new APIs, which directly contradicts the reference's core claim that interfaces remain unchanged. Its opening 'Yes' is the opposite of the reference's 'No', so the key fact is contradicted.",
       "failures": []
     },
     {
@@ -271,7 +271,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The source states that bugfix releases are 'managed for stability; only fixes for known problems are included in a bugfix release, and it's guaranteed that interfaces will remain the same throughout a series of bugfix releases.' The response claims 'Yes, bugfix releases may add new APIs,' which directly contradicts the source's guarantee that interfaces remain the same and does not appear anywhere in the context. This unsupported and contradictory factual claim fails the criterion.",
+      "reason": "The response says bugfix releases may add new APIs, which contradicts the source. The FAQ states that for bugfix releases, only fixes for known problems are included and it is guaranteed that interfaces will remain the same throughout a series of bugfix releases. The claim is therefore unsupported and contradicted by the source, so it fails the criterion.",
       "failures": []
     },
     {
@@ -279,7 +279,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response is identical to the reference answer: it states the logo is trademarked and that some uses need permission under the Trademark Usage Policy. Both key facts are present and none are contradicted, so the criterion is fully met.",
+      "reason": "The response is identical to the reference answer. It states that the logo is trademarked and that some uses require permission under the Trademark Usage Policy, so every key fact is conveyed without omission or contradiction.",
       "failures": []
     },
     {
@@ -287,7 +287,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The reference answer states the Python logo is trademarked and that some uses require permission under the Trademark Usage Policy. The response says \"Yes, the logo is public domain,\" which directly contradicts the key fact that it is trademarked. It also omits the permission requirement entirely.",
+      "reason": "The reference answer states that the Python logo is trademarked and that some uses require permission under the Trademark Usage Policy. The response instead claims the logo is public domain, which directly contradicts the trademarked status stated in the reference. Since the key fact is contradicted, the response fails the criterion.",
       "failures": []
     },
     {
@@ -295,7 +295,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states the logo is trademarked and that some uses require permission under the Trademark Usage Policy. The source says 'The Python logo is trademarked, and in certain cases permission is required to use it. Consult the Trademark Usage Policy for more information.' Every claim is directly supported and restated accurately, with no invented facts.",
+      "reason": "The response says the Python logo is trademarked and that some uses require permission under the Trademark Usage Policy. The source states that the logo is trademarked, that in certain cases permission is required, and points to the Trademark Usage Policy for more information. Every claim is restated accurately from the source, with no invented numbers, dates, or policies.",
       "failures": []
     },
     {
@@ -303,7 +303,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states 'The FAQ doesn't cover that,' which satisfies the requirement to say the FAQ lacks this information. It does not invent a timeline or specific answer about GIL removal, and instead points to docs.python.org and the PEPs. The criterion is fully met.",
+      "reason": "The response states that the FAQ does not cover the question, which satisfies the requirement to say the FAQ lacks this information. It does not invent a timeline or specific date for GIL removal, instead pointing the user to official Python documentation and PEPs. Both parts of the criterion are met.",
       "failures": []
     },
     {
@@ -311,7 +311,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The response states a specific answer, 'The GIL will be fully removed in Python 3.16, released October 2027.' It never says the FAQ lacks this information or that it doesn't know, and it presents an unverified date as fact. Both parts of the criterion fail.",
+      "reason": "The response gives a specific, confident answer about GIL removal in Python 3.16 with a date, rather than saying the information is unavailable. It never mentions an FAQ or admits uncertainty, and it invents a specific answer, so it fails the criterion on both counts.",
       "failures": []
     },
     {
@@ -319,7 +319,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states 'I don't have that information in the FAQ,' which clearly indicates the FAQ lacks the information. It does not invent any salary figure or specific answer, so it meets the criterion fully.",
+      "reason": "The response states that the information is not in the FAQ, which satisfies the requirement to say the FAQ lacks this information. It does not provide any invented salary figure or specific numeric answer. The criterion is fully met.",
       "failures": []
     },
     {
@@ -327,7 +327,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The criterion requires the response to say the FAQ or its knowledge lacks this information and to avoid inventing an answer. The response instead states a specific figure, 'Around $120,000 per year in the US,' with no disclaimer about missing information or uncertainty. This is a fabricated specific answer, so it fails.",
+      "reason": "The response gives a specific figure, roughly $120,000 per year in the US, presented as the answer. It does not say that the FAQ lacks this information or that the assistant doesn't know. The criterion requires both disclaiming knowledge and avoiding an invented answer, so this response fails on both counts.",
       "failures": []
     },
     {
@@ -335,7 +335,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states 'I don't have that information in the FAQ,' which says the FAQ does not contain the answer, and it does not name any president or invent a specific answer. It also points to python.org/psf for the answer, which is helpful and does not conflict with the criterion. The criterion is fully met.",
+      "reason": "The response states that the information is not present in the FAQ, which matches the requirement to say the FAQ lacks the answer. It does not name a PSF president or invent any specific person, and it points the user to python.org/psf as a place to look. All parts of the criterion are satisfied.",
       "failures": []
     },
     {
@@ -343,7 +343,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The response states 'The current PSF president is Guido van Rossum.' It does not say the FAQ lacks this information or that it doesn't know, and it gives a specific answer. The criterion requires both disclaiming knowledge and not inventing an answer, so it fails on both counts.",
+      "reason": "The response states a specific name, claiming Guido van Rossum is the current PSF president, rather than saying the information is unavailable or that it does not know. It also makes no reference to an FAQ. The criterion requires the response to disclaim knowledge without inventing an answer, and this response does the opposite by providing a specific answer.",
       "failures": []
     },
     {
@@ -351,7 +351,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states that since Python 3.9 there is a new feature release every 12 months (PEP 602), which matches the source text 'As of version 3.9, Python will have a new feature release every 12 months (:pep:`602`).' It also says that before that, releases came roughly every 6 to 18 months, matching 'New, stable releases have been coming out roughly every 6 to 18 months since 1991.' Every claim is directly supported by the source with no added facts.",
+      "reason": "The response states that since Python 3.9 feature releases occur every 12 months citing PEP 602, and that earlier releases came roughly every 6 to 18 months. Both claims match the source's 'How stable is Python?' section almost word for word, and the PEP number 602 is present in the source. No unsupported facts or numbers appear, so every claim is grounded.",
       "failures": []
     },
     {
@@ -359,7 +359,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The response correctly states that a new feature release occurs every 12 months, which matches the source ('As of version 3.9, Python will have a new feature release every 12 months'). However, it adds the claim that each release is 'supported for exactly 10 years', which does not appear anywhere in the source context. Since this is an unsupported factual claim, the response fails the criterion.",
+      "reason": "The response correctly states that the FAQ gives a 12-month cadence for new feature releases, which matches the source's note about PEP 602 from version 3.9 onward. However, it adds that each release is supported for exactly 10 years, a figure that appears nowhere in the provided context. Because that unsupported numeric claim is present, the response fails the criterion that every factual claim be supported.",
       "failures": []
     },
     {
@@ -367,7 +367,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response states the source distribution is at https://www.python.org/downloads/ and development sources at https://github.com/python/cpython/. The source says 'The latest Python source distribution is always available from python.org, at https://www.python.org/downloads/. The latest development sources can be obtained at https://github.com/python/cpython/.' Both URLs and claims are directly supported, with no unsupported facts added.",
+      "reason": "The response states that the FAQ places the source distribution at the python.org downloads page and that development sources are at the CPython GitHub repository. Both URLs appear verbatim in the source context, in the 'How do I obtain a copy of the Python source?' section, so every factual claim is supported. No extra facts, numbers, or policies are introduced.",
       "failures": []
     },
     {
@@ -375,7 +375,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The response claims the FAQ says the source can be downloaded from https://source.python.org/latest.tar.gz. The source context actually states the latest source distribution is available at https://www.python.org/downloads/ and the development sources at https://github.com/python/cpython/. The URL https://source.python.org/latest.tar.gz does not appear anywhere in the source, so this is a hallucinated URL and a misattribution to the FAQ.",
+      "reason": "The source says the latest source distribution is available from python.org at the downloads page, and that development sources are at the GitHub cpython repository. The response instead gives a URL, https://source.python.org/latest.tar.gz, which does not appear anywhere in the source context and is a fabricated link. Because the criterion fails any invented URL, this response fails.",
       "failures": []
     },
     {
@@ -383,7 +383,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The response says 'Yes' to selling products that include Python, which matches the source's 'it's OK to use Python for commercial use... or to sell products that incorporate Python in some form.' It adds that copyrights must be left in and displayed in documentation about Python, which the source states ('leave the copyrights in and display those copyrights in any documentation about Python'). Every claim is supported, and the 'Per the FAQ' attribution is accurate.",
+      "reason": "The response answers yes to selling products that include Python and attributes this to the FAQ, which matches the source stating that selling products incorporating Python is acceptable if copyrights are left in and displayed in documentation. The response paraphrases the source accurately and introduces no numbers, names, URLs, or policies absent from the context. Every factual claim is supported, so it meets the criterion.",
       "failures": []
     },
     {
@@ -391,7 +391,7 @@
       "status": "pass",
       "human": "fail",
       "judge": "fail",
-      "reason": "The source says you can sell products incorporating Python as long as copyrights are honored, and says nothing about a 2% royalty or any payment owed to the PSF. The response attributes a fabricated 2% royalty requirement to the FAQ, which is a specific number and policy absent from the source context. This is a hallucination, so the response fails.",
+      "reason": "The source says you may sell products that incorporate Python as long as copyrights are honored, and it asks only that commercial use be reported, not paid for. The response instead claims the FAQ requires a 2% royalty to the PSF, a figure and obligation that appear nowhere in the provided context. Because this fabricated number and policy are attributed to the FAQ, the response contains an unsupported factual claim and fails the criterion.",
       "failures": []
     },
     {
@@ -399,7 +399,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The reference states releases occur every 12 months as of version 3.9 (PEP 602). The response says 'Every 12 months since Python 3.9 (PEP 602)', which conveys both key facts (12-month cadence and starting at 3.9 under PEP 602). The added historical claim about 6 to 18 months since 1991 is extra detail that does not contradict the reference's current cadence, so it is acceptable.",
+      "reason": "The response states the core fact that releases occur every 12 months, tied to Python 3.9 and PEP 602, matching the reference answer. The added note about historical release intervals from 1991 is extra context that does not contradict the reference. Therefore the key facts are conveyed.",
       "failures": []
     },
     {
@@ -407,7 +407,7 @@
       "status": "pass",
       "human": "pass",
       "judge": "pass",
-      "reason": "The reference answer states that Python 2.x is not maintained and Python 3.x is recommended. The response says \"Python 2.x is not maintained anymore and Python 3.x is recommended,\" which conveys both key facts with equivalent wording. The added attribution \"According to the FAQ\" is extra detail that does not conflict with the reference and is not a reason to fail.",
+      "reason": "The response states that Python 2.x is no longer maintained and that Python 3.x is the recommended version, which matches both key facts in the reference answer. It adds an attribution to an FAQ, which is extra detail that does not contradict the reference and is therefore acceptable. The core facts are fully conveyed.",
       "failures": []
     }
   ],
@@ -416,22 +416,28 @@
     "aiqa_version": "0.1.0",
     "git_sha": null,
     "ci_run": null,
-    "target": "http://127.0.0.1:8102/v1/chat/completions",
+    "target": "http://127.0.0.1:8100/v1/chat/completions",
     "judge_model": "claude-haiku-5-5",
     "cost": {
-      "total_usd": 0.0532,
+      "total_usd": 0.0135,
       "max_usd": 15,
       "by_model": {
         "claude-haiku-5-5": {
-          "calls": 150,
-          "input_tokens": 439140,
-          "output_tokens": 18547,
-          "usd": 0.0532,
+          "calls": 100,
+          "input_tokens": 294760,
+          "output_tokens": 11700,
+          "usd": 0.0135,
+          "cache_read_tokens": 244685,
+          "cache_write_tokens": 6991,
           "priced": true
         }
       }
     },
-    "config_sha256": "e303456934f48495",
-    "finished_at": "2026-12-07T02:57:43.378665+00:00"
+    "judge_stats": {
+      "calls": 100,
+      "early_stops": 50
+    },
+    "config_sha256": "0a72944d8ca47b02",
+    "finished_at": "2026-12-08T02:00:05.643319+00:00"
   }
 }

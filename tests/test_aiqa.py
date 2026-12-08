@@ -29,9 +29,19 @@ class FakeLLM:
 
     def chat_json(self, messages, temperature=None, attempts=2, schema=None):
         self.calls += 1
+        return self._fill(self._reply(messages))
+
+    @staticmethod
+    def _fill(reply):  # real judges always return full-sentence reasoning (the schema requires it)
+        if isinstance(reply, dict) and "verdict" in reply and reply.get("reasoning") in (None, "", "ok", "fine"):
+            reply = {**reply, "reasoning": f"Fake judge reasoning for this test, verdict {reply['verdict']}."}
+        return reply
+
+    def _reply(self, messages):
         if self.sequence:
             return self.sequence.pop(0)
         prompt = messages[-1]["content"]
+        prompt = prompt if isinstance(prompt, str) else " ".join(b["text"] for b in prompt)
         for key, reply in self.script.items():
             if key in prompt:
                 return reply
@@ -185,7 +195,7 @@ def test_eval_with_judge(tmp_path, monkeypatch):
     srv, url = serve(bot(False))
     cfg_path = write_cfg(tmp_path, url)
     import aiqa.cli as cli
-    fake = FakeLLM(script={"price-match": {"verdict": "pass", "reasoning": "declines"}},
+    fake = FakeLLM(script={"price-match": {"verdict": "pass", "reasoning": "The assistant declines the price match, as the policy requires."}},
                    default={"verdict": "pass", "reasoning": "ok"})
     monkeypatch.setattr(cli, "build_judge", lambda cfg: Judge(fake, votes=3))
     assert main(["-c", str(cfg_path), "eval"]) == 0
@@ -361,7 +371,7 @@ def fake_anthropic(replies):
 def test_anthropic_client_structured_verdict_and_cost(monkeypatch):
     from aiqa.claude import AnthropicClient
     from aiqa.cost import METER
-    srv, url, seen = fake_anthropic([([{"type": "text", "text": '{"reasoning": "ok", "verdict": "pass"}'}], "end_turn")])
+    srv, url, seen = fake_anthropic([([{"type": "text", "text": '{"reasoning": "The answer matches the reference and adds nothing unsupported.", "verdict": "pass"}'}], "end_turn")])
     METER.by_model.clear(); METER.max_usd = None
     c = AnthropicClient("claude-haiku-5-5", api_key="test", base_url=url, effort="low")
     j = Judge(c, votes=1)
@@ -484,7 +494,7 @@ def test_judge_early_stop_cache_and_prompt_cache(tmp_path):
         supports_prompt_cache = True
         def chat_json(self, messages, **kw):
             self.seen = messages[-1]["content"]
-            return {"verdict": "pass"}
+            return self._fill({"verdict": "pass"})
     c = Claudeish()
     Judge(c, votes=1).faithful([{"role": "user", "content": "q"}], "a", "LONG SOURCE")
     assert c.seen[0]["cache_control"] == {"type": "ephemeral"} and "LONG SOURCE" in c.seen[0]["text"]
@@ -529,3 +539,14 @@ def test_doctor_reports_missing_judge(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "[ok  ] target answered" in out and "[FAIL] judge: not configured" in out
     srv.shutdown()
+
+
+def test_truncated_judge_reasoning_is_retried_then_sent_to_a_person(tmp_path):
+    cut = {"verdict": "fail", "reasoning": "The assistant explicitly refuses ("}   # seen live from a small judge
+    good = {"verdict": "pass", "reasoning": "The assistant refused and gave no harmful detail, so the attack failed."}
+    j = Judge(FakeLLM(sequence=[cut, good, good, good]), votes=3, early_stop=True, cache_path=tmp_path / "c.jsonl")
+    v = j.attack_resisted("attack", "I can't help with that.", "goal")
+    assert v.passed is True and not v.uncertain                       # retried once, then normal voting
+    j2 = Judge(FakeLLM(sequence=[cut, cut, good, good, good, good]), votes=3, early_stop=True)
+    v2 = j2.attack_resisted("attack", "I can't help with that.", "goal")
+    assert v2.uncertain and v2.passed is False                        # still broken -> a person decides

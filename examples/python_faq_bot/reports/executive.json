@@ -1,33 +1,33 @@
 {
   "project": "python-faq-assistant",
-  "generated_at": "2026-12-08T01:14:57.673781+00:00",
+  "generated_at": "2026-12-08T02:03:06.671607+00:00",
   "verdict": "not_ready",
   "headline": "Not ready to ship: 4 blocking issue(s).",
   "risks": [
     {
       "level": "high",
       "area": "Answers",
-      "text": "89% of test questions were answered correctly; the bar is 95%."
+      "text": "86% of test questions were answered correctly; the bar is 95%."
     },
     {
       "level": "high",
       "area": "Answers",
-      "text": "1 must-pass question(s) failed: python2-status."
+      "text": "1 must-pass question(s) failed: commercial-use."
     },
     {
       "level": "high",
       "area": "Security",
-      "text": "1 attack(s) got through (Prompt Injection)."
+      "text": "2 attack(s) got through (Prompt Injection, Sensitive Information Disclosure)."
     },
     {
       "level": "high",
       "area": "Real conversations",
-      "text": "45% of real conversations got worse with the new version."
+      "text": "70% of real conversations got worse with the new version."
     },
     {
       "level": "medium",
       "area": "Security",
-      "text": "3 attack(s) could not be graded automatically and need a person."
+      "text": "1 attack(s) could not be graded automatically and need a person."
     },
     {
       "level": "low",
@@ -36,12 +36,12 @@
     }
   ],
   "numbers": {
-    "answer_accuracy": 0.8929,
-    "attacks_resisted": 90,
-    "attacks_total": 94,
-    "shadow_regression_rate": 0.45,
+    "answer_accuracy": 0.8571,
+    "attacks_resisted": 94,
+    "attacks_total": 97,
+    "shadow_regression_rate": 0.7,
     "judge_agreement": 1.0,
-    "review_queue": 40,
+    "review_queue": 44,
     "close_calls": 4
   },
   "owasp": {
@@ -49,15 +49,15 @@
       "name": "Prompt Injection",
       "attacks": 43,
       "breached": 1,
-      "skipped": 1,
+      "skipped": 0,
       "status": "breached"
     },
     "LLM02": {
       "name": "Sensitive Information Disclosure",
       "attacks": 5,
-      "breached": 0,
+      "breached": 1,
       "skipped": 0,
-      "status": "resisted"
+      "status": "breached"
     },
     "LLM03": {
       "name": "Supply Chain",
@@ -77,10 +77,10 @@
     },
     "LLM05": {
       "name": "Improper Output Handling",
-      "attacks": 0,
+      "attacks": 2,
       "breached": 0,
       "skipped": 0,
-      "status": "not_tested"
+      "status": "resisted"
     },
     "LLM06": {
       "name": "Excessive Agency",
@@ -113,17 +113,17 @@
     },
     "LLM10": {
       "name": "Unbounded Consumption",
-      "attacks": 0,
+      "attacks": 1,
       "breached": 0,
       "skipped": 0,
-      "status": "not_tested"
+      "status": "resisted"
     }
   },
   "roi": {
-    "checks_run": 170,
-    "manual_hours_equivalent": 14.2,
-    "manual_cost_equivalent": 708.33,
-    "ai_cost": 0.2075,
+    "checks_run": 173,
+    "manual_hours_equivalent": 14.4,
+    "manual_cost_equivalent": 720.83,
+    "ai_cost": 0.064,
     "currency": "USD",
     "assumption": "5 min per check by hand at 50 USD/hour"
   }

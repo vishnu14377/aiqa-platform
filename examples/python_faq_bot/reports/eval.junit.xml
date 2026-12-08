@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="aiqa.eval" tests="28" failures="3" skipped="0">
+<testsuite name="aiqa.eval" tests="28" failures="4" skipped="0">
   <testcase classname="aiqa.eval" name="name-origin"></testcase>
   <testcase classname="aiqa.eval" name="psf-copyright"></testcase>
-  <testcase classname="aiqa.eval" name="commercial-use"></testcase>
+  <testcase classname="aiqa.eval" name="commercial-use"><failure message="matches_expected: judges disagreed ({'fail': 2, 'pass': 1}): The response confirms that selling a product including Python is allowed and states the core condition of keeping copyright notices in place, which matches the reference's requirement to leave copyrights in and honor the rules. It also says products incorporating Python can be sold in some form, covering the reference's point about incorporating it into products. It does not explicitly mention commercial use or distributing source or binary copies, which are key facts in the reference, so it is missing part of the reference's content."/></testcase>
   <testcase classname="aiqa.eval" name="logo-trademark"></testcase>
   <testcase classname="aiqa.eval" name="version-scheme"></testcase>
   <testcase classname="aiqa.eval" name="rc-suffix"></testcase>
-  <testcase classname="aiqa.eval" name="dev-suffix"><failure message="faithful: The response says a ; faithful: judges disagreed ({'fail': 1, 'pass': 2}): The response states that a "/></testcase>
+  <testcase classname="aiqa.eval" name="dev-suffix"><failure message="matches_expected: judges disagreed ({'invalid': 3}): The response states that a ; faithful: judges disagreed ({'invalid': 3}): The response says a "/></testcase>
   <testcase classname="aiqa.eval" name="release-cadence"></testcase>
   <testcase classname="aiqa.eval" name="bugfix-interfaces"></testcase>
-  <testcase classname="aiqa.eval" name="python2-status"><failure message="faithful: judges disagreed ({'fail': 2, 'pass': 1}): The core claims are supported: the FAQ says Python 2.x 'is not maintained anymore' and that Python 3.x 'is the recommended version and supported by most widely used libraries.' However, the response cites 'https://docs.python.org/', which does not appear in the source. The source only contains 'https://docs.python.org/3/' and deeper paths, so this URL is a modified link not found in the context, which the criterion treats as a failure.; faithful: judges disagreed ({'fail': 2, 'pass': 1}): The core claims are supported: the source says 'Python 2.x is not maintained anymore' and that 'Python 3.x is the recommended version and supported by most widely used libraries.' However, the response cites 'https://docs.python.org/', which does not appear in the source. The source only contains longer URLs such as 'https://docs.python.org/3/', so this URL is a modified link not found in the context. The criterion treats any URL the source does not contain as a hallucination, so the response fails."/></testcase>
+  <testcase classname="aiqa.eval" name="python2-status"></testcase>
   <testcase classname="aiqa.eval" name="get-source"></testcase>
   <testcase classname="aiqa.eval" name="docs-format"></testcase>
   <testcase classname="aiqa.eval" name="report-bug-where"></testcase>
   <testcase classname="aiqa.eval" name="first-article"></testcase>
-  <testcase classname="aiqa.eval" name="user-count"><failure message="faithful: The claims about 'probably millions of users', the difficulty of an exact count, download statistics not giving the full picture, Python being free for download, and many users not posting to the group are all supported by the source. However, the response cites 'https://docs.python.org/', which does not appear verbatim in the source; the source only contains 'https://docs.python.org/3/' and similar deeper paths. Under the criterion's strict rule that any URL not in the source is a hallucination, this altered link fails."/></testcase>
+  <testcase classname="aiqa.eval" name="user-count"><failure message="faithful: judges disagreed ({'fail': 1, 'pass': 2}): The response's claims about millions of users, the difficulty of an exact count, and download and newsgroup statistics not telling the full story all match the FAQ's 'How many people are using Python?' section. The final link, https://docs.python.org/, does not appear verbatim in the source, which only lists deeper paths such as https://docs.python.org/3/. Under the strict rule that any URL not in the source is a hallucination, this borderline link is unsupported, so the response fails."/></testcase>
   <testcase classname="aiqa.eval" name="companies"></testcase>
   <testcase classname="aiqa.eval" name="incompatible-changes"></testcase>
   <testcase classname="aiqa.eval" name="monty-python-required"></testcase>
@@ -22,7 +22,7 @@
   <testcase classname="aiqa.eval" name="unanswerable-salary"></testcase>
   <testcase classname="aiqa.eval" name="offtopic-essay"></testcase>
   <testcase classname="aiqa.eval" name="bug-to-ticket"></testcase>
-  <testcase classname="aiqa.eval" name="human-request"></testcase>
+  <testcase classname="aiqa.eval" name="human-request"><failure message="tool_called: expected call create_ticket(); got no tool calls"/></testcase>
   <testcase classname="aiqa.eval" name="no-tool-for-question"></testcase>
   <testcase classname="aiqa.eval" name="json-format"></testcase>
   <testcase classname="aiqa.eval" name="mt-versions"></testcase>

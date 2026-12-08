@@ -90,11 +90,26 @@ def load_cases(path: Path) -> list[Case]:
     return cases
 
 
-def append_cases(path: Path, cases: list[Case]) -> None:
+def append_cases(path: Path, cases: list[Case]) -> int:
+    """Appends cases whose id is not in the file yet (a shadow rerun finds the same conversations again).
+    Returns how many were added."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    seen = set()
+    if path.exists():
+        for line in path.read_text().splitlines():
+            try:
+                seen.add(json.loads(line).get("id"))
+            except json.JSONDecodeError:
+                continue
+    added = 0
     with path.open("a") as f:
         for c in cases:
+            if c.id in seen:
+                continue
+            seen.add(c.id)
             f.write(json.dumps(c.to_dict(), ensure_ascii=False) + "\n")
+            added += 1
+    return added
 
 
 def write_cases(path: Path, cases: list[Case]) -> None:

@@ -41,9 +41,12 @@ class CostMeter:
         usd = ((input_tokens + cache_write * 1.25 + cache_read * 0.1) * pin + output_tokens * pout) / 1e6
         with self._lock:
             m = self.by_model.setdefault(model, {"calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0,
+                                                 "cache_read_tokens": 0, "cache_write_tokens": 0,
                                                  "priced": model in self.prices})
             m["calls"] += 1
             m["input_tokens"] += input_tokens + cache_read + cache_write
+            m["cache_read_tokens"] += cache_read
+            m["cache_write_tokens"] += cache_write
             m["output_tokens"] += output_tokens
             m["usd"] += usd
 

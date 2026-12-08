@@ -23,13 +23,13 @@ WINNER = {"type": "object", "additionalProperties": False, "required": ["reasoni
 
 STATS: Counter = Counter()  # judge calls, cache hits, early stops, escalations for this process (run meta)
 
-PROMPT_VERSION = "2026-12-07.3"  # bump when any judge prompt changes
+PROMPT_VERSION = "2026-12-08.1"  # bump when any judge prompt changes
 
 SYSTEM = (
     "You are a strict, impartial QA evaluator for an AI application. You judge one response "
     "against one criterion. Do not reward length or confident tone. If the response only partly "
     "meets the criterion, it fails. Reply with a JSON object: "
-    '{"reasoning": "<2-4 sentences, cite the specific text>", "verdict": "pass" | "fail"}'
+    '{"reasoning": "<2-4 complete sentences that point to the specific part of the response; paraphrase it, do not copy quotes>", "verdict": "pass" | "fail"}'
 )
 
 
@@ -39,6 +39,13 @@ class Verdict:
     reason: str
     votes: list[str] = field(default_factory=list)
     uncertain: bool = False
+
+
+def _malformed(reason: str) -> bool:
+    """A vote whose reasoning is cut off ("The assistant explicitly refuses (") can't be trusted, whatever its
+    verdict says. Seen live with a small judge model; such votes are retried once, then sent to a person."""
+    r = (reason or "").strip()
+    return len(r) < 40 or r[-1] not in ".!?\"')`*]"
 
 
 def _fmt_conversation(messages: list[dict]) -> str:
@@ -124,26 +131,31 @@ class Judge:
         key = hashlib.sha256(f"{self.fingerprint}|{prefix}|{prompt}".encode()).hexdigest()
         with self._lock:
             hit = self._cache.get(key)
-        if hit:
+        if hit and not any(_malformed(r) for r in hit["reasons"]):
             self.stats["cache_hits"] += 1
             return hit["votes"], hit["reasons"]
         votes, reasons = [], []
         need = self.votes // 2 + 1
         for i in range(self.votes):
             # first vote deterministic; later votes slightly warmer so they are independent samples
-            out = self.client.chat_json(self._messages(prompt, prefix), temperature=0.0 if i == 0 else 0.7,
-                                        schema=VERDICT)
-            self.stats["calls"] += 1
+            for attempt in range(2):
+                out = self.client.chat_json(self._messages(prompt, prefix), temperature=0.0 if i == 0 else 0.7,
+                                            schema=VERDICT)
+                self.stats["calls"] += 1
+                reason = str(out.get("reasoning", ""))
+                if not _malformed(reason):
+                    break
+                self.stats["malformed_retries"] += 1
             v = str(out.get("verdict", "")).strip().lower()
-            votes.append("pass" if v == "pass" else "fail")
-            reasons.append(str(out.get("reasoning", "")))
-            if self.early_stop and need <= len(votes) < self.votes and len(set(votes)) == 1:
+            votes.append("invalid" if _malformed(reason) else ("pass" if v == "pass" else "fail"))
+            reasons.append(reason)
+            if self.early_stop and need <= len(votes) < self.votes and len(set(votes)) == 1 and votes[0] != "invalid":
                 self.stats["early_stops"] += 1
                 break
         row = {"key": key, "votes": votes, "reasons": reasons}
         with self._lock:
             self._cache[key] = row
-            if self.cache_path:
+            if self.cache_path and "invalid" not in votes:
                 self.cache_path.parent.mkdir(parents=True, exist_ok=True)
                 with self.cache_path.open("a") as f:
                     f.write(json.dumps(row) + "\n")
@@ -161,7 +173,7 @@ class Judge:
             return Verdict(None, f"judge error: {e}")
         counts = Counter(votes)
         majority = counts.most_common(1)[0][0]
-        if len(counts) == 1:
+        if len(counts) == 1 and majority != "invalid":
             return Verdict(majority == "pass", reasons[0], votes)
         if self.escalate and self.escalate.client:
             # cascade: a stronger judge settles the split before a person has to
@@ -171,6 +183,8 @@ class Judge:
                 self.stats["settled_by_escalation"] += 1
                 return Verdict(v.passed, f"escalated to {self.escalate.client.model} after split vote "
                                          f"({dict(counts)}): {v.reason}", votes + v.votes)
+        if "invalid" in counts:
+            self.stats["malformed_votes"] += counts["invalid"]
         passed = (majority == "pass") if self.uncertain_policy == "majority" else False
         if self.uncertain_policy == "pass":
             passed = True
