@@ -1,8 +1,39 @@
+# Python
 __pycache__/
+*.py[cod]
 *.egg-info/
+build/
+dist/
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
 .venv/
-site/
+venv/
+env/
+
+# Environment files and keys (aiqa reads ${VARS} from the process environment)
 .env
+.env.*
+!.env.example
 *.key
+
+# aiqa local state and generated output
 .aiqa_cache/
+site/
+examples/demo/reports/
+examples/demo/candidates.jsonl
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Node tooling (not used by aiqa itself)
+node_modules/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
