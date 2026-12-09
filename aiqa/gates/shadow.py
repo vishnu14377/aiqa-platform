@@ -80,6 +80,9 @@ def load_jsonl(path: Path) -> list[dict]:
                "baseline": to_text(r.get("output") if "output" in r else r.get("primary", {}).get("text"))}
         if "candidate" in r:  # already-mirrored pair from shadow-proxy
             row["candidate"] = r["candidate"]
+        ts = r.get("timestamp") or r.get("ts") or r.get("time")
+        if ts:
+            row["timestamp"] = ts
         rows.append(row)
     return rows
 
@@ -106,7 +109,7 @@ def load_langfuse(src: dict, limit: int) -> list[dict]:
             base = to_text(ob.get("output"))
             if msgs and base:
                 rows.append({"id": ob.get("id") or ob.get("traceId"), "messages": msgs, "baseline": base,
-                             "trace_id": ob.get("traceId")})
+                             "trace_id": ob.get("traceId"), "timestamp": ob.get("startTime")})
         cursor = (resp.get("meta") or {}).get("cursor")
         if not cursor or not resp.get("data"):
             break

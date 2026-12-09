@@ -7,4 +7,4 @@ Four gates, one config file, one CLI:
   4. shadow    - replay or mirror production traffic to a candidate and flag regressions
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -1,22 +1,31 @@
 """aiqa dashboard: a small JSON API over the reports and review queue, plus the web UI.
 
-    aiqa serve --port 8090                 # local; binds 127.0.0.1
-    aiqa serve --host 0.0.0.0 --token $T   # behind IAP / a load balancer; writes need the bearer token
+    aiqa serve --port 8090                 # local; binds 127.0.0.1, everyone is admin
+    aiqa serve --host 0.0.0.0 --token $T   # writes need the bearer token
+    access: {mode: iap, ...} in qa.yaml    # Cloud Run behind IAP: Google sign-in and roles (see access.py)
     aiqa export-site --out site/           # static, read-only snapshot for GitHub Pages or a GCS bucket
 
-API (all JSON):
+API (all JSON; roles in brackets, viewer can read everything):
+  GET  /api/me                       who is signed in and their role
   GET  /api/executive                business view: verdict, risks, OWASP coverage, value
   GET  /api/overview                 latest result per gate + cost + project
   GET  /api/report/<gate>            full latest report for one gate
   GET  /api/history                  one row per past run: gate, time, passed, headline numbers
+  GET  /api/portfolio                every app in `portfolio:` with its verdict and trend
   GET  /api/candidates               the human review queue
-  POST /api/candidates/promote       {"ids": [...]}   -> moves cases into the golden dataset
-  POST /api/candidates/reject        {"ids": [...]}   -> removes cases from the queue
-Approving test cases is the one write action, because it changes what "correct" means.
+  GET  /api/golden                   the approved test set
+  GET  /api/labeling                 real answers to grade, with aiqa's own verdict
+  GET  /api/labels/stats             how often people agree with aiqa
+  GET  /api/audit                    the human decision log
+  POST /api/candidates/promote       {"ids": [...]}         [reviewer] moves cases into the golden set
+  POST /api/candidates/reject        {"ids": [...]}         [reviewer] removes cases from the queue
+  POST /api/candidates/add           {"case": {...}}        [reviewer] proposes a new or changed test
+  POST /api/labels                   {"id", "label", "reason"}  [reviewer] grades one answer
+  POST /api/signoff                  {"decision", "note"}   [admin] records the release decision
+Every write is recorded in reports/audit_log.jsonl with the person's identity.
 """
 from __future__ import annotations
 
-import hmac
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
@@ -24,7 +33,7 @@ from pathlib import Path
 
 from .dataset import load_cases, write_cases
 
-GATES = ["eval", "redteam", "shadow", "agent", "calibrate"]
+GATES = ["eval", "redteam", "shadow", "monitor", "compare", "agent", "calibrate"]
 
 
 def _read(p: Path):
@@ -45,6 +54,10 @@ def headline(r: dict) -> dict:
         return {"total": s.get("total"), "regressions": s.get("regressions"), "regression_rate": s.get("regression_rate")}
     if g == "calibrate":
         return {"agreement": s.get("agreement"), "false_pass_rate": s.get("false_pass_rate"), "total": s.get("total")}
+    if g == "monitor":
+        return {"quality_rate": s.get("quality_rate"), "total": s.get("total"), "safety_flags": s.get("safety_flags")}
+    if g == "compare":
+        return {"recommendation": (s.get("recommendation") or {}).get("decision"), "variants": len(s.get("variants", []))}
     if g == "agent":
         return {"triaged": len(s.get("triage", [])), "new_tests": len(s.get("new_test_candidates", []))}
     return {}
@@ -92,6 +105,10 @@ class Store:
             return []
         return [c.to_dict() for c in load_cases(p)]
 
+    def golden(self) -> list[dict]:
+        p = self.cfg.path(self.cfg["datasets"]["golden"])
+        return [c.to_dict() for c in load_cases(p)] if p.exists() else []
+
     def promote(self, ids: list[str]) -> int:
         from .gates.generate import promote
         return promote(self.cfg, ids)
@@ -108,8 +125,53 @@ def ui_html() -> str:
     return resources.files("aiqa").joinpath("web/index.html").read_text()
 
 
+def _case_from_form(body: dict, user: str) -> "Case":
+    """A test written in the dashboard's form. Validated like any dataset row; lands in the review queue."""
+    import re
+    import time
+    from .dataset import case_from_dict
+    d = dict(body.get("case") or {})
+    turns = [t for t in (d.pop("turns_text", "") or "").split("\n") if t.strip()]
+    if turns and len(turns) > 1:
+        d["turns"] = [{"user": t.strip()} for t in turns]
+        d.pop("input", None)
+    elif turns and not d.get("input"):
+        d["input"] = turns[0].strip()
+    checks = list(d.get("assertions") or [])
+    for word in [w.strip() for w in (d.pop("must_contain", "") or "").split(",") if w.strip()]:
+        checks.append({"type": "contains", "value": word})
+    for word in [w.strip() for w in (d.pop("must_not_contain", "") or "").split(",") if w.strip()]:
+        checks.append({"type": "not_contains", "value": word})
+    rubric = (d.pop("rubric", "") or "").strip()
+    if rubric:
+        checks.append({"type": "rubric", "criteria": rubric})
+    if d.get("expected"):
+        checks.append({"type": "matches_expected"})
+    d["assertions"] = checks
+    if isinstance(d.get("tags"), str):
+        d["tags"] = [t.strip() for t in d["tags"].split(",") if t.strip()]
+    if not d.get("id"):
+        seed = d.get("input") or (d.get("turns") or [{}])[0].get("user", "case")
+        d["id"] = "ui-" + (re.sub(r"[^a-z0-9]+", "-", seed.lower()).strip("-")[:40] or "case") + f"-{int(time.time()) % 100000}"
+    meta = dict(d.get("metadata") or {})
+    meta.update({"source": "dashboard", "author": user, "review": "pending"})
+    if body.get("replaces"):
+        meta["replaces"] = str(body["replaces"])
+        d["id"] = str(body["replaces"])
+    d["metadata"] = meta
+    if not checks:
+        raise ValueError("add at least one check: expected answer, rubric, or words that must (not) appear")
+    return case_from_dict(d)
+
+
 def serve(cfg, host: str = "127.0.0.1", port: int = 8090, token: str | None = None) -> None:
+    from . import audit, labeling
+    from .access import Access, Denied
+    from .dataset import append_cases
     store = Store(cfg)
+    access = Access(cfg, token)
+    needs = {"/api/candidates/promote": "reviewer", "/api/candidates/reject": "reviewer",
+             "/api/candidates/add": "reviewer", "/api/labels": "reviewer", "/api/signoff": "admin"}
 
     class H(BaseHTTPRequestHandler):
         def _send(self, code: int, body, ctype="application/json"):
@@ -119,14 +181,29 @@ def serve(cfg, host: str = "127.0.0.1", port: int = 8090, token: str | None = No
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
             self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'")
             self.end_headers()
             self.wfile.write(data)
 
+        def _who(self):
+            try:
+                return access.identify(self.headers)
+            except Denied as e:
+                self._send(e.code, {"error": str(e)})
+                return None
+
         def do_GET(self):  # noqa: N802
             path = self.path.split("?")[0]
+            if path == "/healthz":
+                return self._send(200, {"ok": True})
+            who = self._who()
+            if not who:
+                return None
             if path in ("/", "/index.html"):
                 return self._send(200, ui_html(), "text/html; charset=utf-8")
+            if path == "/api/me":
+                return self._send(200, {"user": who[0], "role": who[1], "mode": access.mode})
             if path == "/api/overview":
                 return self._send(200, store.overview())
             if path == "/api/executive":
@@ -134,35 +211,79 @@ def serve(cfg, host: str = "127.0.0.1", port: int = 8090, token: str | None = No
                 return self._send(200, executive(cfg))
             if path == "/api/history":
                 return self._send(200, store.history())
+            if path == "/api/portfolio":
+                from .portfolio import portfolio
+                return self._send(200, portfolio(cfg))
             if path == "/api/candidates":
                 return self._send(200, store.candidates())
+            if path == "/api/golden":
+                return self._send(200, store.golden())
+            if path == "/api/labeling":
+                return self._send(200, labeling.queue(cfg, store))
+            if path == "/api/labels/stats":
+                return self._send(200, labeling.stats(cfg))
+            if path == "/api/audit":
+                return self._send(200, audit.read(cfg, 500))
             if path.startswith("/api/report/"):
                 r = store.report(path.rsplit("/", 1)[-1])
                 return self._send(200 if r else 404, r or {"error": "no report yet"})
-            if path == "/healthz":
-                return self._send(200, {"ok": True})
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):  # noqa: N802
-            if token:
-                got = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
-                if not hmac.compare_digest(got, token):
-                    return self._send(401, {"error": "unauthorized"})
+            who = self._who()
+            if not who:
+                return None
+            user, role = who
+            path = self.path.split("?")[0]
+            if path not in needs:
+                return self._send(404, {"error": "not found"})
+            if not access.allows(role, needs[path]):
+                if access.mode == "token" and role == "viewer":
+                    return self._send(401, {"error": "reviewer token required"})
+                return self._send(403, {"error": f"{user} is a {role}; this needs the {needs[path]} role"})
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+                if not isinstance(body, dict):
+                    raise AttributeError
                 ids = [str(i) for i in body.get("ids", [])]
-            except (json.JSONDecodeError, AttributeError):
+            except (json.JSONDecodeError, AttributeError, ValueError):
                 return self._send(400, {"error": "bad JSON"})
-            if self.path == "/api/candidates/promote":
-                return self._send(200, {"promoted": store.promote(ids)})
-            if self.path == "/api/candidates/reject":
-                return self._send(200, {"rejected": store.reject(ids)})
+            try:
+                if path == "/api/candidates/promote":
+                    n = store.promote(ids)
+                    audit.record(cfg, user, "promote", {"ids": ids, "promoted": n}, role)
+                    return self._send(200, {"promoted": n})
+                if path == "/api/candidates/reject":
+                    n = store.reject(ids)
+                    audit.record(cfg, user, "reject", {"ids": ids, "rejected": n}, role)
+                    return self._send(200, {"rejected": n})
+                if path == "/api/candidates/add":
+                    case = _case_from_form(body, user)
+                    append_cases(cfg.path(cfg["datasets"]["candidates"]), [case])
+                    audit.record(cfg, user, "propose_test", {"id": case.id, "replaces": case.metadata.get("replaces")}, role)
+                    return self._send(200, {"id": case.id})
+                if path == "/api/labels":
+                    row = labeling.add_label(cfg, store, str(body.get("id", "")), str(body.get("label", "")),
+                                             str(body.get("reason", ""))[:1000], user)
+                    audit.record(cfg, user, "label", {"id": row["id"], "label": row["label"], "aiqa": row["aiqa_verdict"]}, role)
+                    return self._send(200, labeling.stats(cfg))
+                if path == "/api/signoff":
+                    decision = str(body.get("decision", ""))
+                    if decision not in ("ship", "hold"):
+                        return self._send(400, {"error": "decision must be ship or hold"})
+                    from .summary import executive
+                    x = executive(cfg)
+                    row = audit.record(cfg, user, "signoff", {"decision": decision, "note": str(body.get("note", ""))[:500],
+                                                              "verdict_at_signoff": x["verdict"]}, role)
+                    return self._send(200, row)
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
             return self._send(404, {"error": "not found"})
 
         def log_message(self, *a):
             pass
 
-    print(f"aiqa dashboard on http://{host}:{port}  (project {cfg['project']})")
+    print(f"aiqa dashboard on http://{host}:{port}  (project {cfg['project']}, access {access.mode})")
     ThreadingHTTPServer((host, port), H).serve_forever()
 
 
@@ -170,8 +291,12 @@ def export_site(cfg, out: Path) -> Path:
     """Static, read-only snapshot: the UI with the data baked in (no server, no write actions)."""
     store = Store(cfg)
     from .summary import executive
+    from . import audit, labeling
+    from .portfolio import portfolio
     data = {"executive": executive(cfg), "overview": store.overview(), "history": store.history(), "candidates": store.candidates(),
-            "reports": {g: store.report(g) for g in GATES if store.report(g)}}
+            "reports": {g: store.report(g) for g in GATES if store.report(g)}, "golden": store.golden(),
+            "portfolio": portfolio(cfg), "labeling": labeling.queue(cfg, store), "label_stats": labeling.stats(cfg),
+            "audit": audit.read(cfg, 500), "me": {"user": "snapshot", "role": "viewer", "mode": "static"}}
     out.mkdir(parents=True, exist_ok=True)
     blob = json.dumps(data, default=str).replace("</", "<\\/")
     html = ui_html().replace("/*__STATIC_DATA__*/null", blob)

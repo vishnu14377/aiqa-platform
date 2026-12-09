@@ -32,3 +32,19 @@ shadow:
   max_regression_rate: 0.0
   fail_on_unjudged: false
 reports_dir: reports
+compare:
+  max_quality_drop: 0.0
+  monthly_answers: 200000
+  variants:
+    - name: current
+      cost_per_call: 0.0021
+    - name: candidate
+      url: ${CANDIDATE_URL:-http://127.0.0.1:8001/v1/chat/completions}
+      cost_per_call: 0.0004
+monitor:
+  source: {type: jsonl, path: production_sample.jsonl}
+  window_hours: 0
+  min_quality: 0.9
+  fail_on_unjudged: false
+portfolio:
+  - {name: Python FAQ bot, config: ../python_faq_bot/qa.yaml}

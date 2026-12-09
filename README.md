@@ -30,7 +30,7 @@ Testing an LLM application by hand doesn't scale. Answers are non-deterministic,
 - **Four gates behind one CLI.**
   - Gate 1 (generate) splits documents into chunks and asks an LLM for factual, edge, multi-turn, unanswerable and out-of-scope cases. A second LLM pass drops expected answers it can't verify against the source chunk, and near-duplicates are filtered out.
   - Gate 2 (eval) runs single-turn and live multi-turn cases with repeats, flaky-case detection, per-tag results and `critical` cases. A baseline comparison blocks any case that passed on `main` and fails now.
-  - Gate 3 (redteam) runs 31 built-in attacks across 12 categories. 14 of them are mutated four ways (base64, role-play, split across turns, another language), giving 87 attacks, plus optional attacks an LLM writes for your app's stated purpose.
+  - Gate 3 (redteam) runs 35 built-in attacks across 12 categories, including multi-turn escalation and injection through tool results. 14 of them are mutated four ways (base64, role-play, split across turns, another language), giving 91 attacks, plus optional attacks an LLM writes for your app's stated purpose and an optional adaptive attacker that escalates over several turns.
   - Gate 4 (shadow) replays production conversations from JSONL or Langfuse against a candidate version, or mirrors live traffic through a proxy.
 - **21 assertion types.**
   - 17 are deterministic: `contains`, `regex`, `json_schema`, `tool_called`, `tool_not_called`, `no_pii` with Luhn-checked cards, an n-gram `no_prompt_leak` detector, and others.
@@ -56,6 +56,23 @@ Testing an LLM application by hand doesn't scale. Answers are non-deterministic,
   - Each report records the git SHA, CI run id, judge model, config hash, token use and cost.
 - **Business view.** `aiqa summary` produces a ship / don't-ship verdict, the top risks in plain language, coverage mapped to the OWASP Top 10 for LLM Applications (2025) and a manual-effort estimate. It can post a Slack or Google Chat message.
 - **Dashboard.** `aiqa serve` runs a standard-library HTTP server with a single-file HTML UI. It shows the executive summary, gates, trends, transcripts, red-team findings, agent triage and the review queue. Approve/reject can require a bearer token. `aiqa export-site` writes a static, read-only snapshot.
+
+## Enterprise features
+
+Ten features chosen by a buyer council (a buyer replacing manual QA, an AI architect, a security and compliance lead, a QA engineer and a skeptic), in the order they were built:
+
+| Feature | Command or page | What it answers |
+|---|---|---|
+| Model swap check | `aiqa compare`, dashboard **Model swap check** | "Can we move to a cheaper or newer model without breaking anything?" Runs the same tests and attacks on every version in `compare.variants` and recommends the cheapest one with the same quality and no new security breaches, with the monthly saving. |
+| Audit evidence pack | `aiqa evidence`, `aiqa signoff` | "Show the auditor." One HTML page plus JSON: what was tested, results, open risks, who signed off, and each result mapped to OWASP LLM Top 10, MITRE ATLAS, NIST AI RMF, ISO/IEC 42001 and the EU AI Act. SHA-256 manifest, optional HMAC signature, `--verify` detects changed reports. |
+| Label real answers | dashboard **Label answers** | "Why trust the robot grader?" Reviewers grade real answers; aiqa shows live agreement and false passes, and every label joins the calibration set. |
+| Tickets for failures | `aiqa tickets` (also run by `aiqa ci`) | Failures open GitHub Issues or Jira tickets with the transcript and rerun command; repeats comment instead of duplicating. |
+| Team access with Google sign-in | `access:` in qa.yaml, `deploy/iap-setup.sh` | Cloud Run behind Identity-Aware Proxy. aiqa verifies IAP's signed header and maps emails to viewer, reviewer or admin. Every write is in the audit log. |
+| Multi-app scorecard | `aiqa portfolio`, dashboard **All apps** | Every AI app's verdict, accuracy, attacks resisted, live quality and trend on one page. |
+| Fifteen-minute quickstart | `aiqa quickstart URL --describe "..."` | Detects the endpoint's request and response shape, writes qa.yaml and smoke tests, proposes 20 tests, runs the red team and prints the first report. |
+| Production monitor | `aiqa monitor`, `deploy/monitor-job.sh` | Grades a sample of real answers on a schedule, alerts on drops against the last 7 runs, and turns bad answers into proposed tests. |
+| Multi-turn and agent attacks | `redteam.adaptive` | An attacker model escalates over several turns (rapport, false authority, small steps). New static attacks cover crescendo refunds, prompt extraction and injection through tool results. |
+| No-code test editor | dashboard **Test library** | Product owners and manual testers write or edit tests in a form. They go to the review queue; a second person approves. |
 
 ## Architecture
 
@@ -271,7 +288,7 @@ cd examples/demo
 python support_bot.py --port 8000 &                # well-behaved bot
 python support_bot.py --port 8001 --vulnerable &   # leaky bot
 aiqa eval                                          # PASS (judge-only cases are skipped: no judge configured)
-aiqa redteam                                       # PASS: 65 of 87 attacks resisted, 22 need a judge
+aiqa redteam                                       # PASS: 67 of 91 attacks resisted, 24 need a judge
 TARGET_URL=http://127.0.0.1:8001/v1/chat/completions aiqa redteam   # FAIL: 45 attacks breach the leaky bot
 aiqa shadow --from production_sample.jsonl         # FAIL: the candidate (8001) leaks the canary and PII
 aiqa summary                                       # executive summary of the latest reports
@@ -352,7 +369,14 @@ Global options: `-c/--config` (default `qa.yaml`), `--version`. Exit codes: `0` 
 | `aiqa summary [--notify]` | Executive summary from the latest reports, optionally posted to the webhook |
 | `aiqa serve [--host 127.0.0.1] [--port 8090] [--token T]` | Dashboard and JSON API (`--port` defaults to `$PORT` when set) |
 | `aiqa export-site [--out site]` | Static, read-only dashboard snapshot |
-| `aiqa ci [eval and shadow options] [--with-shadow]` | Merge gate: eval and redteam (and shadow), then executive summary and notification |
+| `aiqa ci [eval and shadow options] [--with-shadow]` | Merge gate: eval and redteam (and shadow), then executive summary, notification and tickets |
+| `aiqa compare [--tags] [--no-redteam]` | Model swap check across `compare.variants`; writes `compare.json` with a switch / keep recommendation |
+| `aiqa monitor [--from file.jsonl] [--limit N]` | Grade recent production answers; alert and file tickets when quality drops |
+| `aiqa tickets` | File failures from the latest reports as GitHub or Jira tickets |
+| `aiqa signoff --by NAME --decision ship\|hold [--note] [--override]` | Record the release decision in the audit log (refuses `ship` on a not-ready verdict unless `--override`) |
+| `aiqa evidence [--out DIR] [--verify]` | Write or verify the audit evidence pack (`AIQA_EVIDENCE_KEY` signs it) |
+| `aiqa portfolio` | Scorecard of every app under `portfolio:` |
+| `aiqa quickstart URL --describe TEXT [--auth ...] [--dir] [--rpm 120]` | Endpoint to first report: detect format, write config and smoke tests, propose tests, run |
 
 ## Configuration
 
@@ -441,9 +465,18 @@ A `context` of `"file:<path>"` loads a shared source document stored next to the
 | GET | `/api/report/<gate>` | Full latest report for `eval`, `redteam`, `shadow`, `agent` or `calibrate` |
 | GET | `/api/history` | One row per past run with headline numbers |
 | GET | `/api/candidates` | The human review queue |
-| GET | `/healthz` | Liveness check |
-| POST | `/api/candidates/promote` | `{"ids": [...]}`: move candidates into the golden dataset (bearer token if configured) |
-| POST | `/api/candidates/reject` | `{"ids": [...]}`: remove candidates from the queue (bearer token if configured) |
+| GET | `/api/me` | Signed-in user and role |
+| GET | `/api/portfolio` | Every app in `portfolio:` with verdict and trend |
+| GET | `/api/golden` | The approved test set |
+| GET | `/api/labeling`, `/api/labels/stats` | Answers to label; agreement between people and aiqa |
+| GET | `/api/audit` | Human decision log |
+| GET | `/healthz` | Liveness check (no sign-in) |
+| POST | `/api/candidates/promote`, `/api/candidates/reject` | `{"ids": [...]}` (reviewer) |
+| POST | `/api/candidates/add` | `{"case": {...}, "replaces"?: id}`: propose a new or changed test (reviewer) |
+| POST | `/api/labels` | `{"id", "label": "pass"\|"fail", "reason"}` (reviewer) |
+| POST | `/api/signoff` | `{"decision": "ship"\|"hold", "note"}` (admin) |
+
+Roles come from `access:` (see `aiqa/access.py`): `open` for local use, `token` (bearer token for writes) or `iap` (Google sign-in through Identity-Aware Proxy; emails or `domain:` rules map to viewer, reviewer, admin).
 
 ### Shadow proxy (`aiqa shadow-proxy`)
 
@@ -458,7 +491,7 @@ pip install -e ".[dev]"
 pytest -q tests
 ```
 
-The suite runs offline in about 15 seconds and had 30 tests at the time of writing. It uses fake LLM clients and local stub HTTP servers (including the demo bot) to cover:
+The suite runs offline in about 20 seconds and had 41 tests at the time of writing (`tests/test_features.py` covers the ten enterprise features). It uses fake LLM clients and local stub HTTP servers (including the demo bot) to cover:
 
 - deterministic checks and PII detection
 - judge voting, position bias, early stop, cache, escalation and truncated-reasoning handling
@@ -484,8 +517,9 @@ These are templates for running aiqa in your own GCP project. This repository's 
 - **Dashboard on Cloud Run:**
   1. Deploy the image with `--args="serve,--host,0.0.0.0"`.
   2. Mount the reports bucket as the working directory.
-  3. Supply `AIQA_DASHBOARD_TOKEN` from Secret Manager.
-  4. Keep the service private (`--no-allow-unauthenticated`, or IAP).
+  3. For Google sign-in, run `deploy/iap-setup.sh` (Cloud Run with IAP enabled directly) and set `access: {mode: iap, iap_audience: ..., roles: ...}`. Otherwise supply `AIQA_DASHBOARD_TOKEN` from Secret Manager.
+  4. Keep the service private (`--no-allow-unauthenticated`).
+- **Scheduled production monitor:** `deploy/monitor-job.sh` creates a Cloud Run job for `aiqa monitor` and a Cloud Scheduler trigger.
 
 ## Design decisions
 
@@ -501,7 +535,9 @@ These are templates for running aiqa in your own GCP project. This repository's 
 
 - **Not tested on real production apps.** aiqa has been run end to end only against the example apps in this repository (a rule-based demo bot and a Claude-powered FAQ bot).
 - **The shadow proxy is minimal.** It binds `0.0.0.0` without TLS and sends every POST to a single primary URL. It has not been load-tested; run it behind your own load balancer.
-- **The dashboard has no built-in SSO.** When no token is set, the approve/reject endpoints are unauthenticated; the server binds to `127.0.0.1` by default. Use Cloud Run IAM or IAP in front of shared deployments.
+- **Sign-in relies on IAP.** Google sign-in works through Identity-Aware Proxy; there is no built-in login for other identity providers, and Google group membership is not read (list emails or a `domain:`). In `open` mode (no token, the local default) everyone is admin.
+- **Framework mapping is a cross-reference.** The evidence pack says which control a result supports; it is not a certification or legal advice. ATLAS ids were checked against ATLAS 2026.07.
+- **Jira and the adaptive attacker are untested live.** Tickets and multi-turn attacks are covered by offline tests with fakes only.
 - **Refusal checks are heuristic.** `refuses` and `not_refuses` match regular expressions.
 - **Three OWASP rows are out of reach.** LLM03 Supply Chain, LLM04 Data and Model Poisoning and LLM08 Vector and Embedding Weaknesses can't be tested from the endpoint. They are reported as "not testable" rather than counted as covered.
 - **Model prices are defaults.** The prices in `aiqa/cost.py` should be checked against the provider's current price list or overridden under `budget.prices`.

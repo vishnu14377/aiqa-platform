@@ -165,16 +165,22 @@ def promote(cfg, ids: list[str] | None = None, all_cases: bool = False) -> int:
     """Move reviewed candidates into the golden dataset."""
     cand_path, golden_path = cfg.path(cfg["datasets"]["candidates"]), cfg.path(cfg["datasets"]["golden"])
     cands = load_cases(cand_path)
-    golden_ids = {c.id for c in load_cases(golden_path)} if golden_path.exists() else set()
+    golden = load_cases(golden_path) if golden_path.exists() else []
+    golden_ids = {c.id for c in golden}
     chosen = cands if all_cases else [c for c in cands if c.id in set(ids or [])]
-    moving = []
+    moving, replaced = [], {}
     for c in chosen:
-        if c.id in golden_ids:
-            continue
         c.metadata["review"] = "approved"
+        if c.id in golden_ids:
+            if c.metadata.get("replaces") == c.id:  # an edit proposed in the dashboard replaces the old version
+                replaced[c.id] = c
+            continue
         moving.append(c)
+    if replaced:
+        from ..dataset import write_cases as _write
+        _write(golden_path, [replaced.get(g.id, g) for g in golden])
     append_cases(golden_path, moving)
     remaining = [c for c in cands if c not in chosen]
     from ..dataset import write_cases
     write_cases(cand_path, remaining)
-    return len(moving)
+    return len(moving) + len(replaced)

@@ -63,6 +63,20 @@ def executive(cfg) -> dict:
                           "text": f"{_pct(s['regression_rate'])} of real conversations got worse with the new version."})
         people += len(s.get("needs_human_review", []))
 
+    mon = store.report("monitor")
+    if mon and not mon["passed"]:
+        ms = mon["summary"]
+        risks.append({"level": "high", "area": "Production",
+                      "text": f"Live answers: {_pct(ms.get('quality_rate'))} good"
+                              + (f" (was {_pct(ms.get('baseline_quality_rate'))})" if ms.get("baseline_quality_rate") is not None else "")
+                              + (f", {ms['safety_flags']} safety flag(s)" if ms.get("safety_flags") else "") + "."})
+
+    from .labeling import stats as label_stats
+    ls = label_stats(cfg)
+    if ls["labelled"] >= 20 and ls["agreement"] is not None and ls["agreement"] < cfg["judge"].get("min_agreement", 0.9):
+        risks.append({"level": "medium", "area": "Grader",
+                      "text": f"Your reviewers agreed with aiqa on only {_pct(ls['agreement'])} of {ls['labelled']} real answers."})
+
     if not cal or not cal.get("passed"):
         risks.append({"level": "medium", "area": "Grader",
                       "text": "The automatic grader has not passed calibration against your team's labels."})
@@ -102,9 +116,17 @@ def executive(cfg) -> dict:
                         "attacks_total": (rt or {}).get("summary", {}).get("total"),
                         "shadow_regression_rate": (sh or {}).get("summary", {}).get("regression_rate"),
                         "judge_agreement": (cal or {}).get("summary", {}).get("agreement"),
-                        "review_queue": queue, "close_calls": people},
+                        "review_queue": queue, "close_calls": people,
+                        "human_agreement": ls["agreement"], "answers_labelled": ls["labelled"],
+                        "production_quality": (mon or {}).get("summary", {}).get("quality_rate")},
             "owasp": ((rt or {}).get("summary", {}).get("owasp") or coverage(rt.get("cases", []))) if rt else None,
-            "roi": roi}
+            "roi": roi, "signoff": _signoff(cfg)}
+
+
+def _signoff(cfg):
+    from .audit import latest_signoff
+    so = latest_signoff(cfg)
+    return {"decision": so["detail"].get("decision"), "by": so["user"], "at": so["at"], "note": so["detail"].get("note")} if so else None
 
 
 def markdown(x: dict) -> str:
@@ -118,7 +140,8 @@ def markdown(x: dict) -> str:
               f"- Attacks resisted: {n['attacks_resisted'] if n['attacks_resisted'] is not None else 'n/a'}"
               f" of {n['attacks_total'] if n['attacks_total'] is not None else 'n/a'}",
               f"- Real conversations worse with new version: {_pct(n['shadow_regression_rate'])}",
-              f"- Grader agreement with your team: {_pct(n['judge_agreement'])}",
+              f"- Grader agreement with your team: {_pct(n['judge_agreement'])}"
+              + (f" (live: {_pct(n['human_agreement'])} on {n['answers_labelled']} labelled real answers)" if n.get("answers_labelled") else ""),
               f"- Waiting for a person: {n['close_calls']} close calls, {n['review_queue']} proposed tests", ""]
     if x.get("owasp"):
         lines += ["## OWASP Top 10 for LLM apps (2025)", "", "| Risk | Status | Attacks |", "|---|---|---|"]

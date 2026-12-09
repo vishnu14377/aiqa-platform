@@ -144,6 +144,140 @@ def cmd_shadow(args) -> int:
     return _finish(cfg, result, args)
 
 
+def cmd_compare(args) -> int:
+    """Model swap check: same tests on every version in compare.variants; recommends the cheapest safe one."""
+    from .compare import compare
+    cfg = _load(args.config)
+    result = compare(cfg, build_judge(cfg), _generator(cfg), _system_prompt(cfg),
+                     args.tags.split(",") if args.tags else None, not args.no_redteam)
+    _finish(cfg, result, args)
+    return 0
+
+
+def cmd_monitor(args) -> int:
+    """Scheduled production quality check: grade recent real answers, alert when quality drops."""
+    from .gates.monitor import monitor
+    from .gates.shadow import load_jsonl, load_langfuse
+    from .summary import executive, notify
+    cfg = _load(args.config)
+    src = (cfg.get("monitor") or {}).get("source") or cfg["shadow"].get("source") or {}
+    if args.source:
+        rows = load_jsonl(Path(args.source))
+    elif src.get("type") == "langfuse":
+        rows = load_langfuse(src, args.limit)
+    elif src.get("type") == "jsonl":
+        rows = load_jsonl(cfg.path(src["path"]))
+    else:
+        print("monitor needs records: pass --from file.jsonl or set monitor.source in qa.yaml", file=sys.stderr)
+        return 2
+    result = monitor(cfg, build_judge(cfg), rows[: args.limit])
+    code = _finish(cfg, result, args)
+    if not result["passed"]:
+        print(notify(cfg, {**executive(cfg), "verdict": "not_ready",
+                           "headline": "Production quality alert: " + "; ".join(result["reasons"])}))
+        _tickets(cfg)
+    return code
+
+
+def _tickets(cfg) -> None:
+    if cfg.get("tickets"):
+        from .server import Store
+        from .summary import run_link
+        from .tickets import file_tickets
+        file_tickets(cfg, Store(cfg), run_link())
+
+
+def cmd_tickets(args) -> int:
+    from .server import Store
+    from .summary import run_link
+    from .tickets import file_tickets
+    cfg = _load(args.config)
+    if not cfg.get("tickets"):
+        print("tickets are off: add a `tickets:` section to qa.yaml (GitHub Issues or Jira)", file=sys.stderr)
+        return 2
+    r = file_tickets(cfg, Store(cfg), run_link())
+    return 0 if r["status"] == "ok" else 1
+
+
+def cmd_signoff(args) -> int:
+    """Record the release decision (who, ship or hold, why) in the audit log; it shows in the evidence pack."""
+    from . import audit
+    from .summary import executive
+    cfg = _load(args.config)
+    x = executive(cfg)
+    if args.decision == "ship" and x["verdict"] != "ready" and not args.override:
+        print(f"refusing to record 'ship': the verdict is {x['verdict']} ({x['headline']}). "
+              "Pass --override with a --note explaining why, if you accept the risk.", file=sys.stderr)
+        return 1
+    row = audit.record(cfg, args.by, "signoff", {"decision": args.decision, "note": args.note or "",
+                                                 "verdict_at_signoff": x["verdict"], "override": bool(args.override)})
+    print(f"recorded: {args.decision} by {row['user']} at {row['at']}")
+    return 0
+
+
+def cmd_evidence(args) -> int:
+    from .evidence import verify, write
+    cfg = _load(args.config)
+    out = Path(args.out) if args.out else cfg.reports_dir / "evidence"
+    if args.verify:
+        problems = verify(cfg, out)
+        print("\n".join(problems) if problems else f"evidence pack {out} is intact")
+        return 1 if problems else 0
+    paths = write(cfg, out)
+    print(f"evidence pack: {paths['html']}  (+ {paths['json'].name}, {paths['manifest'].name})")
+    return 0
+
+
+def cmd_portfolio(args) -> int:
+    from .portfolio import portfolio
+    cfg = _load(args.config)
+    for c in portfolio(cfg):
+        acc = (c.get("numbers") or {}).get("answer_accuracy")
+        print(f"{c['name'][:28]:28s} {c['verdict']:11s} accuracy {'n/a' if acc is None else f'{acc:.0%}':>5s}  {c['headline']}")
+    return 0
+
+
+def cmd_quickstart(args) -> int:
+    """Endpoint URL to first report: detect the API shape, write qa.yaml and smoke tests, propose more, run."""
+    from .quickstart import parse_auth, probe, write_project
+    dest = Path(args.dir)
+    auth_spec = parse_auth(args.auth, args.url)
+    print(f"[1/5] probing {args.url}")
+    target = probe(args.url, auth_spec)
+    print(f"      detected format: {target['format']}" + (f" (answer at {target['response_path']})" if target.get("response_path") else ""))
+    path = write_project(dest, target, auth_spec, args.describe, args.project or dest.resolve().name, args.rpm)
+    print(f"[2/5] wrote {path} and 3 smoke tests")
+    cfg = _load(path)
+    client = _generator(cfg)
+    if client:
+        from .gates.generate import generate
+        print("[3/5] proposing tests from your description (they wait in the review queue)")
+        generate(cfg, client, [dest / "docs" / "app.md"], per_chunk=args.tests, max_cases=args.tests, verify=False,
+                 log=lambda *_: None)
+    else:
+        print("[3/5] skipped test proposals (set ANTHROPIC_API_KEY to let Claude Haiku propose and grade tests)")
+    from .gates.evaluate import evaluate
+    from .gates.redteam import redteam
+    from .summary import executive, markdown, write
+    judge = build_judge(cfg)
+    tgt = build_target(cfg["target"], cfg.root)
+    print("[4/5] running smoke tests and the red team")
+    write_reports(evaluate(cfg, tgt, judge), cfg.reports_dir, _run_meta(cfg))
+    write_reports(redteam(cfg, tgt, judge, client, None), cfg.reports_dir, _run_meta(cfg))
+    cand = cfg.path(cfg["datasets"]["candidates"])
+    if client and cand.exists() and cand.read_text().strip():
+        from .report import markdown as gate_md
+        prev = evaluate(cfg, tgt, judge, cand)
+        print("      preview of proposed tests (not a gate until you approve them):")
+        print("      " + gate_md(prev).splitlines()[2])
+    x = executive(cfg)
+    write(cfg, x)
+    print("[5/5] first report: " + str(cfg.reports_dir / "executive.md") + "\n")
+    print(markdown(x))
+    print(f"Next: cd {dest} && aiqa serve   (approve tests in the review queue, then `aiqa ci` gates every change)")
+    return 0
+
+
 def cmd_proxy(args) -> int:
     from .gates.shadow import serve_proxy
     cfg = _load(args.config)
@@ -218,6 +352,8 @@ def cmd_ci(args) -> int:
     write(cfg, x)
     print(x["headline"])
     print(notify(cfg, x))
+    if not all(c == 0 for c in codes.values()):
+        _tickets(cfg)
     return 0 if all(c == 0 for c in codes.values()) else 1
 
 
@@ -283,6 +419,16 @@ def cmd_doctor(args) -> int:
     line(True if b else None, f"budget cap {b} USD per run" if b else "no budget cap (set budget.max_usd)")
     nc = (cfg.get("notify") or {}).get("webhook_url")
     line(True if nc else None, "notifications on" if nc else "no notifications (set notify.webhook_url)")
+    tk = cfg.get("tickets") or {}
+    line(True if tk else None, f"tickets go to {tk.get('type', 'github')} {tk.get('repo') or tk.get('project') or ''}".strip()
+         if tk else "no ticket tracker (set tickets: for GitHub Issues or Jira)")
+    try:
+        from .access import Access
+        acc = Access(cfg, os.environ.get("AIQA_DASHBOARD_TOKEN"))
+        line(True if acc.mode != "open" else None, f"dashboard access: {acc.mode}" if acc.mode != "open"
+             else "dashboard access: open (fine on a laptop; use access.mode iap when hosted)")
+    except ValueError as e:
+        line(False, f"dashboard access: {e}")
     print("\nready for `aiqa ci`" if not problems else f"\n{problems} problem(s) to fix first")
     return 0 if not problems else 1
 
@@ -331,6 +477,11 @@ def main(argv: list[str] | None = None) -> int:
     shadow_args(s)
     s.set_defaults(fn=cmd_shadow)
 
+    s = sub.add_parser("compare", help="model swap check: run every version in compare.variants and pick the cheapest safe one")
+    s.add_argument("--tags")
+    s.add_argument("--no-redteam", action="store_true", help="evals only (faster, fewer judge calls)")
+    s.set_defaults(fn=cmd_compare)
+
     s = sub.add_parser("shadow-proxy", help="mirror live traffic to a candidate without affecting users")
     s.add_argument("--port", type=int, default=8787)
     s.add_argument("--primary")
@@ -361,6 +512,39 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("summary", help="business view: verdict, top risks, OWASP coverage, cost and value")
     s.add_argument("--notify", action="store_true", help="also post it to notify.webhook_url")
     s.set_defaults(fn=cmd_summary)
+
+    s = sub.add_parser("monitor", help="scheduled production check: grade recent real answers, alert on drops")
+    s.add_argument("--from", dest="source", help="JSONL of production records (else monitor.source / shadow.source)")
+    s.add_argument("--limit", type=int, default=5000)
+    s.set_defaults(fn=cmd_monitor)
+
+    s = sub.add_parser("tickets", help="file failures from the latest runs as GitHub or Jira tickets")
+    s.set_defaults(fn=cmd_tickets)
+
+    s = sub.add_parser("signoff", help="record the release decision in the audit log")
+    s.add_argument("--by", required=True, help="name or email of the person deciding")
+    s.add_argument("--decision", required=True, choices=["ship", "hold"])
+    s.add_argument("--note")
+    s.add_argument("--override", action="store_true", help="allow 'ship' when the verdict is not ready")
+    s.set_defaults(fn=cmd_signoff)
+
+    s = sub.add_parser("evidence", help="audit evidence pack: results mapped to OWASP, ATLAS, NIST, ISO 42001, EU AI Act")
+    s.add_argument("--out", help="folder (default reports/evidence)")
+    s.add_argument("--verify", action="store_true", help="check an existing pack's hashes and signature")
+    s.set_defaults(fn=cmd_evidence)
+
+    s = sub.add_parser("portfolio", help="scorecard of every app listed under portfolio: in qa.yaml")
+    s.set_defaults(fn=cmd_portfolio)
+
+    s = sub.add_parser("quickstart", help="endpoint URL to first report in minutes: detect format, write config, run")
+    s.add_argument("url")
+    s.add_argument("--describe", required=True, help="one or two sentences on what the app does")
+    s.add_argument("--auth", help="gcp_id_token | gcp_access_token | bearer:ENV_VAR | header:Name:ENV_VAR")
+    s.add_argument("--dir", default="aiqa-project")
+    s.add_argument("--project")
+    s.add_argument("--tests", type=int, default=20)
+    s.add_argument("--rpm", type=int, default=120, help="max requests per minute to your app (0 = no limit)")
+    s.set_defaults(fn=cmd_quickstart)
 
     s = sub.add_parser("doctor", help="pre-flight check of config, target, judge, calibration and data")
     s.set_defaults(fn=cmd_doctor)

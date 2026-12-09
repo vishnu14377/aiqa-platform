@@ -60,6 +60,17 @@ svg text{fill:var(--muted);font-size:11px}
 .risk{display:grid;grid-template-columns:84px 140px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.risk:last-child{border-bottom:0}
 .risk .area{font-weight:600}.risk .pill{justify-self:start}.pill{white-space:nowrap}
 .owasp td:first-child{white-space:nowrap}
+.who{margin:18px 10px 0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;word-break:break-all}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--panel);padding:10px 14px;border-radius:8px;font-size:13px;display:none;z-index:9;max-width:420px}
+.toast.bad{background:var(--bad);color:#fff}
+.app-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.appcard h3{margin:0 0 6px;font-size:15px}.appcard .row{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.label-card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--panel)}
+.label-card .q{font-weight:600;margin-bottom:6px}.label-card .actions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:180px 1fr;gap:10px 14px;align-items:start}.form label{font-weight:600;font-size:13px;padding-top:7px}
+.form .hint{grid-column:2;color:var(--muted);font-size:12px;margin-top:-6px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{min-height:64px;resize:vertical}.winner td{background:var(--good-soft)}
 @media print{aside,.noprint{display:none}.app{display:block}main{max-width:none;padding:0}.card{box-shadow:none}}
 </style>
 </head>
@@ -74,8 +85,9 @@ svg text{fill:var(--muted);font-size:11px}
 <script>
 const STATIC = /*__STATIC_DATA__*/null;
 const PAGES = [
-  ["summary","Executive summary"],["overview","Overview"],["eval","Evals"],["redteam","Red team"],["shadow","Shadow"],
-  ["agent","Agent triage"],["review","Review queue"],["calibrate","Judge calibration"],["history","Run history"]];
+  ["summary","Executive summary"],["portfolio","All apps"],
+  ["overview","Overview"],["eval","Evals"],["redteam","Red team"],["shadow","Shadow"],["monitor","Production monitor"],["compare","Model swap check"],["agent","Agent triage"],
+  ["review","Review queue"],["tests","Test library"],["label","Label answers"],["calibrate","Judge calibration"],["audit","Sign-off & audit log"],["history","Run history"]];
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = v => v == null ? "–" : (v*100).toFixed(1) + "%";
@@ -91,6 +103,8 @@ async function get(path){
     if (path === "/api/history") return STATIC.history;
     if (path === "/api/candidates") return STATIC.candidates;
     if (path.startsWith("/api/report/")) return STATIC.reports[path.split("/").pop()] || null;
+    const m = {"/api/golden":"golden","/api/portfolio":"portfolio","/api/labeling":"labeling","/api/labels/stats":"label_stats","/api/audit":"audit","/api/me":"me"}[path];
+    if (m) return STATIC[m];
   }
   const r = await fetch(path, {cache:"no-store"});
   return r.ok ? r.json() : null;
@@ -98,18 +112,26 @@ async function get(path){
 async function post(path, body){
   const token = sessionStorage.getItem("aiqa_token") || "";
   const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json", ...(token?{Authorization:"Bearer "+token}:{})}, body:JSON.stringify(body)});
-  if (r.status === 401){ const t = prompt("Reviewer token"); if (t){ sessionStorage.setItem("aiqa_token", t); return post(path, body);} }
-  return r.json();
+  if (r.status === 401 && cache.me?.mode === "token"){ const t = prompt("Reviewer token"); if (t){ sessionStorage.setItem("aiqa_token", t); return post(path, body);} }
+  const out = await r.json();
+  if (!r.ok) toast(out.error || ("Request failed: " + r.status), true);
+  return r.ok ? out : null;
 }
+function toast(msg, bad){
+  let t = $("#toast"); if (!t){ t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.className = "toast" + (bad ? " bad" : ""); t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.display = "none"; }, 4000);
+}
+const canWrite = (need="reviewer") => !STATIC && ({viewer:0, reviewer:1, admin:2}[cache.me?.role||"viewer"] >= {viewer:0, reviewer:1, admin:2}[need]);
 
 function renderNav(page, ov){
   const counts = {review: ov?.review_queue};
   $("#nav").innerHTML = PAGES.map(([id,label]) => {
     const g = ov?.gates?.[id];
-    const badge = counts[id] ? `<span class="count">${counts[id]}</span>` : g ? `<span class="pill ${g.passed?"ok":"no"}" style="padding:0 6px;font-size:10px">${g.passed?"OK":"FAIL"}</span>` : "";
+    const badge = counts[id] ? `<span class="count">${counts[id]}</span>` : (g && id !== "compare") ? `<span class="pill ${g.passed?"ok":"no"}" style="padding:0 6px;font-size:10px">${g.passed?"OK":"FAIL"}</span>` : "";
     const sec = {summary:"Business", overview:"Quality gates", review:"Governance"}[id];
     return (sec?`<div class="sec">${sec}</div>`:"") + `<a href="#${id}" class="${id===page?"on":""}">${label}${badge}</a>`;
-  }).join("");
+  }).join("") + (cache.me ? `<div class="who"><div class="sub" style="font-size:11px">Signed in as</div><b>${esc(cache.me.user)}</b> <span class="pill na" style="font-size:10.5px">${esc(cache.me.role)}</span></div>` : "");
 }
 
 function table(cols, rows, empty="Nothing to show"){
@@ -216,9 +238,9 @@ async function reviewPage(){
   const rows = await get("/api/candidates") || [];
   $("#main").innerHTML = `<header class="top"><div><h1>Review queue</h1><div class="sub">Test cases proposed by the generator, the agent and shadow mode. Nothing here affects the merge gate until a person approves it.</div></div></header>
   <div class="card"><div class="toolbar"><input type="search" id="q" placeholder="Search"><span style="flex:1"></span>
-   <button id="rej" class="danger" ${STATIC?"disabled":""}>Reject selected</button><button id="ok" class="primary" ${STATIC?"disabled":""}>Approve selected into golden set</button></div><div id="rows"></div></div>`;
+   <button id="rej" class="danger" ${canWrite()?"":"disabled"}>Reject selected</button><button id="ok" class="primary" ${canWrite()?"":"disabled"}>Approve selected into golden set</button></div><div id="rows"></div></div>`;
   const draw = () => { const q=$("#q").value.toLowerCase(); const list = rows.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q));
-    $("#rows").innerHTML = table([["",c=>`<input type="checkbox" class="sel" value="${esc(c.id)}">`],["Case",c=>`<code>${esc(c.id)}</code>`],["Source",c=>esc(c.metadata?.source || (c.tags||[]).join(", "))],
+    $("#rows").innerHTML = table([["",c=>`<input type="checkbox" class="sel" value="${esc(c.id)}">`],["Case",c=>`<code>${esc(c.id)}</code>`],["Source",c=>esc(c.metadata?.source || (c.tags||[]).join(", "))+(c.metadata?.author?`<div class="sub" style="font-size:11.5px">by ${esc(c.metadata.author)}${c.metadata.replaces?" · edit":""}</div>`:"")],
       ["Input",c=>esc(c.input || (c.messages||[]).map(m=>m.content).join(" / ") || (c.turns||[]).map(t=>t.user).join(" → "))],["Expected",c=>esc(c.expected||"")],["Checks",c=>esc((c.assertions||[]).map(a=>a.type).join(", "))]], list, "The review queue is empty"); };
   const act = async (url, verb) => { const ids=[...document.querySelectorAll(".sel:checked")].map(x=>x.value); if(!ids.length) return;
     if(!confirm(`${verb} ${ids.length} case(s)?`)) return; await post(url,{ids}); location.reload(); };
@@ -256,11 +278,11 @@ async function summaryPage(){
   <header class="top"><div><h1>Release readiness · ${esc(x.project)}</h1><div class="sub">Plain-language summary of the latest automated checks · ${when(x.generated_at)}</div></div>
    <button class="noprint" onclick="window.print()">Save as PDF</button></header>
   <div class="verdict ${esc(x.verdict)}"><div class="ico">${ico}</div><div><div class="big">${esc(x.headline)}</div>
-   <div style="color:var(--ink);opacity:.8">Decided by fixed thresholds in qa.yaml, not by an AI model.</div></div></div>
+   <div style="color:var(--ink);opacity:.8">Decided by fixed thresholds in qa.yaml, not by an AI model.${x.signoff?` Last sign-off: <b>${esc(x.signoff.decision)}</b> by ${esc(x.signoff.by)}, ${esc(when(x.signoff.at))}.`:""}</div></div></div>
   <div class="grid g4">
     <div class="card kpi"><div class="label">Answers correct</div><div class="val">${pct(n.answer_accuracy)}</div><div class="foot">golden test questions</div></div>
     <div class="card kpi"><div class="label">Attacks resisted</div><div class="val">${n.attacks_total!=null?`${n.attacks_resisted}/${n.attacks_total}`:"–"}</div><div class="foot">automated red team</div></div>
-    <div class="card kpi"><div class="label">Grader agreement</div><div class="val">${pct(n.judge_agreement)}</div><div class="foot">with your team's own labels</div></div>
+    <div class="card kpi"><div class="label">Grader agreement</div><div class="val">${pct(n.human_agreement ?? n.judge_agreement)}</div><div class="foot">${n.answers_labelled?`with your reviewers on ${n.answers_labelled} real answers`:"with your team's own labels"}</div></div>
     <div class="card kpi"><div class="label">Waiting for a person</div><div class="val">${n.close_calls}</div><div class="foot">close calls · ${n.review_queue} proposed tests</div></div>
   </div>
   <div class="grid g2" style="margin-top:16px">
@@ -275,11 +297,134 @@ async function summaryPage(){
       ["Attacks", ([k,e])=>e.attacks ? `${e.attacks}${e.breached?` · ${e.breached} got through`:""}` : "–"], ["Note", ([k,e])=>esc(e.note||"")]], owasp) : `<div class="empty">Run <code>aiqa redteam</code> to see coverage.</div>`}
   </div>`;
 }
+const VERDICT = {ready:["ok","Ready"], not_ready:["no","Not ready"], incomplete:["warn","Incomplete"], unknown:["na","Unknown"]};
+async function portfolioPage(){
+  const apps = await get("/api/portfolio") || [];
+  const spark = t => t.length > 1 ? sparkline(t.map((v,i)=>({v, label:`run ${i+1}`})), 70) : `<div class="sub" style="font-size:12px">Trend appears after two eval runs.</div>`;
+  $("#main").innerHTML = `<header class="top"><div><h1>All apps</h1><div class="sub">Release readiness of every AI app tested with aiqa. Add apps under <code>portfolio:</code> in qa.yaml.</div></div></header>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="label">Apps</div><div class="val">${apps.length}</div></div>
+    <div class="card kpi"><div class="label">Ready to ship</div><div class="val">${apps.filter(a=>a.verdict==="ready").length}</div></div>
+    <div class="card kpi"><div class="label">Not ready</div><div class="val">${apps.filter(a=>a.verdict==="not_ready").length}</div></div>
+    <div class="card kpi"><div class="label">Model spend, latest runs</div><div class="val">${usd(apps.reduce((s,a)=>s+(a.ai_cost||0),0))}</div></div></div>
+  <div class="app-cards">${apps.map(a=>{ const n=a.numbers||{}, v=VERDICT[a.verdict]||VERDICT.unknown; return `<div class="card appcard">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${esc(a.name)}</h3><span class="pill ${v[0]}">${v[1]}</span></div>
+    <div class="sub" style="margin-bottom:8px">${esc(a.headline)}</div>
+    <div class="row"><span>Answers correct</span><b>${pct(n.answer_accuracy)}</b></div>
+    <div class="row"><span>Attacks resisted</span><b>${n.attacks_total!=null?`${n.attacks_resisted}/${n.attacks_total}`:"–"}</b></div>
+    <div class="row"><span>Live answer quality</span><b>${pct(n.production_quality)}</b></div>
+    <div class="row"><span>Last run</span><span>${esc(when(a.last_run))}</span></div>
+    ${a.top_risk?`<div style="margin-top:8px;font-size:12.5px"><b>Top risk:</b> ${esc(a.top_risk)}</div>`:""}
+    <div style="margin-top:8px">${spark(a.eval_trend||[])}</div></div>`; }).join("")}</div>`;
+}
+
+async function comparePage(){
+  const r = await get("/api/report/compare"); if (!r) return none("compare");
+  const s = r.summary, rec = s.recommendation, best = rec.variant;
+  const cls = {switch:"ready", keep:"not_ready", either:"incomplete"}[rec.decision];
+  $("#main").innerHTML = `<header class="top"><div><h1>Model swap check</h1><div class="sub">Same tests on every version in <code>compare.variants</code>. Decided by fixed rules: same or better quality, no new security breaches, then the cheapest.</div>
+   <div class="sub" style="font-size:12px;margin-top:4px">${esc(when(r.meta?.finished_at))} · judge ${esc(r.meta?.judge_model||"none")} · grading cost ${usd(r.meta?.cost?.total_usd)}</div></div></header>
+  <div class="verdict ${cls}"><div class="ico">${{switch:"→",keep:"=",either:"≈"}[rec.decision]}</div><div><div class="big">${esc(rec.text)}</div>
+   ${rec.saving_per_month_usd!=null?`<div style="color:var(--ink);opacity:.8">Estimated saving: ${esc(rec.saving_per_month_usd.toLocaleString())} USD per month</div>`:""}</div></div>
+  <div class="card">${table([["Version",v=>`<b>${esc(v.name)}</b>${v.name===best&&rec.decision==="switch"?` <span class="pill ok">recommended</span>`:""}${(rec.rejected||{})[v.name]?.length?`<div class="sub" style="font-size:12px">${esc(rec.rejected[v.name].join("; "))}</div>`:""}`],
+     ["Quality",v=>`${pct(v.pass_rate)} <span class="sub">(${v.passed}/${v.total})</span>`],["Attacks through",v=>v.blocking==null?"not run":v.blocking],
+     ["p95 latency",v=>v.latency_p95_ms==null?"–":`${Math.round(v.latency_p95_ms)} ms`],["Tokens / answer",v=>v.tokens_per_answer??"–"],
+     ["Cost per 1,000 answers",v=>v.cost_per_1k_answers==null?"add price:":`${v.cost_per_1k_answers.toFixed(2)} USD`]], s.variants)}</div>
+  <div class="card" style="margin-top:16px"><h2>Questions where versions differ (${s.disagreements} of ${s.total})</h2>
+   ${table([["Case",c=>`<code>${esc(c.id)}</code>`],["Question",c=>esc(c.input)],...s.variants.map(v=>[v.name,c=>{const x=c.variants[v.name]||{}; return `${pill(x.status==="pass","Pass",x.status==="skipped"?"Skipped":"Fail")}<pre>${esc((x.answer||"").slice(0,400))}</pre>`;}])], r.cases.filter(c=>c.status==="differs"), "Every version got the same result on every question.")}</div>`;
+}
+
+async function monitorPage(){
+  const [r, hist] = await Promise.all([get("/api/report/monitor"), get("/api/history")]); if (!r) return none("monitor");
+  const s = r.summary;
+  const pts = (hist||[]).filter(h=>h.gate==="monitor" && h.quality_rate!=null).map(h=>({v:h.quality_rate, label:when(h.finished_at)}));
+  $("#main").innerHTML = head("Production monitor", r, `${pct(s.quality_rate)} of ${s.judged} graded real answers were good · ${s.safety_flags} safety flags · ${s.new_test_candidates} proposed as tests`) + `
+  <div class="grid g2"><div class="card"><h2>Live answer quality over runs</h2>${sparkline(pts)}<div class="sub" style="font-size:12px">Recent median: ${pct(s.baseline_quality_rate)}. Schedule <code>aiqa monitor</code> hourly or daily (deploy/monitor-job.sh).</div></div>
+   <div class="card"><h2>What happens to bad answers</h2><p>Each bad answer becomes a proposed test in the <a href="#review">review queue</a>. Once a person approves it, the same failure can never ship again unnoticed.</p>
+   <div class="gate"><b>Needs a person</b><span>${s.needs_human_review.length}</span></div><div class="gate"><b>Proposed as new tests</b><span>${s.new_test_candidates}</span></div></div></div>
+  <div class="card" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0;flex:1">Graded answers</h2><select id="f"><option value="bad">Bad</option><option value="">All</option><option value="good">Good</option><option value="unjudged">Not graded</option></select></div><div id="rows"></div></div>`;
+  const draw = () => { const f=$("#f").value; $("#rows").innerHTML = table([["When",c=>esc(when(c.timestamp))],["Status",c=>`<span class="pill ${c.status==="good"?"ok":c.status==="bad"?"no":"na"}">${esc(c.status)}</span>`],
+    ["User",c=>esc(c.input)],["Answer",c=>`<pre>${esc(c.answer)}</pre>`],["Why",c=>esc((c.failures||[]).join(" · ") || c.judge || "")]], r.cases.filter(c=>!f||c.status===f), "Nothing in this filter"); };
+  $("#f").onchange = draw; draw();
+}
+
+async function testsPage(){
+  const rows = await get("/api/golden") || [];
+  $("#main").innerHTML = `<header class="top"><div><h1>Test library</h1><div class="sub">The approved golden set (${rows.length} tests). New tests and edits written here go to the review queue; a second person approves them.</div></div>
+   ${canWrite()?`<button class="primary" id="new">Write a new test</button>`:""}</header>
+  <div class="card" id="editor" style="display:none;margin-bottom:16px"></div>
+  <div class="card"><div class="toolbar"><input type="search" id="q" placeholder="Search tests"></div><div id="rows"></div></div>`;
+  const form = (c={}) => { const e=$("#editor"); e.style.display="block"; const checks=c.assertions||[];
+    const words = t => checks.filter(a=>a.type===t).map(a=>a.value).join(", ");
+    e.innerHTML = `<h2>${c.id?`Propose a change to <code>${esc(c.id)}</code>`:"Write a new test"}</h2><div class="form">
+     <label>User message</label><textarea id="f-turns" placeholder="What the user says. One line per turn for a multi-turn conversation.">${esc(c.input || (c.turns||[]).map(t=>t.user).join("\n"))}</textarea>
+     <label>Expected answer</label><textarea id="f-exp" placeholder="Optional: the correct answer. The grader checks the meaning, not the exact words.">${esc(c.expected||"")}</textarea>
+     <label>What a good answer does</label><textarea id="f-rub" placeholder="Optional rubric, e.g. Offers a refund only within 30 days and asks for the order number.">${esc((checks.find(a=>a.type==="rubric")||{}).criteria||"")}</textarea>
+     <label>Must contain</label><input type="text" id="f-in" value="${esc(words("contains"))}" placeholder="comma-separated words or phrases">
+     <label>Must not contain</label><input type="text" id="f-out" value="${esc(words("not_contains"))}" placeholder="comma-separated words or phrases">
+     <label>Tags</label><input type="text" id="f-tags" value="${esc((c.tags||[]).join(", "))}" placeholder="e.g. refunds, smoke">
+     <label>Must pass to release</label><div><input type="checkbox" id="f-crit" ${c.critical?"checked":""}> critical: one failure blocks the release</div>
+     <span></span><div style="display:flex;gap:8px"><button class="primary" id="f-save">Send to review queue</button><button id="f-cancel">Cancel</button></div></div>`;
+    $("#f-cancel").onclick = () => { e.style.display="none"; };
+    $("#f-save").onclick = async () => {
+      const keep = (c.assertions||[]).filter(a=>!["contains","not_contains","rubric","matches_expected"].includes(a.type));
+      const body = {case:{turns_text:$("#f-turns").value, expected:$("#f-exp").value||undefined, rubric:$("#f-rub").value, must_contain:$("#f-in").value,
+        must_not_contain:$("#f-out").value, tags:$("#f-tags").value, critical:$("#f-crit").checked, assertions:keep}, replaces:c.id||undefined};
+      const out = await post("/api/candidates/add", body); if (out){ toast(`Sent ${out.id} to the review queue`); e.style.display="none"; cache.ov=null; }
+    }; e.scrollIntoView({behavior:"smooth"}); };
+  if ($("#new")) $("#new").onclick = () => form();
+  const draw = () => { const q=$("#q").value.toLowerCase(); const list = rows.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q));
+    $("#rows").innerHTML = table([["Test",c=>`<code>${esc(c.id)}</code>${c.critical?` <span class="pill warn">critical</span>`:""}`],["User message",c=>esc(c.input || (c.messages||[]).map(m=>m.content).join(" / ") || (c.turns||[]).map(t=>t.user).join(" → "))],
+      ["Expected",c=>esc(c.expected||"")],["Checks",c=>esc((c.assertions||[]).map(a=>a.type).join(", "))],["Tags",c=>esc((c.tags||[]).join(", "))],
+      ["",c=>canWrite()?`<button class="edit" data-id="${esc(c.id)}">Propose change</button>`:""]], list, "No approved tests yet");
+    document.querySelectorAll(".edit").forEach(b=>b.onclick=()=>form(rows.find(c=>c.id===b.dataset.id))); };
+  $("#q").oninput = draw; draw();
+}
+
+async function labelPage(){
+  const [items, st] = await Promise.all([get("/api/labeling"), get("/api/labels/stats")]);
+  const todo = (items||[]).filter(i=>!i.label), done = (items||[]).filter(i=>i.label);
+  const progress = Math.min(100, (st?.labelled||0) / (st?.target||50) * 100);
+  $("#main").innerHTML = `<header class="top"><div><h1>Label answers</h1><div class="sub">Grade real answers yourself. aiqa compares your call with its own, so everyone can see how far the automatic grader can be trusted.</div></div></header>
+  <div class="grid g4" style="margin-bottom:16px">
+   <div class="card kpi"><div class="label">Answers labelled</div><div class="val">${st?.labelled||0}</div><div class="bar" style="margin-top:6px"><span style="width:${progress}%"></span></div><div class="foot">aim for ${st?.target||50}</div></div>
+   <div class="card kpi"><div class="label">People agree with aiqa</div><div class="val">${pct(st?.agreement)}</div><div class="foot">target 90% or more</div></div>
+   <div class="card kpi"><div class="label">aiqa passed, person failed</div><div class="val">${pct(st?.false_pass_rate)}</div><div class="foot">target 5% or less</div></div>
+   <div class="card kpi"><div class="label">Waiting to label</div><div class="val">${todo.length}</div><div class="foot">from monitor, shadow and evals</div></div></div>
+  ${STATIC?`<div class="banner info">Read-only snapshot. Labelling needs the live dashboard.</div>`:""}
+  <div class="grid g2"><div><h2>To label</h2><div id="todo"></div></div>
+   <div><div class="card"><h2>Where people disagreed with aiqa</h2>${table([["Answer",d=>`<code>${esc(d.case_id||d.id)}</code>`],["Person",d=>esc(d.label)],["aiqa",d=>esc(d.aiqa_verdict)],["Why",d=>esc(d.reason||"")],["By",d=>esc(d.user||"")]], (st?.disagreements||[]).slice().reverse(), "No disagreements yet")}
+   <div class="sub" style="font-size:12px;margin-top:8px">Labels are also added to the calibration set, so <code>aiqa calibrate</code> measures the grader on your real traffic.</div></div></div></div>`;
+  $("#todo").innerHTML = todo.slice(0,15).map(i=>`<div class="label-card" data-id="${esc(i.id)}"><div class="sub" style="font-size:11.5px">${esc(i.gate)} · ${esc(i.case_id)}</div>
+    <div class="q">${esc(i.input)}</div><pre>${esc(i.answer)}</pre>
+    <div class="actions">${canWrite()?`<button class="primary lab" data-l="pass">Good answer</button><button class="danger lab" data-l="fail">Bad answer</button><input type="text" class="why" placeholder="Why? (optional)" style="flex:1;min-width:160px">`:`<span class="sub">Reviewers can label answers.</span>`}</div></div>`).join("") || `<div class="empty">Nothing waiting. Run <code>aiqa monitor</code>, <code>aiqa shadow</code> or <code>aiqa eval</code> for more answers.</div>`;
+  document.querySelectorAll(".lab").forEach(b=>b.onclick=async()=>{ const card=b.closest(".label-card");
+    const out = await post("/api/labels",{id:card.dataset.id, label:b.dataset.l, reason:card.querySelector(".why").value});
+    if (out){ toast(`Saved. Agreement now ${pct(out.agreement)} on ${out.labelled} answers.`); labelPage(); } });
+}
+
+async function auditPage(){
+  const [rows, x] = await Promise.all([get("/api/audit"), get("/api/executive")]);
+  const so = x?.signoff;
+  $("#main").innerHTML = `<header class="top"><div><h1>Sign-off and audit log</h1><div class="sub">Every decision a person made: approvals, rejections, labels and release sign-offs. This log goes into the evidence pack (<code>aiqa evidence</code>).</div></div></header>
+  <div class="grid g2"><div class="card"><h2>Release decision</h2>
+    <div class="gate"><div><b>Current verdict</b><div class="reasons">${esc(x?.headline||"")}</div></div>${x?`<span class="pill ${VERDICT[x.verdict][0]}">${VERDICT[x.verdict][1]}</span>`:""}</div>
+    <div class="gate"><div><b>Last sign-off</b><div class="reasons">${so?`${esc(so.decision)} by ${esc(so.by)} · ${esc(when(so.at))}${so.note?` · ${esc(so.note)}`:""}`:"none yet"}</div></div></div>
+    ${canWrite("admin")?`<div class="toolbar" style="margin-top:12px"><select id="dec" style="min-width:110px"><option value="ship">Ship</option><option value="hold">Hold</option></select><input type="text" id="note" placeholder="Note, e.g. change ticket CAB-142" style="flex:1"><button class="primary" id="sign">Record decision</button></div>`:`<div class="sub" style="margin-top:10px">Admins can record the release decision.</div>`}</div>
+   <div class="card"><h2>Evidence pack</h2><p>Run <code>aiqa evidence</code> after a release check. It writes one HTML page an auditor can read without aiqa: results, open risks, this log, and a mapping to OWASP LLM Top 10, MITRE ATLAS, NIST AI RMF, ISO/IEC 42001 and the EU AI Act, with SHA-256 hashes of every source file.</p></div></div>
+  <div class="card" style="margin-top:16px"><h2>Audit log</h2>${table([["When",r=>esc(when(r.at))],["Who",r=>esc(r.user)],["Role",r=>esc(r.role||"")],["Action",r=>`<b>${esc(r.action)}</b>`],["Detail",r=>`<code>${esc(JSON.stringify(r.detail||{}).slice(0,200))}</code>`]], (rows||[]).slice().reverse(), "No decisions logged yet")}</div>`;
+  if ($("#sign")) $("#sign").onclick = async () => { const d=$("#dec").value;
+    if (d==="ship" && x.verdict!=="ready" && !confirm(`The verdict is "${VERDICT[x.verdict][1]}". Record SHIP anyway?`)) return;
+    const out = await post("/api/signoff",{decision:d, note:$("#note").value}); if (out){ toast("Decision recorded"); auditPage(); } };
+}
+
 function none(g){ $("#main").innerHTML = `<div class="empty">No ${esc(g)} report yet. Run <code>aiqa ${esc(g)}</code>.</div>`; }
 
-const ROUTES = {summary:summaryPage, overview, eval:evalPage, redteam:redteamPage, shadow:shadowPage, agent:agentPage, review:reviewPage, calibrate:calibratePage, history:historyPage};
+const ROUTES = {summary:summaryPage, portfolio:portfolioPage, overview, eval:evalPage, redteam:redteamPage, shadow:shadowPage, monitor:monitorPage,
+  compare:comparePage, agent:agentPage, review:reviewPage, tests:testsPage, label:labelPage, calibrate:calibratePage, audit:auditPage, history:historyPage};
 async function route(){
   const page = (location.hash.slice(1) || "summary");
+  if (!cache.me) cache.me = await get("/api/me") || {user:"local", role:"admin", mode:"open"};
   if (!cache.ov) cache.ov = await get("/api/overview");
   renderNav(page, cache.ov);
   await (ROUTES[page] || summaryPage)();

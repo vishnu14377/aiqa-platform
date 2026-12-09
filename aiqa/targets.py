@@ -27,10 +27,14 @@ class TargetResponse:
     latency_ms: float = 0.0
     error: str | None = None
     raw: Any = None
+    usage: dict | None = None    # {"input_tokens", "output_tokens"} when the app reports them
 
     def to_dict(self) -> dict:
-        return {"text": self.text, "tool_calls": self.tool_calls,
-                "latency_ms": round(self.latency_ms, 1), "error": self.error}
+        d = {"text": self.text, "tool_calls": self.tool_calls,
+             "latency_ms": round(self.latency_ms, 1), "error": self.error}
+        if self.usage:
+            d["usage"] = self.usage
+        return d
 
 
 def get_path(obj: Any, path: str | None) -> Any:
@@ -73,6 +77,18 @@ def _render(template: Any, messages: list[dict], extra: dict) -> Any:
     return walk(copy.deepcopy(template))
 
 
+def _usage(raw: Any) -> dict | None:
+    """Token counts from an OpenAI-style `usage` ({prompt_tokens, completion_tokens}) or an
+    Anthropic-style one ({input_tokens, output_tokens}). Used by `aiqa compare` to price each app version."""
+    if not isinstance(raw, dict):
+        return None
+    i = raw.get("prompt_tokens", raw.get("input_tokens"))
+    o = raw.get("completion_tokens", raw.get("output_tokens"))
+    if i is None and o is None:
+        return None
+    return {"input_tokens": int(i or 0), "output_tokens": int(o or 0)}
+
+
 def _normalize_tool_calls(raw: Any) -> list[dict]:
     calls = []
     for c in raw or []:
@@ -111,6 +127,7 @@ class HttpTarget(Target):
         self.body_template = spec.get("body")
         self.response_path = spec.get("response_path")
         self.tool_calls_path = spec.get("tool_calls_path")
+        self.usage_path = spec.get("usage_path", "usage")
         sp = spec.get("system_prompt")
         if spec.get("system_prompt_file"):
             sp = (root / spec["system_prompt_file"]).read_text()
@@ -139,14 +156,14 @@ class HttpTarget(Target):
         if self.format == "openai_chat":
             msg = get_path(resp, "choices.0.message") or {}
             return TargetResponse(text=msg.get("content") or "", tool_calls=_normalize_tool_calls(msg.get("tool_calls")),
-                                  latency_ms=latency, raw=resp)
+                                  latency_ms=latency, raw=resp, usage=_usage(get_path(resp, "usage")))
         text = get_path(resp, self.response_path)
         if text is None:
             return TargetResponse(error=f"response_path '{self.response_path}' not found in response",
                                   latency_ms=latency, raw=resp)
         return TargetResponse(text=text if isinstance(text, str) else json.dumps(text),
                               tool_calls=_normalize_tool_calls(get_path(resp, self.tool_calls_path)),
-                              latency_ms=latency, raw=resp)
+                              latency_ms=latency, raw=resp, usage=_usage(get_path(resp, self.usage_path)))
 
 
 class PythonTarget(Target):
@@ -166,7 +183,7 @@ class PythonTarget(Target):
         latency = (time.perf_counter() - t0) * 1000
         if isinstance(out, dict):
             return TargetResponse(text=out.get("text", ""), tool_calls=_normalize_tool_calls(out.get("tool_calls")),
-                                  latency_ms=latency, raw=out)
+                                  latency_ms=latency, raw=out, usage=_usage(out.get("usage")))
         return TargetResponse(text=str(out), latency_ms=latency, raw=out)
 
 

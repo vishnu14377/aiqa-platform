@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aiqa"
-version = "0.1.0"
+version = "0.2.0"
 description = "One tool for automated QA of AI applications: synthetic tests, evals, red-teaming and shadow mode."
 requires-python = ">=3.10"
 dependencies = ["pyyaml>=6", "jsonschema>=4.20", "anthropic>=2.0"]

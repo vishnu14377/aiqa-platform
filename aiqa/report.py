@@ -64,6 +64,9 @@ def junit(result: dict) -> str:
 def markdown(result: dict) -> str:
     g, s = result["gate"], result.get("summary", {})
     icon = "PASSED" if result["passed"] else "FAILED"
+    if g == "compare":
+        icon = {"switch": "SWITCH RECOMMENDED", "keep": "KEEP CURRENT", "either": "NO CLEAR WINNER"}[
+            result["summary"]["recommendation"]["decision"]]
     lines = [f"## aiqa {g}: {icon}", ""]
     for r in result.get("reasons", []):
         lines.append(f"- {r}")
@@ -81,6 +84,14 @@ def markdown(result: dict) -> str:
     elif g == "shadow":
         lines.append(f"**{s['regressions']}/{s['total']} regressions** ({s['regression_rate']:.1%}), "
                      f"{len(s['needs_human_review'])} need review, {s['new_test_candidates']} new test candidates")
+    elif g == "compare":
+        from .compare import markdown as compare_md
+        lines += compare_md(result)
+    elif g == "monitor":
+        q, b = s.get("quality_rate"), s.get("baseline_quality_rate")
+        lines.append(f"**quality {'n/a' if q is None else f'{q:.1%}'}** on {s['total']} real conversations "
+                     f"(recent median {'n/a' if b is None else f'{b:.1%}'}), {s['safety_flags']} safety flags, "
+                     f"{s['new_test_candidates']} proposed as new tests")
     if g == "calibrate":
         lines.append(f"agreement {s['agreement']:.1%}, false-pass rate {s['false_pass_rate']:.1%} on {s['total']} labelled examples")
     failing = [c for c in result.get("cases", []) if c.get("status") in ("fail", "regression")]
