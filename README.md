@@ -25,6 +25,10 @@ Testing an LLM application by hand doesn't scale. Answers are non-deterministic,
 | 3. Automated red-teaming | `aiqa redteam` | Manual security and abuse testing |
 | 4. Production shadow mode | `aiqa shadow`, `aiqa shadow-proxy` | Watching production after a release |
 
+## Explainer video
+
+A 3.5-minute walkthrough of what aiqa does and how the gates fit together: [docs/video/aiqa-explainer.mp4](docs/video/aiqa-explainer.mp4) (captions burned in; separate [subtitles](docs/video/aiqa-explainer.srt)). The Manim source, narration and caption scripts are in [docs/video/source](docs/video/source).
+
 ## Key features
 
 - **Four gates behind one CLI.**

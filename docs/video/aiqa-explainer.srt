@@ -1,0 +1,231 @@
+1
+00:00:00,550 --> 00:00:04,971
+Every time you change an AI application, a prompt, a model, a tool,
+
+2
+00:00:05,021 --> 00:00:08,849
+something can quietly break. And unlike ordinary software,
+
+3
+00:00:08,899 --> 00:00:12,597
+the same question can get a different answer every time.
+
+4
+00:00:12,647 --> 00:00:16,907
+So how do you test it, automatically, on every single change?
+
+5
+00:00:17,800 --> 00:00:21,186
+aiqa answers with one command and one config file.
+
+6
+00:00:21,236 --> 00:00:22,735
+Inside are four gates,
+
+7
+00:00:22,785 --> 00:00:28,290
+and every change has to pass through all of them before it reaches your users.
+
+8
+00:00:29,183 --> 00:00:32,013
+Gate one starts from your product documents.
+
+9
+00:00:32,063 --> 00:00:36,109
+A model reads them and writes candidate test cases: a question,
+
+10
+00:00:36,159 --> 00:00:38,925
+the expected answer, and the checks to run.
+
+11
+00:00:38,975 --> 00:00:41,997
+But a model doesn't get to decide what is true.
+
+12
+00:00:42,047 --> 00:00:44,109
+A person reviews each candidate,
+
+13
+00:00:44,159 --> 00:00:47,737
+and only the approved ones join the golden test set.
+
+14
+00:00:48,733 --> 00:00:52,193
+Gate two runs that golden set against your application.
+
+15
+00:00:52,243 --> 00:00:54,199
+Every question goes to the app,
+
+16
+00:00:54,249 --> 00:00:57,068
+and every answer comes back to be graded.
+
+17
+00:00:57,967 --> 00:01:02,107
+Gate three plays the attacker. It fires a library of attacks:
+
+18
+00:01:02,157 --> 00:01:03,391
+prompt injections,
+
+19
+00:01:03,441 --> 00:01:07,378
+attempts to leak the hidden instructions or personal data,
+
+20
+00:01:07,428 --> 00:01:10,690
+and tricks to call tools the app must never use.
+
+21
+00:01:10,740 --> 00:01:14,302
+Each attack is mutated, so one idea becomes many.
+
+22
+00:01:16,183 --> 00:01:17,756
+Gate four is shadow mode.
+
+23
+00:01:17,806 --> 00:01:21,125
+Real user traffic is answered by the current version,
+
+24
+00:01:21,175 --> 00:01:23,870
+and a copy is replayed against the new one.
+
+25
+00:01:23,920 --> 00:01:26,553
+The two answers are compared side by side,
+
+26
+00:01:26,603 --> 00:01:29,660
+so you see a regression before your users do.
+
+27
+00:01:30,550 --> 00:01:34,161
+So how is each answer graded? First come fixed checks.
+
+28
+00:01:34,211 --> 00:01:37,489
+This is plain code that tests format, tool calls,
+
+29
+00:01:37,539 --> 00:01:42,448
+leaked secrets and personal data. Same input, same result, every time.
+
+30
+00:01:42,733 --> 00:01:45,918
+Then, for meaning, a judge model reads the answer,
+
+31
+00:01:45,968 --> 00:01:49,216
+and it votes three times. If all three votes agree,
+
+32
+00:01:49,266 --> 00:01:53,276
+that is the result. If the votes split, the case does not pass.
+
+33
+00:01:53,326 --> 00:01:54,844
+It goes to a person.
+
+34
+00:01:55,733 --> 00:01:57,779
+And the judge has to earn that job.
+
+35
+00:01:57,829 --> 00:02:01,214
+It is measured against answers your team labelled by hand,
+
+36
+00:02:01,264 --> 00:02:06,287
+and it can only gate once it agrees with them at least ninety percent of the time.
+
+37
+00:02:07,183 --> 00:02:08,674
+Finally, the verdict.
+
+38
+00:02:08,724 --> 00:02:13,435
+Fixed thresholds in QA dot YAML turn the results into pass or fail.
+
+39
+00:02:13,485 --> 00:02:18,356
+No model can turn a fail into a pass. And a fail blocks the merge.
+
+40
+00:02:19,250 --> 00:02:20,388
+Around the gates,
+
+41
+00:02:20,438 --> 00:02:24,349
+a triage agent reruns failures and labels the likely cause,
+
+42
+00:02:24,399 --> 00:02:28,970
+but it cannot change a verdict. A dashboard shows results and trends.
+
+43
+00:02:29,020 --> 00:02:32,769
+And a cost cap stops any run that reaches its budget.
+
+44
+00:02:33,667 --> 00:02:37,320
+In a live test on a help desk bot built on Claude Haiku,
+
+45
+00:02:37,370 --> 00:02:41,218
+a full run cost about one dollar. It found three real bugs,
+
+46
+00:02:41,268 --> 00:02:46,845
+and it blocked a prompt change that made up facts in nine of twenty conversations.
+
+47
+00:02:47,733 --> 00:02:50,967
+Version two adds what enterprise buyers asked for.
+
+48
+00:02:51,017 --> 00:02:55,797
+A model swap check tells you whether a cheaper model is safe to switch to,
+
+49
+00:02:55,847 --> 00:02:57,278
+and how much you save.
+
+50
+00:02:57,328 --> 00:03:01,592
+An evidence pack maps every result to the frameworks auditors use.
+
+51
+00:03:01,642 --> 00:03:03,524
+Reviewers label real answers,
+
+52
+00:03:03,574 --> 00:03:07,065
+so everyone can see how far the grader can be trusted.
+
+53
+00:03:07,115 --> 00:03:10,285
+People sign in with their company Google account,
+
+54
+00:03:10,335 --> 00:03:12,152
+with roles and an audit log.
+
+55
+00:03:12,202 --> 00:03:15,822
+And a production monitor grades live answers every hour,
+
+56
+00:03:15,872 --> 00:03:18,569
+and opens a ticket when quality drops.
+
+57
+00:03:19,467 --> 00:03:22,813
+People still decide what a good answer looks like.
+
+58
+00:03:22,863 --> 00:03:26,309
+aiqa does the testing. Every change, every time.

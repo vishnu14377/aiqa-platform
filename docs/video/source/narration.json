@@ -1,0 +1,16 @@
+{
+"s00_hook": "Every time you change an AI application, a prompt, a model, a tool, something can quietly break. And unlike ordinary software, the same question can get a different answer every time. So how do you test it, automatically, on every single change?",
+"s01_overview": "aiqa answers with one command and one config file. Inside are four gates, and every change has to pass through all of them before it reaches your users.",
+"s02_gate1": "Gate one starts from your product documents. A model reads them and writes candidate test cases: a question, the expected answer, and the checks to run. But a model doesn't get to decide what is true. A person reviews each candidate, and only the approved ones join the golden test set.",
+"s03_gate2": "Gate two runs that golden set against your application. Every question goes to the app, and every answer comes back to be graded.",
+"s04_gate3": "Gate three plays the attacker. It fires a library of attacks: prompt injections, attempts to leak the hidden instructions or personal data, and tricks to call tools the app must never use. Each attack is mutated, so one idea becomes many.",
+"s05_gate4": "Gate four is shadow mode. Real user traffic is answered by the current version, and a copy is replayed against the new one. The two answers are compared side by side, so you see a regression before your users do.",
+"s06_checks": "So how is each answer graded? First come fixed checks. This is plain code that tests format, tool calls, leaked secrets and personal data. Same input, same result, every time.",
+"s07_judge": "Then, for meaning, a judge model reads the answer, and it votes three times. If all three votes agree, that is the result. If the votes split, the case does not pass. It goes to a person.",
+"s08_calib": "And the judge has to earn that job. It is measured against answers your team labelled by hand, and it can only gate once it agrees with them at least ninety percent of the time.",
+"s09_verdict": "Finally, the verdict. Fixed thresholds in QA dot YAML turn the results into pass or fail. No model can turn a fail into a pass. And a fail blocks the merge.",
+"s10_extras": "Around the gates, a triage agent reruns failures and labels the likely cause, but it cannot change a verdict. A dashboard shows results and trends. And a cost cap stops any run that reaches its budget.",
+"s11_live": "In a live test on a help desk bot built on Claude Haiku, a full run cost about one dollar. It found three real bugs, and it blocked a prompt change that made up facts in nine of twenty conversations.",
+"s11b_enterprise": "Version two adds what enterprise buyers asked for. A model swap check tells you whether a cheaper model is safe to switch to, and how much you save. An evidence pack maps every result to the frameworks auditors use. Reviewers label real answers, so everyone can see how far the grader can be trusted. People sign in with their company Google account, with roles and an audit log. And a production monitor grades live answers every hour, and opens a ticket when quality drops.",
+"s12_close": "People still decide what a good answer looks like. aiqa does the testing. Every change, every time."
+}
