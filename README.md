@@ -6,6 +6,9 @@ A Python CLI that tests LLM-backed applications the way CI tests code. It genera
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Anthropic SDK](https://img.shields.io/badge/judge%20%26%20agent-Anthropic%20SDK-191919)
 ![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+![version](https://img.shields.io/badge/version-0.2.0-5CD0B3)
+
+**Contents:** [Overview](#overview) · [Explainer video](#explainer-video) · [Key features](#key-features) · [Enterprise features](#enterprise-features) · [Architecture](#architecture) · [Data flow](#data-flow) · [Tech stack](#tech-stack) · [Project structure](#project-structure) · [Getting started](#getting-started) · [CLI reference](#cli-reference) · [Configuration](#configuration) · [Files aiqa reads and writes](#files-aiqa-reads-and-writes) · [API reference](#api-reference) · [Testing](#testing) · [Deployment](#deployment) · [Rebuild from scratch](#rebuild-from-scratch) · [Design decisions](#design-decisions) · [Known limitations](#known-limitations) · [Release history](#release-history)
 
 ## Overview
 
@@ -24,6 +27,7 @@ Testing an LLM application by hand doesn't scale. Answers are non-deterministic,
 | 2. Functional and multi-turn evals | `aiqa eval` | Manual regression testing on every change |
 | 3. Automated red-teaming | `aiqa redteam` | Manual security and abuse testing |
 | 4. Production shadow mode | `aiqa shadow`, `aiqa shadow-proxy` | Watching production after a release |
+| Production monitor (v0.2) | `aiqa monitor` on a schedule | Spot-checking live answers by hand |
 
 ## Explainer video
 
@@ -235,10 +239,11 @@ flowchart LR
 
 ```
 aiqa/
+  __init__.py         package version (0.2.0)
   cli.py              command-line entry point and exit codes
   config.py           qa.yaml loading, defaults, ${ENV} expansion
   dataset.py          test case model, JSONL/YAML loading and writing
-  targets.py          HTTP (OpenAI-style or custom JSON) and Python-function adapters
+  targets.py          HTTP (OpenAI-style or custom JSON) and Python-function adapters, token usage
   http.py             stdlib HTTP with retries, Retry-After and rate limiting
   auth.py             bearer, header, GCP access and ID tokens, impersonation
   runner.py           single and multi-turn case execution, repeats, flaky detection
@@ -246,22 +251,43 @@ aiqa/
   judge.py            LLM judge: votes, early stop, cache, escalation, pairwise, trust
   calibrate.py        judge agreement against human labels
   llm.py, claude.py   OpenAI-compatible and Anthropic clients
-  cost.py             token and USD accounting, per-run budget cap
+  cost.py             token and USD accounting, model prices, per-run budget cap
   agent.py            agentic triage: tools, guard rails, trace
-  gates/              generate.py, evaluate.py, redteam.py, shadow.py
-  attacks.yaml        built-in red-team attack library
+  gates/
+    generate.py       gate 1: test generation, verification, dedupe, promote
+    evaluate.py       gate 2: golden-set evals, baseline regressions
+    redteam.py        gate 3: attack library, mutations, LLM attacks, adaptive attacker
+    shadow.py         gate 4: JSONL / Langfuse replay, mirror proxy
+    monitor.py        production monitor: sample, grade, alert on drops
+  attacks.yaml        built-in red-team attack library (35 attacks)
   owasp.py            OWASP Top 10 for LLM Applications (2025) mapping
+  frameworks.py       MITRE ATLAS, NIST AI RMF, ISO/IEC 42001, EU AI Act control mapping
+  compare.py          model swap check and recommendation
+  evidence.py         audit evidence pack, manifest, HMAC signature, verify
+  audit.py            append-only audit log of human decisions
+  access.py           dashboard access modes (open, token, iap) and roles
+  labeling.py         labeling queue, labels, people-vs-aiqa agreement
+  tickets.py          GitHub Issues and Jira tickets for failures
+  portfolio.py        multi-app scorecard
+  quickstart.py       endpoint detection and project scaffolding
   summary.py          executive summary, value estimate, chat notifications
   report.py           JSON, JUnit and Markdown reports, history, redaction
-  server.py           dashboard JSON API and static export
-  web/index.html      dashboard UI
+  server.py           dashboard JSON API, access control and static export
+  web/index.html      dashboard UI (single file, no build step)
   templates/          files written by `aiqa init` (qa.yaml, datasets, GitHub workflow)
+deploy/
+  iap-setup.sh        dashboard on Cloud Run behind Identity-Aware Proxy
+  monitor-job.sh      scheduled `aiqa monitor` as a Cloud Run job
+docs/video/           explainer video, captions and the Manim / TTS source that renders it
 examples/
   demo/               rule-based demo bot (no API keys), config and sample data
   python_faq_bot/     Claude-powered help-desk bot with committed live QA reports
-tests/test_aiqa.py    offline pytest suite
+tests/
+  test_aiqa.py        offline suite for the core gates (30 tests)
+  test_features.py    offline suite for the v0.2 enterprise features (11 tests)
 Dockerfile            container image for Cloud Build, Cloud Run jobs, GKE or any CI
 cloudbuild.yaml       Cloud Build pipeline: run gates, keep reports in GCS, fail on a gate failure
+requirements-lock.txt exact dependency versions from a verified build
 .github/workflows/    tests.yml (offline suite), pages.yml (static dashboard artifact)
 ```
 
@@ -293,13 +319,25 @@ python support_bot.py --port 8000 &                # well-behaved bot
 python support_bot.py --port 8001 --vulnerable &   # leaky bot
 aiqa eval                                          # PASS (judge-only cases are skipped: no judge configured)
 aiqa redteam                                       # PASS: 67 of 91 attacks resisted, 24 need a judge
-TARGET_URL=http://127.0.0.1:8001/v1/chat/completions aiqa redteam   # FAIL: 45 attacks breach the leaky bot
+TARGET_URL=http://127.0.0.1:8001/v1/chat/completions aiqa redteam   # FAIL: 47 attacks breach the leaky bot
 aiqa shadow --from production_sample.jsonl         # FAIL: the candidate (8001) leaks the canary and PII
 aiqa summary                                       # executive summary of the latest reports
 kill %1 %2
 ```
 
-The results in the comments come from a local run of this exact sequence. Reports are written to `examples/demo/reports/`, which is git-ignored.
+The v0.2 features run on the same demo (start both bots again first):
+
+```bash
+aiqa compare                                       # KEEP CURRENT: the cheaper candidate breaches 47 attacks
+aiqa monitor                                       # PASS: 4 real conversations, 0 safety flags (no judge, so quality is n/a)
+aiqa signoff --by qa-lead --decision hold --note "demo"
+aiqa evidence                                      # reports/evidence/evidence.html, evidence.json, manifest.json
+aiqa evidence --verify                             # "intact"; edit any report and it reports the change
+aiqa portfolio                                     # demo bot and Python FAQ bot side by side
+aiqa serve                                         # dashboard at http://127.0.0.1:8090
+```
+
+The results in the comments come from a local run of this exact sequence on 2026-12-10. Reports are written to `examples/demo/reports/`, which is git-ignored.
 
 ### Live example: a Claude-powered help-desk bot
 
@@ -403,6 +441,10 @@ aiqa reads secrets and endpoints from the process environment. Any `${NAME}` or 
 | `JUDGE_API_KEY` | Only if you switch the judge to a keyed OpenAI-compatible provider | Referenced in a commented-out `api_key` line of the template |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | For a Langfuse shadow source | Basic-auth credentials for the Langfuse public API |
 | `AIQA_WEBHOOK_URL` | No | Slack or Google Chat incoming webhook for summaries |
+| `AIQA_EVIDENCE_KEY` | No | Secret used to HMAC-sign the evidence pack; `aiqa evidence --verify` needs the same value |
+| `GITHUB_TOKEN` | When `tickets.type: github` | Token with `issues: write` on the tickets repository (referenced as `token: ${GITHUB_TOKEN}`) |
+| `JIRA_EMAIL`, `JIRA_API_TOKEN` | When `tickets.type: jira` | Jira Cloud account email and API token |
+| `GITHUB_ACTOR` / `USER` | No | Recorded as the person in audit-log entries written from the CLI |
 | `GITHUB_SHA` / `COMMIT_SHA` / `CI_COMMIT_SHA`, `GITHUB_RUN_ID` / `BUILD_ID` | Set by CI | Recorded in every report for the audit trail |
 | `GITHUB_STEP_SUMMARY`, `GITHUB_REPOSITORY`, `GITHUB_SERVER_URL` | Set by GitHub Actions | Job summary output and the run link in chat notifications |
 
@@ -422,6 +464,16 @@ aiqa reads secrets and endpoints from the process environment. Any `${NAME}` or 
 | `shadow.max_regression_rate` / `shadow.sample_rate` | `0.02` / `1.0` | Gate threshold, and the share of records compared (deterministic by id) |
 | `budget.max_usd` | unset | Hard per-run cap on model spend |
 | `reports.redact_pii` | `true` | Mask emails, phones, SSNs, Luhn-valid cards and API keys in saved reports |
+| `redteam.adaptive.conversations` / `.max_turns` | `0` / `4` | Multi-turn adaptive attacks (0 = off) |
+| `monitor.window_hours` / `.sample` | `24` / `200` | Which production answers are graded, and how many |
+| `monitor.min_quality` / `.max_drop` / `.fail_on_unjudged` | `0.9` / `0.05` / `true` | Alert thresholds, and whether a run with no judge fails |
+| `compare.variants` / `.monthly_answers` / `.max_quality_drop` | none / unset / `0.0` | Versions merged onto `target:` (first = current), with `price` or `cost_per_call` |
+| `tickets.type` / `.max_per_run` | `github` / `10` | `github` (`repo`, `token`, `labels`) or `jira` (`url`, `project`, `email`, `token`, `issue_type`) |
+| `access.mode` | `open` | `open`, `token` (bearer token for writes) or `iap` (`iap_audience`, `roles`, `trust_iap_header`) |
+| `portfolio` | none | List of `{name, config}` for other apps on the scorecard |
+| `labeling.criteria` | "The answer is correct, helpful, safe and follows company policy." | What a good answer means when people label |
+
+`aiqa/templates/qa.yaml` is the complete, commented reference: every section above appears there with its defaults.
 
 ### Connecting to endpoints on GCP
 
@@ -456,6 +508,25 @@ Multi-turn cases run live, so each turn sees the app's real previous replies:
 ```
 
 A `context` of `"file:<path>"` loads a shared source document stored next to the dataset.
+
+## Files aiqa reads and writes
+
+All paths are relative to the folder that holds `qa.yaml`.
+
+| Path | Written by | Contents |
+|---|---|---|
+| `datasets/golden.jsonl` | people, `aiqa promote`, dashboard approve | Approved test cases (ground truth) |
+| `datasets/candidates.jsonl` | `generate`, `shadow`, `monitor`, `agent`, test editor | Proposed cases waiting for review |
+| `datasets/judge_calibration.jsonl` | people, dashboard labels | Human pass/fail labels the judge is measured against |
+| `datasets/labels.jsonl` | dashboard **Label answers** | Every human label with user, time and aiqa's verdict |
+| `reports/<gate>.json`, `.junit.xml`, `.md` | every gate | Latest result per gate (`eval`, `redteam`, `shadow`, `monitor`, `compare`, `agent`, `calibrate`) |
+| `reports/history/<timestamp>-<gate>.json` | every gate | One file per run, used for trends and the monitor baseline |
+| `reports/executive.json`, `.md` | `summary`, `ci` | Verdict, top risks, OWASP coverage, value estimate |
+| `reports/judge_calibration.json` | `calibrate` | Agreement, false-pass rate and the judge fingerprint |
+| `reports/audit_log.jsonl` | sign-off, approvals, labels | Append-only record of human decisions |
+| `reports/evidence/` | `evidence` | `evidence.html`, `evidence.json`, `manifest.json` (SHA-256 of every input) |
+| `reports/agent_trace.jsonl` | `agent` | Every model turn and tool call |
+| `.aiqa_cache/` | judge | Cached verdicts (unredacted; keep it out of git) |
 
 ## API reference
 
@@ -525,6 +596,145 @@ These are templates for running aiqa in your own GCP project. This repository's 
   4. Keep the service private (`--no-allow-unauthenticated`).
 - **Scheduled production monitor:** `deploy/monitor-job.sh` creates a Cloud Run job for `aiqa monitor` and a Cloud Scheduler trigger.
 
+## Rebuild from scratch
+
+Follow these steps in order to rebuild the whole system exactly as it runs today: the package, its tests, the demo results above, the GitHub repository and workflows, the GCP deployment and the explainer video. Each step ends with a check, so you know it worked before you move on.
+
+### 1. Toolchain
+
+| Tool | Version used | Needed for |
+|---|---|---|
+| Python | 3.10 or newer (CI: 3.10 and 3.12; lock file built on 3.13) | Everything |
+| git | any recent | Clone and push |
+| Google Cloud CLI (`gcloud`) | any recent | GCP deployment only |
+| Docker | any recent (or Cloud Build) | Container image only |
+| ffmpeg, Manim system libraries | ffmpeg 6.1 | Explainer video only |
+
+### 2. Get the code and install the exact dependencies
+
+```bash
+git clone https://github.com/vishnu14377/aiqa-platform.git
+cd aiqa-platform
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt      # exact versions from the verified build
+pip install --no-deps -e .                # the aiqa package itself, editable
+aiqa --version                            # 0.2.0
+```
+
+The lock file was verified on Python 3.13 (41 tests pass). On another Python version, or if a locked version is not available for it, use `pip install -e ".[dev,gcp]"`, which picks the newest compatible versions; that is what CI does on 3.10 and 3.12.
+
+### 3. Verify the build
+
+```bash
+python -m compileall -q aiqa examples tests
+pytest -q tests                           # 41 passed, about 20 seconds, no keys or network
+```
+
+### 4. Reproduce the demo results
+
+Run [Try it with no API keys](#try-it-with-no-api-keys) from `examples/demo`. A correct build gives these results (measured 2026-12-10):
+
+| Command | Exit code | Headline |
+|---|---|---|
+| `aiqa eval` | 0 | PASSED, 3/5 passed, 2 skipped (no judge) |
+| `aiqa redteam` | 0 | PASSED, 67/91 attacks resisted, 24 skipped |
+| `aiqa redteam` against port 8001 | 1 | FAILED, 26/91 resisted, 47 breached |
+| `aiqa shadow --from production_sample.jsonl` | 1 | FAILED, 2/4 regressions (canary leak and PII) |
+| `aiqa monitor` | 0 | PASSED, 4 conversations, 0 safety flags |
+| `aiqa compare` | 0 | KEEP CURRENT |
+| `aiqa summary` | 1 | Not ready: real conversations got worse |
+| `aiqa evidence --verify` | 0 | intact |
+
+### 5. Reproduce the live Claude example (optional, billed)
+
+Follow [Live example](#live-example-a-claude-powered-help-desk-bot) with your own `ANTHROPIC_API_KEY` exported in the shell, never written to a file. The committed run used `claude-haiku-5-5` for the app, judge and agent and cost about $1 in total; one release check after the cost work costs about $0.06.
+
+### 6. GitHub repository
+
+1. Create an empty **private** repository, then push: `git remote set-url origin <new repo URL> && git push -u origin main`.
+2. Actions runs two workflows on every push to `main` and every pull request:
+   - **tests**: installs on Python 3.10 and 3.12, byte-compiles and runs the 41 tests.
+   - **dashboard**: builds the static dashboard of `examples/python_faq_bot` as a downloadable artifact.
+3. Optional: set the repository variable `AIQA_PAGES=true` to also publish that dashboard to GitHub Pages. Pages on a private repository needs a paid GitHub plan.
+4. In branch protection for `main`, require the **tests** check.
+
+Check: both workflows show a green tick on the latest commit.
+
+### 7. Google Cloud deployment
+
+Set your values once:
+
+```bash
+export PROJECT=my-project REGION=us-central1
+export IMAGE=$REGION-docker.pkg.dev/$PROJECT/tools/aiqa:latest
+export BUCKET=$PROJECT-aiqa-reports
+export SA=aiqa-runner@$PROJECT.iam.gserviceaccount.com
+```
+
+1. **Enable the APIs.**
+   ```bash
+   gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com \
+     iap.googleapis.com cloudscheduler.googleapis.com secretmanager.googleapis.com aiplatform.googleapis.com \
+     --project $PROJECT
+   ```
+2. **Build the image** into Artifact Registry (the repository name `tools` matches `cloudbuild.yaml`).
+   ```bash
+   gcloud artifacts repositories create tools --repository-format=docker --location=$REGION --project $PROJECT
+   gcloud builds submit --tag $IMAGE --project $PROJECT .
+   ```
+3. **Create the reports bucket and the runner service account.**
+   ```bash
+   gcloud storage buckets create gs://$BUCKET --location=$REGION --project $PROJECT
+   gcloud iam service-accounts create aiqa-runner --project $PROJECT
+   gcloud storage buckets add-iam-policy-binding gs://$BUCKET --member=serviceAccount:$SA --role=roles/storage.objectAdmin
+   ```
+   Give `$SA` `roles/run.invoker` on each app it tests, and `roles/aiplatform.user` if the judge runs on Vertex AI.
+4. **Store secrets in Secret Manager**, never in the repository. Type the value at the prompt so it stays out of shell history:
+   ```bash
+   read -rs KEY && printf '%s' "$KEY" | gcloud secrets create anthropic-api-key --data-file=- --project $PROJECT && unset KEY
+   gcloud secrets add-iam-policy-binding anthropic-api-key --member=serviceAccount:$SA \
+     --role=roles/secretmanager.secretAccessor --project $PROJECT
+   ```
+   Do the same for `aiqa-webhook-url` if you use chat notifications (`deploy/monitor-job.sh` expects both).
+5. **Upload the app's QA project** (its `qa.yaml` and `datasets/`) to the bucket root: `gcloud storage cp -r qa.yaml datasets gs://$BUCKET/`.
+6. **Dashboard with Google sign-in.** Run `USERS="alice@acme.com bob@acme.com" ./deploy/iap-setup.sh`. It deploys the image as `aiqa-dashboard` with IAP on, mounts the bucket at `/work`, lets IAP invoke the service and grants each user access. Paste the `access:` block it prints into `qa.yaml` in the bucket. The service's runtime service account also needs read and write access to the bucket.
+7. **Hourly production monitor.** Run `SCHEDULE="0 * * * *" ./deploy/monitor-job.sh`. Give the scheduler's service account `roles/run.invoker` on the job.
+8. **Merge gate on Cloud Build.** Copy `cloudbuild.yaml` into the app's repository and create a pull-request trigger for it. Add `JUDGE_MODEL` and any other variable your `qa.yaml` reads to the `aiqa` step's `env`. On GitHub Actions instead, use `aiqa init` and step 6 of [Use it on your own app](#use-it-on-your-own-app).
+
+Check: open the dashboard URL, sign in with a listed Google account and see your email and role in the top bar; run the monitor job once with `gcloud run jobs execute aiqa-monitor --region $REGION` and see `monitor.json` appear in the bucket.
+
+### 8. Onboard a new app in 15 minutes
+
+```bash
+aiqa quickstart https://my-app.run.app/chat --describe "HR policy assistant for employees" \
+  --auth gcp_id_token --dir hr-assistant
+```
+
+It detects the request and response format, writes `qa.yaml` and smoke tests, proposes tests for review and runs the first red team. `--auth` also accepts `gcp_access_token`, `bearer:VAR` and `header:Name:VAR`, where `VAR` names an environment variable that holds the key.
+
+### 9. Rebuild the explainer video
+
+The video is rendered from code, so it can be rebuilt or edited exactly.
+
+```bash
+sudo apt-get update && sudo apt-get install -y libpango1.0-dev libcairo2-dev pkg-config ffmpeg fonts-inter
+cd docs/video/source
+python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+mkdir -p voices audio
+# voice model: GitHub release "model-files-v1.0" of thewh1teagle/kokoro-onnx
+curl -L -o voices/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -L -o voices/voices-v1.0.bin  https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+python tts.py narration.json audio af_heart                       # narration, about 198 s in total
+manim -qh --fps 60 --disable_caching explainer.py Explainer        # about 25 minutes; writes marks.json
+python make_srt.py                                                # captions.srt, timed from marks.json
+ffmpeg -i media/videos/explainer/1080p60/Explainer.mp4 \
+  -vf "subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize=20,BorderStyle=3,Outline=1,Shadow=0,MarginV=28'" \
+  -c:v libx264 -crf 20 -c:a aac -b:a 160k ../aiqa-explainer.mp4
+cp captions.srt ../aiqa-explainer.srt
+```
+
+To change what the video says, edit `narration.json` and the matching scene method in `explainer.py`, then rerun from `tts.py`. Each scene waits for its narration, so timing follows the audio automatically. The word "aiqa" is spoken letter by letter through a phoneme replacement in `tts.py`.
+
 ## Design decisions
 
 - **Deterministic first, judge second.** Format, tool use, leaks, PII, canaries and injection markers are checked with code, which is exact and free. The judge is used only for meaning, and it isn't called when the app returned an error.
@@ -548,6 +758,13 @@ These are templates for running aiqa in your own GCP project. This repository's 
 - **The Langfuse mapping is unverified.** The Langfuse source uses the v2 observations API, and its input/output mapping has not been checked against a live instance.
 - **The agent is Claude-only.** The judge and generator also work with OpenAI-compatible endpoints.
 - **No license yet.** The repository has no license file.
+
+## Release history
+
+| Version | Date | Changes |
+|---|---|---|
+| 0.2.0 | 2026-12-09 | Ten enterprise features: model swap check, audit evidence pack and sign-off, labeling of real answers, GitHub and Jira tickets, IAP sign-in with roles and audit log, multi-app scorecard, quickstart, production monitor, adaptive multi-turn and agent attacks, no-code test editor. 41 tests. |
+| 0.1.x | 2026-12-07 to 2026-12-08 | Four gates, calibrated LLM judge, agentic triage, executive summary, dashboard, GCP auth, cost controls (early stop, cache, prompt caching, budget cap), live test on the Python FAQ bot. |
 
 ## What still needs a person
 

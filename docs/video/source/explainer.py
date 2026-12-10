@@ -1,9 +1,13 @@
 import json
+import os
 from manim import *
 
-AUDIO = "/home/user/work/audio"
+# Run from this folder (or set VIDEO_DIR): it holds narration.json, audio/ and marks.json.
+BASE = os.environ.get("VIDEO_DIR", os.path.dirname(os.path.abspath(__file__)))
+
+AUDIO = os.path.join(BASE, "audio")
 DUR = json.load(open(f"{AUDIO}/durations.json"))
-NARR = json.load(open("/home/user/work/narration.json"))
+NARR = json.load(open(os.path.join(BASE, "narration.json")))
 ORDER = list(NARR.keys())
 
 BG = "#0C0E13"
@@ -144,7 +148,7 @@ class Explainer(Scene):
         for key in ORDER:
             getattr(self, key)()
         self.wait(0.6)
-        json.dump(self.marks, open("/home/user/work/marks.json", "w"), indent=1)
+        json.dump(self.marks, open(os.path.join(BASE, "marks.json"), "w"), indent=1)
 
     # ---- timing helpers -------------------------------------------------
     def start(self, key):

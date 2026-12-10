@@ -1,0 +1,6 @@
+# Video toolchain (separate from aiqa). Versions used for the committed render.
+manim==0.19.2
+kokoro-onnx==0.6.1
+onnxruntime==1.32.0
+soundfile==0.14.0
+numpy==2.5.5

@@ -37,3 +37,10 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# Explainer video build output (rebuild with docs/video/source)
+docs/video/source/audio/
+docs/video/source/media/
+docs/video/source/voices/
+docs/video/source/marks.json
+docs/video/source/captions.srt

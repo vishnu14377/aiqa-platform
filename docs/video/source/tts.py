@@ -1,6 +1,8 @@
-import sys, json, soundfile as sf, numpy as np
+# Usage: python tts.py narration.json audio af_heart   (model files in $KOKORO_DIR, default ./voices)
+import os, sys, json, soundfile as sf, numpy as np
 from kokoro_onnx import Kokoro
-k = Kokoro("/home/user/voices/kokoro-v1.0.onnx", "/home/user/voices/voices-v1.0.bin")
+D = os.environ.get("KOKORO_DIR", "voices")
+k = Kokoro(os.path.join(D, "kokoro-v1.0.onnx"), os.path.join(D, "voices-v1.0.bin"))
 segs = json.load(open(sys.argv[1])); out = sys.argv[2]; voice = sys.argv[3]
 durs = {}
 for name, text in segs.items():
