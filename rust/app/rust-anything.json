@@ -1,0 +1,28 @@
+{
+  "schema": "rust-anything/front-door@1",
+  "name": "aiqa",
+  "commands": [
+    "agent",
+    "calibrate",
+    "ci",
+    "compare",
+    "doctor",
+    "eval",
+    "evidence",
+    "export-site",
+    "generate",
+    "init",
+    "monitor",
+    "portfolio",
+    "promote",
+    "quickstart",
+    "redteam",
+    "serve",
+    "shadow",
+    "shadow-proxy",
+    "signoff",
+    "summary",
+    "tickets"
+  ],
+  "units": []
+}
