@@ -49,13 +49,18 @@ jobs:
         run: npm install --global rust-anything@6.3.0
       - name: Replay the recorded cases against the Rust build
         run: |
+          # some fixture reports hold the absolute path the cases were recorded at, so replay from a copy at that path
+          sudo mkdir -p /home/user && sudo chown "$(id -u):$(id -g)" /home/user
+          cp -a "$GITHUB_WORKSPACE" /home/user/aiqa-platform
+          cd /home/user/aiqa-platform
           rust/fixtures/servers.sh start
           # the cases were recorded outside CI: clear every variable aiqa reads (run links, commit sha, step summary, user)
           env -u ANTHROPIC_BASE_URL -u GITHUB_TOKEN -u ANTHROPIC_API_KEY -u USER -u GITHUB_ACTOR -u GITHUB_REPOSITORY \
             -u GITHUB_RUN_ID -u GITHUB_SERVER_URL -u GITHUB_SHA -u GITHUB_STEP_SUMMARY -u BUILD_ID -u COMMIT_SHA -u CI_COMMIT_SHA \
             -u AIQA_DASHBOARD_TOKEN -u AIQA_EVIDENCE_KEY -u PORT \
-            rust-anything app replay . --build "$PWD/rust/app/target/release/aiqa" --json > replay.json || true
-          python3 rust/tools/check_replay.py < replay.json
+            rust-anything app replay . --build "$GITHUB_WORKSPACE/rust/app/target/release/aiqa" --json > "$GITHUB_WORKSPACE/replay.json" || true
+          cp rust/app-cases/replay-report.md "$GITHUB_WORKSPACE/rust/app-cases/" || true
+          python3 rust/tools/check_replay.py < "$GITHUB_WORKSPACE/replay.json"
       - name: Offline benchmark (Python vs Rust)
         run: |
           pip install -q ".[gcp]"
