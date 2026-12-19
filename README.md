@@ -576,6 +576,23 @@ The suite runs offline in about 20 seconds and had 41 tests at the time of writi
 
 CI (`.github/workflows/tests.yml`) installs the package on Python 3.10 and 3.12, byte-compiles the sources and runs the suite on every push to `main` and on every pull request. `.github/workflows/pages.yml` builds the static dashboard for `examples/python_faq_bot` as a downloadable artifact. It also publishes to GitHub Pages, but only when the repository variable `AIQA_PAGES=true` is set.
 
+## Rust port (benchmark branch)
+
+This branch also holds a Rust port of the whole CLI, made with the [rust-anything](https://github.com/erkamyaman/rust-anything) skill. The Python package above is unchanged and stays the reference.
+
+- `rust/app` is the `aiqa` binary and `rust/aiqa-core` is the port: every command, the dashboard and the shadow proxy, with the same flags, config, report files and exit codes.
+- 465 cases recorded from the Python CLI are replayed against the Rust binary. It matches 455. The other 10 are Python crash tracebacks, explained in `rust/DECISIONS.md` (ADR-010).
+- `.github/workflows/rust.yml` runs fmt, clippy, unit tests, the replay and a short offline benchmark.
+- `rust/bench/bench.py` compares the two implementations. `offline` uses local stubs and costs nothing. `live` needs `ANTHROPIC_API_KEY` and runs the Claude-powered example app.
+
+```bash
+cargo build --release --manifest-path rust/app/Cargo.toml    # -> rust/app/target/release/aiqa
+rust/fixtures/servers.sh start
+python3 rust/bench/bench.py offline --runs 10
+```
+
+Start with `rust/HANDOFF.md` for the current state and next steps.
+
 ## Deployment
 
 These are templates for running aiqa in your own GCP project. This repository's CI does not exercise them.

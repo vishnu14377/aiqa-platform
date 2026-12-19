@@ -189,6 +189,7 @@ def agent_turn(messages: list) -> tuple[list, str]:
 
 
 class Handler(BaseHTTPRequestHandler):
+    delay_s = 0.0
     def _send(self, code: int, body: dict, headers: dict | None = None):
         out = json.dumps(body).encode()
         self.send_response(code)
@@ -255,6 +256,9 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(out)
             return None
         model = body.get("model", "")
+        if self.delay_s and model:
+            import time
+            time.sleep(self.delay_s)
         if model == "bad-key":
             return self._send(401, {"type": "error", "error": {"type": "authentication_error", "message": "invalid x-api-key"}})
         if model == "broken":
@@ -315,7 +319,9 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8010)
+    ap.add_argument("--delay-ms", type=int, default=0, help="answer model calls after this long (benchmarks)")
     args = ap.parse_args()
+    Handler.delay_s = args.delay_ms / 1000
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 
 

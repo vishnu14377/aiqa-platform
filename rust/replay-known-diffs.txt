@@ -1,0 +1,12 @@
+# Cases where the Rust build may differ from the recorded original, with the reason (rust/DECISIONS.md).
+# ADR-010: the original crashes with a Python traceback (`-c .` / `-c ""`); Rust prints the first and last line.
+trap-175-c
+trap-180-c
+trap-186-c
+trap-190-c
+trap-197-c
+trap-216-c
+trap-223-c
+trap-240-c
+trap-253-c
+trap-271-c

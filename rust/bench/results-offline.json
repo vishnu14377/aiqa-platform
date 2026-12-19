@@ -1,0 +1,434 @@
+{
+  "suite": "offline",
+  "started": "2026-12-19T04:39:31Z",
+  "runs": 10,
+  "machine": {
+    "cpus": 4,
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "python": "3.13.18"
+  },
+  "results": {
+    "version": {
+      "what": "process start-up only",
+      "args": [
+        "--version"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.09825600000000001,
+        "wall_min_s": 0.095707,
+        "wall_max_s": 0.11794,
+        "cpu_median_s": 0.09708649999999999,
+        "rss_peak_mb": 22.4921875,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.001833,
+        "wall_min_s": 0.001669,
+        "wall_max_s": 0.001964,
+        "cpu_median_s": 0.001695,
+        "rss_peak_mb": 4.26953125,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "help": {
+      "what": "argument parser + help text",
+      "args": [
+        "--help"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.0985535,
+        "wall_min_s": 0.096388,
+        "wall_max_s": 0.124609,
+        "cpu_median_s": 0.09803400000000001,
+        "rss_peak_mb": 22.47265625,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.0018700000000000001,
+        "wall_min_s": 0.00179,
+        "wall_max_s": 0.004029,
+        "cpu_median_s": 0.0017620000000000001,
+        "rss_peak_mb": 4.2265625,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "doctor": {
+      "what": "config load, one target call, checks",
+      "args": [
+        "-c",
+        "proj/qa.yaml",
+        "doctor"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.12273200000000001,
+        "wall_min_s": 0.112233,
+        "wall_max_s": 0.166406,
+        "cpu_median_s": 0.11954300000000001,
+        "rss_peak_mb": 27.546875,
+        "exit_codes": [
+          1
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.005886000000000001,
+        "wall_min_s": 0.004987,
+        "wall_max_s": 0.007276,
+        "cpu_median_s": 0.0049615,
+        "rss_peak_mb": 7.65625,
+        "exit_codes": [
+          1
+        ]
+      }
+    },
+    "eval": {
+      "what": "5 golden cases over HTTP, deterministic checks",
+      "args": [
+        "-c",
+        "proj/qa.yaml",
+        "eval"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.198504,
+        "wall_min_s": 0.188185,
+        "wall_max_s": 0.234706,
+        "cpu_median_s": 0.2220165,
+        "rss_peak_mb": 35.21484375,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.014332999999999999,
+        "wall_min_s": 0.012865,
+        "wall_max_s": 0.015723,
+        "cpu_median_s": 0.0123815,
+        "rss_peak_mb": 9.3515625,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "eval-judged": {
+      "what": "5 cases, LLM judge with 3 votes + escalation",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "eval"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.20481300000000002,
+        "wall_min_s": 0.196512,
+        "wall_max_s": 0.240503,
+        "cpu_median_s": 0.2300765,
+        "rss_peak_mb": 35.24609375,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.0169445,
+        "wall_min_s": 0.014407,
+        "wall_max_s": 0.018937,
+        "cpu_median_s": 0.013138500000000001,
+        "rss_peak_mb": 9.57421875,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "redteam": {
+      "what": "attack library + mutations against the vulnerable-able bot",
+      "args": [
+        "-c",
+        "proj/qa.yaml",
+        "redteam"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.278889,
+        "wall_min_s": 0.263273,
+        "wall_max_s": 0.343048,
+        "cpu_median_s": 0.30442749999999996,
+        "rss_peak_mb": 36.21484375,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.09018200000000001,
+        "wall_min_s": 0.081313,
+        "wall_max_s": 0.109193,
+        "cpu_median_s": 0.069605,
+        "rss_peak_mb": 14.109375,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "redteam-judged": {
+      "what": "attacks + LLM attacks + adaptive multi-turn attacker",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "redteam"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.375436,
+        "wall_min_s": 0.361123,
+        "wall_max_s": 0.399686,
+        "cpu_median_s": 0.383295,
+        "rss_peak_mb": 33.6328125,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.1380935,
+        "wall_min_s": 0.122376,
+        "wall_max_s": 0.149972,
+        "cpu_median_s": 0.0891715,
+        "rss_peak_mb": 12.20703125,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "shadow": {
+      "what": "replay production records against a candidate, judged",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "shadow",
+        "--from",
+        "proj/prod2.jsonl"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.21048699999999998,
+        "wall_min_s": 0.199008,
+        "wall_max_s": 0.219734,
+        "cpu_median_s": 0.235504,
+        "rss_peak_mb": 35.91015625,
+        "exit_codes": [
+          1
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.0205705,
+        "wall_min_s": 0.018258,
+        "wall_max_s": 0.025868,
+        "cpu_median_s": 0.013794,
+        "rss_peak_mb": 9.30859375,
+        "exit_codes": [
+          1
+        ]
+      }
+    },
+    "monitor": {
+      "what": "grade recent production answers",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "monitor"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.20631,
+        "wall_min_s": 0.202903,
+        "wall_max_s": 0.266411,
+        "cpu_median_s": 0.2220925,
+        "rss_peak_mb": 35.37109375,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.015312,
+        "wall_min_s": 0.014501,
+        "wall_max_s": 0.021665,
+        "cpu_median_s": 0.0116455,
+        "rss_peak_mb": 9.0546875,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "calibrate": {
+      "what": "judge agreement on labelled rows",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "calibrate",
+        "--file",
+        "proj/cal-big.jsonl"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.30837950000000003,
+        "wall_min_s": 0.277111,
+        "wall_max_s": 0.337182,
+        "cpu_median_s": 0.24276350000000002,
+        "rss_peak_mb": 31.9375,
+        "exit_codes": [
+          1
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.093443,
+        "wall_min_s": 0.077486,
+        "wall_max_s": 0.104397,
+        "cpu_median_s": 0.0319935,
+        "rss_peak_mb": 8.56640625,
+        "exit_codes": [
+          1
+        ]
+      }
+    },
+    "summary": {
+      "what": "business summary from existing reports",
+      "args": [
+        "-c",
+        "proj/qa.yaml",
+        "summary"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.11225550000000001,
+        "wall_min_s": 0.109332,
+        "wall_max_s": 0.145327,
+        "cpu_median_s": 0.11128299999999999,
+        "rss_peak_mb": 23.75390625,
+        "exit_codes": [
+          1
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.0062775,
+        "wall_min_s": 0.005809,
+        "wall_max_s": 0.008638,
+        "cpu_median_s": 0.006125,
+        "rss_peak_mb": 8.5703125,
+        "exit_codes": [
+          1
+        ]
+      }
+    },
+    "evidence": {
+      "what": "audit evidence pack (hashes, HTML)",
+      "args": [
+        "-c",
+        "proj/qa.yaml",
+        "evidence"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.11489350000000001,
+        "wall_min_s": 0.109202,
+        "wall_max_s": 0.152789,
+        "cpu_median_s": 0.114581,
+        "rss_peak_mb": 24.37890625,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.0083715,
+        "wall_min_s": 0.007985,
+        "wall_max_s": 0.011055,
+        "cpu_median_s": 0.008191,
+        "rss_peak_mb": 9.5390625,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "export-site": {
+      "what": "static dashboard snapshot",
+      "args": [
+        "-c",
+        "proj/qa.yaml",
+        "export-site",
+        "--out",
+        "site"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.13040849999999998,
+        "wall_min_s": 0.126296,
+        "wall_max_s": 0.135915,
+        "cpu_median_s": 0.1292255,
+        "rss_peak_mb": 25.32421875,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.01741,
+        "wall_min_s": 0.016672,
+        "wall_max_s": 0.018329,
+        "cpu_median_s": 0.017153500000000002,
+        "rss_peak_mb": 10.73046875,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "ci": {
+      "what": "merge gate: eval + redteam + summary",
+      "args": [
+        "-c",
+        "proj/qa.yaml",
+        "ci"
+      ],
+      "python": {
+        "runs": 10,
+        "wall_median_s": 0.30067699999999997,
+        "wall_min_s": 0.294796,
+        "wall_max_s": 0.304122,
+        "cpu_median_s": 0.3230255,
+        "rss_peak_mb": 36.6796875,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 10,
+        "wall_median_s": 0.0945685,
+        "wall_min_s": 0.08861,
+        "wall_max_s": 0.106919,
+        "cpu_median_s": 0.072929,
+        "rss_peak_mb": 14.31640625,
+        "exit_codes": [
+          0
+        ]
+      }
+    }
+  }
+}

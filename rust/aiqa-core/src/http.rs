@@ -26,9 +26,82 @@ pub enum Transport {
     Failed(String),
 }
 
-fn agent(timeout: f64) -> ureq::Agent {
+/// `urllib.request.getproxies_environment()` for one URL: the lower-case variable wins, and
+/// `no_proxy` (host suffixes, `*` for all) bypasses it, as urllib and httpx do.
+fn proxy_for(url: &str) -> Option<String> {
+    let (scheme, rest) = url.split_once("://")?;
+    let scheme = scheme.to_lowercase();
+    let hostport = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let hostport = hostport.rsplit_once('@').map_or(hostport, |(_, h)| h);
+    let host = if let Some(h) = hostport.strip_prefix('[') {
+        h.split(']').next().unwrap_or("")
+    } else {
+        hostport.split(':').next().unwrap_or("")
+    }
+    .to_lowercase();
+    let env = |name: &str| {
+        std::env::var(name.to_lowercase())
+            .ok()
+            .or_else(|| std::env::var(name.to_uppercase()).ok())
+            .filter(|v| !v.is_empty())
+    };
+    if let Some(no) = env("no_proxy") {
+        for entry in no.split(',').map(|e| e.trim().to_lowercase()) {
+            if entry == "*" {
+                return None;
+            }
+            let entry = entry.trim_start_matches('.');
+            let entry = entry.split(':').next().unwrap_or("");
+            if !entry.is_empty() && (host == entry || host.ends_with(&format!(".{entry}"))) {
+                return None;
+            }
+        }
+    }
+    env(&format!("{scheme}_proxy")).or_else(|| env("all_proxy"))
+}
+
+/// Trust roots: `SSL_CERT_FILE` when set (Python's `ssl` default context reads it too), else
+/// the bundled Mozilla roots.
+fn tls_config() -> Option<std::sync::Arc<rustls::ClientConfig>> {
+    static CFG: std::sync::OnceLock<Option<std::sync::Arc<rustls::ClientConfig>>> =
+        std::sync::OnceLock::new();
+    CFG.get_or_init(|| {
+        use rustls_pki_types::{CertificateDer, pem::PemObject};
+        let path = std::env::var("SSL_CERT_FILE").ok().filter(|p| !p.is_empty())?;
+        let mut roots = rustls::RootCertStore::empty();
+        for cert in CertificateDer::pem_file_iter(&path).ok()?.flatten() {
+            let _ = roots.add(cert);
+        }
+        if roots.is_empty() {
+            return None;
+        }
+        #[allow(deprecated)] // ureq 2 itself runs on ring
+        let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+        let cfg = rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .ok()?
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        Some(std::sync::Arc::new(cfg))
+    })
+    .clone()
+}
+
+/// An agent for `url` with the environment's proxy and trust roots.
+pub fn builder(url: &str) -> ureq::AgentBuilder {
+    let mut b = ureq::AgentBuilder::new();
+    if let Some(p) = proxy_for(url).and_then(|p| ureq::Proxy::new(p).ok()) {
+        b = b.proxy(p);
+    }
+    if let Some(cfg) = tls_config() {
+        b = b.tls_config(cfg);
+    }
+    b
+}
+
+fn agent(url: &str, timeout: f64) -> ureq::Agent {
     let t = Duration::from_secs_f64(timeout.max(0.001));
-    ureq::AgentBuilder::new()
+    builder(url)
         .timeout_connect(t)
         .timeout_read(t)
         .timeout_write(t)
@@ -123,7 +196,7 @@ pub fn send(
     timeout: f64,
 ) -> std::result::Result<Raw, Transport> {
     check_url(url)?;
-    let mut req = agent(timeout).request(method, url);
+    let mut req = agent(url, timeout).request(method, url);
     for (k, v) in headers {
         req = req.set(k, v);
     }

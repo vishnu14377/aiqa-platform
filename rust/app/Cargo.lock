@@ -38,6 +38,8 @@ dependencies = [
  "jsonwebtoken",
  "rand",
  "regex",
+ "rustls",
+ "rustls-pki-types",
  "serde_json",
  "sha1",
  "sha2",

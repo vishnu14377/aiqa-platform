@@ -125,10 +125,11 @@ fn metadata(path: &str) -> Option<String> {
     let host = std::env::var("GCE_METADATA_HOST")
         .map(|h| format!("http://{h}/computeMetadata/v1"))
         .unwrap_or(METADATA.into());
-    let resp = ureq::AgentBuilder::new()
+    let url = format!("{host}/{path}");
+    let resp = crate::http::builder(&url)
         .timeout(std::time::Duration::from_secs(3))
         .build()
-        .get(&format!("{host}/{path}"))
+        .get(&url)
         .set("Metadata-Flavor", "Google")
         .call()
         .ok()?;
@@ -170,7 +171,8 @@ fn sa_exchange(key: &Value, extra: Value) -> Result<Value> {
         }
     }
     let jwt = sa_jwt(key, claims)?;
-    let resp = ureq::post("https://oauth2.googleapis.com/token")
+    let token_url = "https://oauth2.googleapis.com/token";
+    let resp = crate::http::builder(token_url).build().post(token_url)
         .send_form(&[
             ("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer"),
             ("assertion", &jwt),
@@ -226,7 +228,7 @@ fn iam(sa: &str, method: &str, body: Value, source: &str) -> Result<Value> {
     let url = format!(
         "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/{sa}:{method}"
     );
-    let resp = ureq::post(&url)
+    let resp = crate::http::builder(&url).build().post(&url)
         .set("Authorization", &format!("Bearer {source}"))
         .send_json(body)
         .map_err(|e| Error::Auth(e.to_string()))?;
