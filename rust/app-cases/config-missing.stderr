@@ -1,0 +1,1 @@
+error: Config file not found: rust/fixtures/proj/nope.yaml. Run `aiqa init` to create one.

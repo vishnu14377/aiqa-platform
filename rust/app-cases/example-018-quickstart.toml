@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["quickstart", "https://my-app.run.app/chat", "--describe", "HR policy assistant for employees", "--auth", "gcp_id_token", "--dir", "hr-assistant"]
+status.code = 2
+fs.sandbox = true

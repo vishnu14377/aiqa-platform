@@ -1,0 +1,11 @@
+project: cmp
+target: {type: http, url: 'http://127.0.0.1:8010/custom', format: custom, body: {query: '{{input}}'}, response_path: result.answer, usage_path: meta.usage}
+judge: {provider: none}
+datasets: {golden: golden.jsonl}
+eval: {fail_on_skipped: false}
+compare:
+  monthly_answers: 1000000
+  variants:
+    - {name: big, price: {input_per_m: 2.0, output_per_m: 10.0}}
+    - {price: {input_per_m: 0.1, output_per_m: 0.5}}
+    - {name: broken, url: 'http://127.0.0.1:9/x', retries: 0, price: {input_per_m: 0.01}}

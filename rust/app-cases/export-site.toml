@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "export-site", "--out", "site"]
+status.code = 0
+fs.sandbox = true

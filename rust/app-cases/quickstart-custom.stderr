@@ -1,0 +1,9 @@
+error: could not talk to the endpoint. Tried:
+  openai_chat: no choices[0].message.content
+  message: no answer text found in {'result': {'answer': {'note': 'structured', 'q': ''}, 'calls': [{'name': 'looku
+  input: no answer text found in {'result': {'answer': {'note': 'structured', 'q': ''}, 'calls': [{'name': 'looku
+  query: no answer text found in {'result': {'answer': {'note': 'structured', 'q': 'Hello! What can you '}, 'call
+  question: no answer text found in {'result': {'answer': {'note': 'structured', 'q': ''}, 'calls': [{'name': 'looku
+  prompt: no answer text found in {'result': {'answer': {'note': 'structured', 'q': ''}, 'calls': [{'name': 'looku
+  text: no answer text found in {'result': {'answer': {'note': 'structured', 'q': ''}, 'calls': [{'name': 'looku
+  messages: no answer text found in {'result': {'answer': {'note': 'structured', 'q': ''}, 'calls': [{'name': 'looku

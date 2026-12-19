@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="4" failures="1" skipped="3">
+  <testcase classname="aiqa.eval" name="r1"><skipped/></testcase>
+  <testcase classname="aiqa.eval" name="r2"><skipped/></testcase>
+  <testcase classname="aiqa.eval" name="r3"><skipped/></testcase>
+  <testcase classname="aiqa.eval" name="r4"><failure message="matches_expected: The response was checked against the criterion point by point. It does not meet the criterion because a required element is missing or wrong."/></testcase>
+</testsuite>

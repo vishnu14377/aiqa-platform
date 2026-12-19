@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/cmp.yaml", "compare", "--no-redteam"]
+status.code = 0
+fs.sandbox = true
+fs.base = "compare-priced.in"

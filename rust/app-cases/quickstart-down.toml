@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["quickstart", "http://127.0.0.1:9/chat", "--describe", "nothing", "--dir", "qs3"]
+status.code = 2
+fs.sandbox = true

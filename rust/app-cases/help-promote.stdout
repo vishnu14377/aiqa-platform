@@ -1,0 +1,6 @@
+usage: aiqa promote [-h] [--ids IDS] [--all]
+
+options:
+  -h, --help  show this help message and exit
+  --ids IDS
+  --all

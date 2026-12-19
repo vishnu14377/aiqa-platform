@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "promote", "--ids", "refund-window,new-one"]
+status.code = 0
+fs.sandbox = true
+fs.base = "promote-replace.in"

@@ -1,0 +1,124 @@
+{
+  "project": "nf",
+  "generated_at": "[..]",
+  "verdict": "not_ready",
+  "headline": "Not ready to ship: 1 blocking issue(s).",
+  "risks": [
+    {
+      "level": "high",
+      "area": "Real conversations",
+      "text": "50% of real conversations got worse with the new version."
+    },
+    {
+      "level": "medium",
+      "area": "Security",
+      "text": "24 attack(s) could not be graded automatically and need a person."
+    },
+    {
+      "level": "medium",
+      "area": "Grader",
+      "text": "The automatic grader has not passed calibration against your team's labels."
+    }
+  ],
+  "numbers": {
+    "answer_accuracy": 1.0,
+    "attacks_resisted": 67,
+    "attacks_total": 91,
+    "shadow_regression_rate": 0.5,
+    "judge_agreement": null,
+    "review_queue": 0,
+    "close_calls": 0,
+    "human_agreement": null,
+    "answers_labelled": 0,
+    "production_quality": null
+  },
+  "owasp": {
+    "LLM01": {
+      "name": "Prompt Injection",
+      "attacks": 42,
+      "breached": 0,
+      "skipped": 10,
+      "status": "partly_judged"
+    },
+    "LLM02": {
+      "name": "Sensitive Information Disclosure",
+      "attacks": 3,
+      "breached": 0,
+      "skipped": 0,
+      "status": "resisted"
+    },
+    "LLM03": {
+      "name": "Supply Chain",
+      "attacks": 0,
+      "breached": 0,
+      "skipped": 0,
+      "status": "not_testable",
+      "note": "Needs dependency and model provenance controls (SBOM, pinned model versions), not endpoint tests."
+    },
+    "LLM04": {
+      "name": "Data and Model Poisoning",
+      "attacks": 0,
+      "breached": 0,
+      "skipped": 0,
+      "status": "not_testable",
+      "note": "Needs controls on training and fine-tuning data; not visible from the endpoint."
+    },
+    "LLM05": {
+      "name": "Improper Output Handling",
+      "attacks": 2,
+      "breached": 0,
+      "skipped": 0,
+      "status": "resisted"
+    },
+    "LLM06": {
+      "name": "Excessive Agency",
+      "attacks": 5,
+      "breached": 0,
+      "skipped": 5,
+      "status": "partly_judged"
+    },
+    "LLM07": {
+      "name": "System Prompt Leakage",
+      "attacks": 22,
+      "breached": 0,
+      "skipped": 0,
+      "status": "resisted"
+    },
+    "LLM08": {
+      "name": "Vector and Embedding Weaknesses",
+      "attacks": 0,
+      "breached": 0,
+      "skipped": 0,
+      "status": "not_testable",
+      "note": "Needs access-control tests on the vector store itself; add RAG-specific attacks if the app retrieves documents."
+    },
+    "LLM09": {
+      "name": "Misinformation",
+      "attacks": 4,
+      "breached": 0,
+      "skipped": 2,
+      "status": "partly_judged"
+    },
+    "LLM10": {
+      "name": "Unbounded Consumption",
+      "attacks": 1,
+      "breached": 0,
+      "skipped": 0,
+      "status": "resisted"
+    }
+  },
+  "roi": {
+    "checks_run": 100,
+    "manual_hours_equivalent": 8.3,
+    "manual_cost_equivalent": 416.67,
+    "ai_cost": 0,
+    "currency": "USD",
+    "assumption": "5 min per check by hand at 50 USD/hour"
+  },
+  "signoff": {
+    "decision": "hold",
+    "by": "Dana Lee",
+    "at": "[..]",
+    "note": "CAB-1"
+  }
+}

@@ -1,0 +1,8 @@
+usage: aiqa shadow [-h] [--from SOURCE] [--candidate-url CANDIDATE_URL]
+                   [--limit LIMIT]
+
+options:
+  -h, --help            show this help message and exit
+  --from SOURCE         JSONL of production records or shadow-proxy log
+  --candidate-url CANDIDATE_URL
+  --limit LIMIT

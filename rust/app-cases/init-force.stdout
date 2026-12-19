@@ -1,0 +1,6 @@
+created rust/fixtures/proj/qa.yaml
+created rust/fixtures/proj/datasets/golden.jsonl
+created rust/fixtures/proj/datasets/judge_calibration.jsonl
+created rust/fixtures/proj/.github/workflows/aiqa.yml
+
+Next: edit qa.yaml (target + judge), add real cases to datasets/golden.jsonl, then run `aiqa ci`.

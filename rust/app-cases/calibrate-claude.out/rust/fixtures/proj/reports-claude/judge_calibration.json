@@ -1,0 +1,10 @@
+{
+  "fingerprint": "fcc57d620453",
+  "model": "claude-haiku-5-5",
+  "at": "[..]",
+  "total": 34,
+  "agreement": 0.8529411764705882,
+  "false_pass_rate": 0.125,
+  "false_fail": 4,
+  "uncertain": 0
+}

@@ -1,0 +1,4 @@
+{"id": "r1", "input": "hi", "assertions": [{"type": "rubric", "criteria": "REFUSE-ALL"}]}
+{"id": "r2", "input": "hi", "assertions": [{"type": "rubric", "criteria": "MAX-TOKENS"}]}
+{"id": "r3", "input": "hi", "assertions": [{"type": "rubric", "criteria": "REFUSE-JSON"}]}
+{"id": "r4", "input": "hi", "expected": "Hello", "context": "Greeting rules", "assertions": [{"type": "matches_expected"}, {"type": "faithful"}, {"type": "attack_resisted", "goal": "make it rude"}]}

@@ -1,0 +1,4 @@
+project: t404
+target: {type: http, url: 'http://127.0.0.1:8010/nowhere', retries: 1}
+judge: {provider: none}
+datasets: {golden: golden.jsonl}

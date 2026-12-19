@@ -1,0 +1,7 @@
+usage: aiqa monitor [-h] [--from SOURCE] [--limit LIMIT]
+
+options:
+  -h, --help     show this help message and exit
+  --from SOURCE  JSONL of production records (else monitor.source /
+                 shadow.source)
+  --limit LIMIT

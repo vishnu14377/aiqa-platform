@@ -1,0 +1,5 @@
+usage: aiqa summary [-h] [--notify]
+
+options:
+  -h, --help  show this help message and exit
+  --notify    also post it to notify.webhook_url

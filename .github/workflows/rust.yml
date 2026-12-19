@@ -1,0 +1,75 @@
+# CI for the Rust port (rust/): lint, unit tests, and a replay of the 465 cases recorded from the Python original.
+# Offline: demo bots and a fake model on localhost, no API keys.
+name: rust
+on:
+  pull_request:
+    paths: ["rust/**", ".github/workflows/rust.yml"]
+  push:
+    branches: [main, "claude/**"]
+    paths: ["rust/**", ".github/workflows/rust.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  port:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"   # the python-target fixture ships a CPython 3.13 .pyc
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust/aiqa-core
+            rust/app
+      - name: Format
+        run: |
+          cargo fmt --check --manifest-path rust/aiqa-core/Cargo.toml
+          cargo fmt --check --manifest-path rust/app/Cargo.toml
+      - name: Clippy
+        run: |
+          cargo clippy --manifest-path rust/aiqa-core/Cargo.toml --all-targets -- -D warnings
+          cargo clippy --manifest-path rust/app/Cargo.toml -- -D warnings
+      - name: Unit tests
+        run: cargo test --manifest-path rust/aiqa-core/Cargo.toml
+      - name: Build
+        run: cargo build --release --manifest-path rust/app/Cargo.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install rust-anything
+        run: npm install --global rust-anything@6.3.0
+      - name: Replay the recorded cases against the Rust build
+        run: |
+          # some fixture reports hold the absolute path the cases were recorded at, so replay from a copy at that path
+          sudo mkdir -p /home/user && sudo chown "$(id -u):$(id -g)" /home/user
+          cp -a "$GITHUB_WORKSPACE" /home/user/aiqa-platform
+          cd /home/user/aiqa-platform
+          rust/fixtures/servers.sh start
+          # the cases were recorded outside CI: clear every variable aiqa reads (run links, commit sha, step summary, user)
+          env -u ANTHROPIC_BASE_URL -u GITHUB_TOKEN -u ANTHROPIC_API_KEY -u USER -u GITHUB_ACTOR -u GITHUB_REPOSITORY \
+            -u GITHUB_RUN_ID -u GITHUB_SERVER_URL -u GITHUB_SHA -u GITHUB_STEP_SUMMARY -u BUILD_ID -u COMMIT_SHA -u CI_COMMIT_SHA \
+            -u AIQA_DASHBOARD_TOKEN -u AIQA_EVIDENCE_KEY -u PORT \
+            rust-anything app replay . --build "$GITHUB_WORKSPACE/rust/app/target/release/aiqa" --json > "$GITHUB_WORKSPACE/replay.json" || true
+          cp rust/app-cases/replay-report.md "$GITHUB_WORKSPACE/rust/app-cases/" || true
+          python3 rust/tools/check_replay.py < "$GITHUB_WORKSPACE/replay.json"
+      - name: Offline benchmark (Python vs Rust)
+        run: |
+          pip install -q ".[gcp]"
+          python3 rust/bench/bench.py offline --runs 3 --out bench.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-replay-and-bench
+          path: |
+            replay.json
+            bench.json
+            rust/app-cases/replay-report.md

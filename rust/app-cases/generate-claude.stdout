@@ -1,0 +1,2 @@
+proposed 5 cases from 1 chunks; kept 5 (dropped 0 duplicates, 0 unverified, 0 malformed)
+written to [CWD]/rust/fixtures/proj/candidates-claude.jsonl for review. Promote reviewed cases with `aiqa promote --ids ...` or `aiqa promote --all`.

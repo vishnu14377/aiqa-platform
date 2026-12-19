@@ -1,0 +1,6 @@
+project: rep
+target: {type: http, url: 'http://127.0.0.1:8000/v1/chat/completions'}
+judge: {base_url: 'http://127.0.0.1:8010/v1', model: fake-judge, votes: 4, early_stop: false, uncertain_policy: majority}
+datasets: {golden: golden.jsonl}
+eval: {repeats: 3, repeat_policy: majority, concurrency: 1}
+defaults: {assertions: []}

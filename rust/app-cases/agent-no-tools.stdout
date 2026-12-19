@@ -1,0 +1,14 @@
+  agent: I will just talk instead of using tools.
+  agent: Still no tools.
+## aiqa agent: gates FAILED
+
+The verdict comes from the gates' thresholds, not from the agent.
+
+
+### Agent summary
+
+Agent ended without a final report (completed).
+
+Cost: $0.0000 · stop: completed
+
+reports: [CWD]/rust/fixtures/proj/reports-claude/agent.json  trace: [CWD]/rust/fixtures/proj/reports-claude/agent_trace.jsonl

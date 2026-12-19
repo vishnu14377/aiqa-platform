@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["redteam"]
+env.add.TARGET_URL = "http://127.0.0.1:8001/v1/chat/completions"
+status.code = 2
+fs.sandbox = true

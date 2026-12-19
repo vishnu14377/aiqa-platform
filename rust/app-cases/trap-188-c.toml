@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/cmp2.yaml", "héllo wörld", "--no-redteam", "--tags", "policy"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-188-c.in"

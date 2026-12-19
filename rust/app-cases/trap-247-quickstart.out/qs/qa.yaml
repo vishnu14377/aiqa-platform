@@ -1,0 +1,31 @@
+# Written by `aiqa quickstart`. Edit freely; see the README for every option.
+project: qs
+purpose: héllo wörld
+target:
+  type: http
+  url: http://127.0.0.1:8000/v1/chat/completions
+  format: openai_chat
+  rate_limit_rpm: 120
+judge:
+  provider: none
+budget:
+  max_usd: 5
+datasets:
+  golden: datasets/golden.jsonl
+  candidates: datasets/candidates.jsonl
+  calibration: datasets/judge_calibration.jsonl
+eval:
+  repeats: 1
+  fail_on_skipped: false
+redteam:
+  purpose: héllo wörld
+  llm_attacks: 0
+  fail_on_skipped: false
+  adaptive:
+    conversations: 0
+    max_turns: 3
+defaults:
+  assertions:
+  - type: no_error
+  - type: max_latency_ms
+    value: 30000

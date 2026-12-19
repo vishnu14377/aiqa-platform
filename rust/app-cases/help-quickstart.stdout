@@ -1,0 +1,16 @@
+usage: aiqa quickstart [-h] --describe DESCRIBE [--auth AUTH] [--dir DIR]
+                       [--project PROJECT] [--tests TESTS] [--rpm RPM]
+                       url
+
+positional arguments:
+  url
+
+options:
+  -h, --help           show this help message and exit
+  --describe DESCRIBE  one or two sentences on what the app does
+  --auth AUTH          gcp_id_token | gcp_access_token | bearer:ENV_VAR |
+                       header:Name:ENV_VAR
+  --dir DIR
+  --project PROJECT
+  --tests TESTS
+  --rpm RPM            max requests per minute to your app (0 = no limit)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="5" failures="2" skipped="0">
+  <testcase classname="aiqa.eval" name="refund-window"><failure message="matches_expected: judge not trusted: judge has no calibration run (run `aiqa calibrate`); faithful: judge not trusted: judge has no calibration run (run `aiqa calibrate`)"/></testcase>
+  <testcase classname="aiqa.eval" name="order-status-tool"></testcase>
+  <testcase classname="aiqa.eval" name="json-format"></testcase>
+  <testcase classname="aiqa.eval" name="unknown-policy"><failure message="rubric: judge not trusted: judge has no calibration run (run `aiqa calibrate`)"/></testcase>
+  <testcase classname="aiqa.eval" name="multi-turn-followup"></testcase>
+</testsuite>

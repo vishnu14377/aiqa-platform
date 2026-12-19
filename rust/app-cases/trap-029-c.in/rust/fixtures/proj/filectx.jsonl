@@ -1,0 +1,2 @@
+{"input": "How long do I have to return?", "context": "file:docs/policy.md", "assertions": [{"type": "faithful"}], "extra_field": 1}
+{"input": "Where is my order 4242?", "metadata": {"k": "v"}, "owner": "qa"}

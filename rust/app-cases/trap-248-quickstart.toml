@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["quickstart", "http://127.0.0.1:8010/custom", "--describe", "héllo wörld", "--dir", "qs2", "--project", "my-bot", "--auth", "header:X-Key:QS_KEY", "--rpm", "0", "--tests", "2"]
+env.add.QS_KEY = "abc"
+status.code = 2
+fs.sandbox = true

@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "evidence"]
+env.add.USER = "ci-bot"
+status.code = 0
+fs.sandbox = true

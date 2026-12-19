@@ -1,0 +1,9 @@
+usage: aiqa generate [-h] --docs DOCS [DOCS ...] [--per-chunk PER_CHUNK]
+                     [--max MAX] [--no-verify]
+
+options:
+  -h, --help            show this help message and exit
+  --docs DOCS [DOCS ...]
+  --per-chunk PER_CHUNK
+  --max MAX
+  --no-verify

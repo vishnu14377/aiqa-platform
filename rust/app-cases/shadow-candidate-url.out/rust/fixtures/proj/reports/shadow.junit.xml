@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.shadow" tests="3" failures="0" skipped="3">
+  <testcase classname="aiqa.shadow" name="p1"><skipped/></testcase>
+  <testcase classname="aiqa.shadow" name="p2"><skipped/></testcase>
+  <testcase classname="aiqa.shadow" name="p3"><skipped/></testcase>
+</testsuite>

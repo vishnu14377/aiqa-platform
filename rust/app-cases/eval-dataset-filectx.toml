@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/judge.yaml", "eval", "--dataset", "rust/fixtures/proj/filectx.jsonl"]
+status.code = 0
+fs.sandbox = true
+fs.base = "eval-dataset-filectx.in"

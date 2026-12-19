@@ -1,0 +1,3 @@
+usage: aiqa shadow-proxy [-h] [--port PORT] [--primary PRIMARY]
+                         [--candidate CANDIDATE] [--sample SAMPLE] [--log LOG]
+aiqa shadow-proxy: error: argument --sample: invalid float value: 'lots'

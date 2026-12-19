@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["quickstart", "http://127.0.0.1:8000/v1/chat/completions", "--describe", "héllo wörld", "--auth", "bearer:QS_MISSING_TOKEN", "--dir", "qs4"]
+status.code = 2
+fs.sandbox = true

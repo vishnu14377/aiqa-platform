@@ -1,0 +1,6 @@
+created 日本語/qa.yaml
+created 日本語/datasets/golden.jsonl
+created 日本語/datasets/judge_calibration.jsonl
+created 日本語/.github/workflows/aiqa.yml
+
+Next: edit qa.yaml (target + judge), add real cases to datasets/golden.jsonl, then run `aiqa ci`.

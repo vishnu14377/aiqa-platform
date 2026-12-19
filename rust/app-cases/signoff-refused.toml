@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "signoff", "--by", "Dana", "--decision", "ship"]
+status.code = 1
+fs.sandbox = true

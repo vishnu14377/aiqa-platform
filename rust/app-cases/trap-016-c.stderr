@@ -1,0 +1,3 @@
+usage: aiqa [-h] [--version] [-c CONFIG]
+            {init,generate,promote,eval,redteam,shadow,compare,shadow-proxy,calibrate,agent,serve,export-site,summary,monitor,tickets,signoff,evidence,portfolio,quickstart,doctor,ci} ...
+aiqa: error: argument cmd: invalid choice: 'héllo wörld' (choose from 'init', 'generate', 'promote', 'eval', 'redteam', 'shadow', 'compare', 'shadow-proxy', 'calibrate', 'agent', 'serve', 'export-site', 'summary', 'monitor', 'tickets', 'signoff', 'evidence', 'portfolio', 'quickstart', 'doctor', 'ci')

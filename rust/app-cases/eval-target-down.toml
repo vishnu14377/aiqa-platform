@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/down.yaml", "eval"]
+status.code = 1
+fs.sandbox = true
+fs.base = "eval-target-down.in"

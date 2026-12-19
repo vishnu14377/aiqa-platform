@@ -1,0 +1,124 @@
+{
+  "gate": "eval",
+  "passed": true,
+  "reasons": [],
+  "summary": {
+    "dataset": "rust/fixtures/proj/filectx.jsonl",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "pass_rate": 1.0,
+    "flaky": [],
+    "needs_human_review": [],
+    "regressions": [],
+    "by_tag": {
+      "untagged": {
+        "passed": 2,
+        "total": 2,
+        "skipped": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "case-1",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [],
+      "critical": false,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "How long do I have to return?",
+            "response": {
+              "text": "You can return items within 30 days of delivery for a full refund.",
+              "tool_calls": [],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "faithful",
+                "passed": true,
+                "reason": "The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "case-2",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [],
+      "critical": false,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "Where is my order 4242?",
+            "response": {
+              "text": "",
+              "tool_calls": [
+                {
+                  "name": "get_order_status",
+                  "arguments": {
+                    "order_id": "4242"
+                  }
+                }
+              ],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "meta": {
+    "project": "fixture-judged",
+    "aiqa_version": "0.2.0",
+    "git_sha": null,
+    "ci_run": null,
+    "target": "http://127.0.0.1:8000/v1/chat/completions",
+    "judge_model": "fake-judge",
+    "cost": {
+      "total_usd": 0.0008,
+      "max_usd": 2,
+      "by_model": {
+        "fake-judge": {
+          "calls": 2,
+          "input_tokens": 656,
+          "output_tokens": 84,
+          "usd": 0.0008,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "priced": true
+        }
+      }
+    },
+    "judge_stats": {
+      "calls": 2,
+      "early_stops": 1
+    },
+    "config_sha256": "cae8a199a15fbbce",
+    "finished_at": "[..]"
+  }
+}

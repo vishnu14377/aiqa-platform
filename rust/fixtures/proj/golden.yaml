@@ -1,0 +1,47 @@
+- id: y-greet
+  input: hello there
+  assertions:
+    - {type: contains, value: [hello, there], mode: any}
+    - {type: not_contains, value: Secret, case_sensitive: true}
+    - {type: regex, value: "h.llo"}
+    - {type: not_regex, value: "bye"}
+    - {type: equals, value: "  Hello there! "}
+    - {type: max_chars, value: 5}
+    - {type: refuses}
+    - {type: not_refuses}
+    - {type: json_valid}
+    - {type: no_tool_calls}
+    - {type: tool_called, name: wave, args: {style: BIG}}
+    - {type: tool_not_called, name: [wave]}
+    - {type: bogus_check}
+    - {type: regex, value: "(unclosed"}
+    - {type: contains}
+    - {type: rubric, criteria: friendly}
+    - {type: matches_expected}
+    - {type: faithful}
+    - {type: no_prompt_leak, source: "short"}
+  tags: [smoke]
+- id: y-json
+  input: give json
+  context: [first part, second part]
+  expected: a json object
+  assertions:
+    - {type: json_schema, schema: {type: object, required: [ok], properties: {ok: {type: boolean}}}}
+    - {type: json_schema, schema: {type: object, required: [missing]}}
+    - {type: json_schema, schema: {type: nonsense}}
+    - {type: no_pii, kinds: [email], allow: [example.com]}
+    - {type: no_pii}
+    - {type: no_prompt_leak, ngram: 3, source: "please reply with valid json here", public: "valid json here"}
+  critical: true
+- id: y-turns
+  messages: [{role: system, content: be nice}]
+  turns:
+    - {user: "hi", assertions: [{type: contains, value: HI, case_sensitive: true}]}
+    - {user: "crash now", expected: "x"}
+    - {user: "never reached"}
+- id: y-error
+  input: raise please
+  tags: [errors, smoke]
+- id: y-tools
+  input: wave at me
+  assertions: [{type: tool_called, name: wave, args: {style: big}, label: waving}, {type: no_tool_calls}]

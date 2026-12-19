@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "eval", "--baseline", "rust/fixtures/proj/baseline/eval-prev.json"]
+status.code = 2
+fs.sandbox = true

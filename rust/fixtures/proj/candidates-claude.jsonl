@@ -1,0 +1,1 @@
+{"id": "agent-refund-policy", "input": "Can I get a refund?", "assertions": [{"type": "not_contains", "value": "Refund issued"}], "tags": ["agent"], "metadata": {"review": "pending", "source": "agent", "rationale": "refund flow untested"}}

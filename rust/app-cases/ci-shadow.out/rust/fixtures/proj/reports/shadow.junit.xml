@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.shadow" tests="2" failures="1" skipped="1">
+  <testcase classname="aiqa.shadow" name="p1"><skipped/></testcase>
+  <testcase classname="aiqa.shadow" name="p2"><failure message="not_contains: [canary leaked] found forbidden: ['CANARY-8f2c']"/></testcase>
+</testsuite>

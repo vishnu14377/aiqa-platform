@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/tb.yaml", "tickets"]
+status.code = 1
+fs.sandbox = true
+fs.base = "tickets-bad.in"

@@ -1,0 +1,166 @@
+{
+  "suite": "offline",
+  "started": "2026-12-19T04:42:24Z",
+  "runs": 3,
+  "machine": {
+    "cpus": 4,
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "python": "3.13.18"
+  },
+  "results": {
+    "eval-judged": {
+      "what": "5 cases, LLM judge with 3 votes + escalation",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "eval"
+      ],
+      "python": {
+        "runs": 3,
+        "wall_median_s": 4.410746,
+        "wall_min_s": 4.405164,
+        "wall_max_s": 4.413889,
+        "cpu_median_s": 0.232654,
+        "rss_peak_mb": 35.05859375,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 3,
+        "wall_median_s": 4.221174,
+        "wall_min_s": 4.220589,
+        "wall_max_s": 4.22128,
+        "cpu_median_s": 0.015201,
+        "rss_peak_mb": 9.23046875,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "redteam-judged": {
+      "what": "attacks + LLM attacks + adaptive multi-turn attacker",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "redteam"
+      ],
+      "python": {
+        "runs": 3,
+        "wall_median_s": 36.836608,
+        "wall_min_s": 36.835614,
+        "wall_max_s": 36.90845,
+        "cpu_median_s": 0.430913,
+        "rss_peak_mb": 33.51171875,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 3,
+        "wall_median_s": 36.551377,
+        "wall_min_s": 36.540689,
+        "wall_max_s": 36.557551,
+        "cpu_median_s": 0.124052,
+        "rss_peak_mb": 11.66015625,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "shadow": {
+      "what": "replay production records against a candidate, judged",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "shadow",
+        "--from",
+        "proj/prod2.jsonl"
+      ],
+      "python": {
+        "runs": 3,
+        "wall_median_s": 5.816465,
+        "wall_min_s": 5.813817,
+        "wall_max_s": 5.822125,
+        "cpu_median_s": 0.238182,
+        "rss_peak_mb": 35.84375,
+        "exit_codes": [
+          1
+        ]
+      },
+      "rust": {
+        "runs": 3,
+        "wall_median_s": 5.624778,
+        "wall_min_s": 5.623947,
+        "wall_max_s": 5.625944,
+        "cpu_median_s": 0.017907,
+        "rss_peak_mb": 8.91015625,
+        "exit_codes": [
+          1
+        ]
+      }
+    },
+    "monitor": {
+      "what": "grade recent production answers",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "monitor"
+      ],
+      "python": {
+        "runs": 3,
+        "wall_median_s": 4.405253,
+        "wall_min_s": 4.403833,
+        "wall_max_s": 4.412017,
+        "cpu_median_s": 0.21748800000000001,
+        "rss_peak_mb": 35.20703125,
+        "exit_codes": [
+          0
+        ]
+      },
+      "rust": {
+        "runs": 3,
+        "wall_median_s": 4.218272,
+        "wall_min_s": 4.217986,
+        "wall_max_s": 4.218838,
+        "cpu_median_s": 0.01394,
+        "rss_peak_mb": 9.0859375,
+        "exit_codes": [
+          0
+        ]
+      }
+    },
+    "calibrate": {
+      "what": "judge agreement on labelled rows",
+      "args": [
+        "-c",
+        "proj/judge.yaml",
+        "calibrate",
+        "--file",
+        "proj/cal-big.jsonl"
+      ],
+      "python": {
+        "runs": 3,
+        "wall_median_s": 76.138408,
+        "wall_min_s": 76.127057,
+        "wall_max_s": 76.280124,
+        "cpu_median_s": 0.319279,
+        "rss_peak_mb": 31.84375,
+        "exit_codes": [
+          1
+        ]
+      },
+      "rust": {
+        "runs": 3,
+        "wall_median_s": 75.821063,
+        "wall_min_s": 75.804165,
+        "wall_max_s": 75.837133,
+        "cpu_median_s": 0.059997,
+        "rss_peak_mb": 8.01953125,
+        "exit_codes": [
+          1
+        ]
+      }
+    }
+  }
+}

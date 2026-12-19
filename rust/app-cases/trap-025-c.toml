@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "eval", "--dataset", "rust/fixtures/proj/none.jsonl"]
+status.code = 2
+fs.sandbox = true

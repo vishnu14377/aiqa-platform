@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "promote", "--ids", "shadow-a,none"]
+status.code = 2
+fs.sandbox = true

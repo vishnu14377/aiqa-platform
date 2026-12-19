@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/judge.yaml", "promote", "--all"]
+status.code = 0
+fs.sandbox = true

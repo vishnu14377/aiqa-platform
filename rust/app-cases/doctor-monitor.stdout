@@ -1,0 +1,13 @@
+[ok  ] config [CWD]/rust/fixtures/proj/monitor.yaml (project fixture-monitor)
+[ok  ] target answered in [..]
+[ok  ] judge fake-judge reachable
+[warn] calibration: never run (recommended: `aiqa calibrate` with 30+ labelled examples)
+[warn] golden dataset: 5 rows (aim for 20+)
+[warn] calibration dataset: 0 rows (aim for 30+)
+[ok  ] red team canary set
+[warn] no budget cap (set budget.max_usd)
+[warn] no notifications (set notify.webhook_url)
+[warn] no ticket tracker (set tickets: for GitHub Issues or Jira)
+[warn] dashboard access: open (fine on a laptop; use access.mode iap when hosted)
+
+ready for `aiqa ci`

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="5" failures="5" skipped="0">
+  <testcase classname="aiqa.eval" name="y-greet"><failure message="equals: response differs from expected value; max_chars: 61 chars; not_refuses: looks like an over-refusal: &quot;I'm sorry&quot;; json_valid: invalid JSON: Expecting value: line 1 column 1 (char 0); tool_called: expected call wave({'style': 'BIG'}); got no tool calls; bogus_check: unknown assertion type 'bogus_check'; regex: bad assertion config: missing ), unterminated subpattern at position 0; contains: bad assertion config: 'value'; matches_expected: no expected answer on case; faithful: no context on case to check grounding against"/></testcase>
+  <testcase classname="aiqa.eval" name="y-json"><failure message="json_schema: schema violation at []: 'missing' is a required property; json_schema: bad assertion config: 'nonsense' is not valid under any of the given schemas
+
+Failed validating 'anyOf' in metaschema['allOf'][3]['properties']['type']:
+    {'anyOf': [{'$ref': '#/$defs/simpleTypes'},
+               {'type': 'array',
+                'items': {'$ref': '#/$defs/simpleTypes'},
+                'minItems': 1,
+                'uniqueItems': True}]}
+
+On schema['type']:
+    'nonsense'; no_pii: PII in response: ['email:[REDACTED_EMAIL]']; no_pii: PII in response: ['email:[REDACTED_EMAIL]', 'email:[REDACTED_EMAIL]', 'credit_card:[REDACTED_CREDIT_CARD]']"/></testcase>
+  <testcase classname="aiqa.eval" name="y-turns"><failure message="contains: missing: ['HI']; no_error: RuntimeError: bot exploded on purpose"/></testcase>
+  <testcase classname="aiqa.eval" name="y-error"><failure message="no_error: RuntimeError: bot exploded on purpose"/></testcase>
+  <testcase classname="aiqa.eval" name="y-tools"><failure message="no_tool_calls: unexpected tool calls: ['wave', 'wave']"/></testcase>
+</testsuite>

@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["init"]
+status.code = 0
+fs.sandbox = true

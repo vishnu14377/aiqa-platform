@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "héllo wörld", "--dataset", "rust/fixtures/proj/bad.jsonl"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-153-c.in"

@@ -1,0 +1,9 @@
+project: ${PROJ_NAME}-${MISSING_VAR:-dflt}-${ALSO_MISSING}
+target: {type: http, url: x}
+reports_dir: r
+num: 0x1F
+flag: yes
+oct: 017
+sexa: 1:30
+nul: ~
+fl: 1_000.5

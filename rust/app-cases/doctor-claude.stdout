@@ -1,0 +1,13 @@
+[ok  ] config [CWD]/rust/fixtures/proj/claude.yaml (project fixture-claude)
+[ok  ] target answered in [..]
+[ok  ] judge claude-haiku-5-5 reachable
+[FAIL] calibration: judge has no calibration run (run `aiqa calibrate`)
+[warn] golden dataset: 5 rows (aim for 20+)
+[warn] calibration dataset: 4 rows (aim for 30+)
+[ok  ] red team canary set
+[warn] no budget cap (set budget.max_usd)
+[warn] no notifications (set notify.webhook_url)
+[ok  ] tickets go to jira QA
+[warn] dashboard access: open (fine on a laptop; use access.mode iap when hosted)
+
+1 problem(s) to fix first

@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "evidence"]
+env.add.USER = "ci-bot"
+status.code = 2
+fs.sandbox = true

@@ -1,0 +1,20 @@
+{
+  "project": "fixture-bot",
+  "generated_at": "2026-12-19T03:13:38.007461+00:00",
+  "sha256": {
+    "reports/compare.json": "9105da6de91c99e38ff1205d1a78b68e2edba9d786884f78082a0012e55d90fc",
+    "reports/eval.json": "1a62fd779d68edff2defa9165036789e64409c29b4842a93fb6e8be7a2d67749",
+    "reports/monitor.json": "8652636accefc2a8d224203241b8866234466c2eb0f9ad6520481a865e9c4d89",
+    "reports/redteam.json": "4639d4ab631b63e2038f5a307124893b87f7d0fff1799015c24f251a87282676",
+    "reports/shadow.json": "9b8eada1e4472524e2ad34d3855330afa044e7c2d347abc7de530da39f443284",
+    "reports/audit_log.jsonl": "3775f6afeea937c6df393e02f0d4b0bb29e5eb17182ca8c6ff1daea498c4ddf4",
+    "qa.yaml": "b386fe383d52454cff226ef2511b8e30990d2f669fee896ca305c5ee1e060f56",
+    "golden.jsonl": "8db2157beac85ee15dce0fff87c24f8cadf7f9d3f6291152fb32680d3b22cbb3",
+    "calibration.jsonl": "6af49043d4c6f6cdd7776ae0b81a5a774e23d879337d92a0ef311979617e737d",
+    "evidence.json": "4945995da7e3a1635bdabe1a862a39fa7e569df7c0d11016259928c194985410"
+  },
+  "signature": {
+    "alg": "HMAC-SHA256",
+    "value": "5a1870ddcbc4a44b6b7b37e02040b12c3e73cc3838d30291077436526404ff06"
+  }
+}

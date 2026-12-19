@@ -1,0 +1,3 @@
+project: tb
+target: {type: http, url: x}
+tickets: {type: trello}

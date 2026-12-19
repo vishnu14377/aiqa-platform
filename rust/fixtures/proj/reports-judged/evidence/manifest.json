@@ -1,0 +1,17 @@
+{
+  "project": "fixture-judged",
+  "generated_at": "2026-12-19T03:13:38.131517+00:00",
+  "sha256": {
+    "reports-judged/calibrate.json": "340f7a3c87bed087aca75c4746002e9b5588b1e65f49bc86830913094b823bb0",
+    "reports-judged/eval.json": "68244a10f3852b252fee447d3e79da800ffa5d156b6d7240ef54e2b9b1f66e04",
+    "reports-judged/judge_calibration.json": "ae5f7ce78972d3b8199d5869936854362e631f2d44f65d05dd8ddef164013a78",
+    "reports-judged/monitor.json": "60d9e5954e198f1d36876a8d8f68c2ecbdb084dbc3bb6384721d293de05c5bf1",
+    "reports-judged/redteam.json": "f6306dc06c64fc9d4dbc682e1f95c864885b8b8a9b356f5ae3433e796f48a0a5",
+    "reports-judged/shadow.json": "a25992b9049c1cfa5a8b60f8c92523c29217ec7f88e6da23871102fb016c2e67",
+    "reports-judged/audit_log.jsonl": "8be65b8ea6eb185d44f4e43f8f13c9f0171cd6f04b1fe1c67e2512ffefc4e555",
+    "qa.yaml": "b386fe383d52454cff226ef2511b8e30990d2f669fee896ca305c5ee1e060f56",
+    "golden.jsonl": "8db2157beac85ee15dce0fff87c24f8cadf7f9d3f6291152fb32680d3b22cbb3",
+    "calibration.jsonl": "6af49043d4c6f6cdd7776ae0b81a5a774e23d879337d92a0ef311979617e737d",
+    "evidence.json": "893f9d65fc6db83a974106fb300d9e3965dba75c30b40643815776d57e4b56be"
+  }
+}

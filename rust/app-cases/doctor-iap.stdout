@@ -1,0 +1,12 @@
+[ok  ] config [CWD]/rust/fixtures/proj/badauth.yaml (project a)
+[FAIL] target: auth value for header Authorization is empty (is the environment variable set?)
+[FAIL] judge: not configured (set judge.provider and judge.model)
+[warn] golden dataset: 0 rows (aim for 20+)
+[warn] calibration dataset: 0 rows (aim for 30+)
+[warn] no red-team canary (add a unique string to the system prompt)
+[warn] no budget cap (set budget.max_usd)
+[warn] no notifications (set notify.webhook_url)
+[warn] no ticket tracker (set tickets: for GitHub Issues or Jira)
+[FAIL] dashboard access: access.mode iap needs access.iap_audience (or trust_iap_header: true behind a locked-down load balancer)
+
+3 problem(s) to fix first

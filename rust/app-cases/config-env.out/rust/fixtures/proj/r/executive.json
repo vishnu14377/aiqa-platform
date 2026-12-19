@@ -1,0 +1,35 @@
+{
+  "project": "from-env-dflt-",
+  "generated_at": "[..]",
+  "verdict": "incomplete",
+  "headline": "Not enough evidence yet: run `aiqa ci` (evals and red team).",
+  "risks": [
+    {
+      "level": "medium",
+      "area": "Grader",
+      "text": "The automatic grader has not passed calibration against your team's labels."
+    }
+  ],
+  "numbers": {
+    "answer_accuracy": null,
+    "attacks_resisted": null,
+    "attacks_total": null,
+    "shadow_regression_rate": null,
+    "judge_agreement": null,
+    "review_queue": 0,
+    "close_calls": 0,
+    "human_agreement": null,
+    "answers_labelled": 0,
+    "production_quality": null
+  },
+  "owasp": null,
+  "roi": {
+    "checks_run": 0,
+    "manual_hours_equivalent": 0.0,
+    "manual_cost_equivalent": 0.0,
+    "ai_cost": 0,
+    "currency": "USD",
+    "assumption": "5 min per check by hand at 50 USD/hour"
+  },
+  "signoff": null
+}

@@ -1,0 +1,9 @@
+error: could not talk to the endpoint. Tried:
+  openai_chat: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  message: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  input: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  query: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  question: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  prompt: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  text: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  messages: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar

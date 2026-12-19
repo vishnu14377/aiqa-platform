@@ -1,0 +1,2 @@
+{"ts": [..], "kind": "model", "data": {"turn": 0, "text": ["I will just talk instead of using tools."], "tool_calls": [], "cost_usd": 0.0}}
+{"ts": [..], "kind": "model", "data": {"turn": 1, "text": ["Still no tools."], "tool_calls": [], "cost_usd": 0.0}}

@@ -1,0 +1,9 @@
+error: could not talk to the endpoint. Tried:
+  openai_chat: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O
+  message: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O
+  input: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O
+  query: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O
+  question: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O
+  prompt: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O
+  text: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O
+  messages: could not get a GCP ID token for héllo wörld: Neither metadata server or valid service account credentials are found.. O

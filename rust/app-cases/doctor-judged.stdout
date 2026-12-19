@@ -1,0 +1,14 @@
+[ok  ] config [CWD]/rust/fixtures/proj/judge.yaml (project fixture-judged)
+[ok  ] target answered in [..]
+[ok  ] judge fake-judge reachable
+[ok  ] calibration: 85% agreement, 12% false passes
+[ok  ] escalation judge: fake-judge-strong
+[warn] golden dataset: 5 rows (aim for 20+)
+[warn] calibration dataset: 4 rows (aim for 30+)
+[ok  ] red team canary set
+[ok  ] budget cap 2 USD per run
+[ok  ] notifications on
+[ok  ] tickets go to github acme/bot
+[ok  ] dashboard access: token
+
+ready for `aiqa ci`

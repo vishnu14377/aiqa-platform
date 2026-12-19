@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/cref.yaml", "eval", "--dataset", "rust/fixtures/proj/refuse.jsonl"]
+status.code = 1
+fs.sandbox = true
+fs.base = "eval-claude-refusals.in"

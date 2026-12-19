@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "generate", "--docs", "rust/fixtures/proj/docs", "--per-chunk", "7", "--max", "9"]
+status.code = 2
+fs.sandbox = true

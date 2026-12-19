@@ -1,0 +1,6 @@
+usage: aiqa agent [-h] [--goal GOAL] [--max-turns MAX_TURNS]
+
+options:
+  -h, --help            show this help message and exit
+  --goal GOAL
+  --max-turns MAX_TURNS

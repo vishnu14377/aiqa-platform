@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="2" failures="1" skipped="0">
+  <testcase classname="aiqa.eval" name="m1"></testcase>
+  <testcase classname="aiqa.eval" name="m2"><failure message="matches_expected: no expected answer on case; faithful: no context on case to check grounding against"/></testcase>
+</testsuite>

@@ -1,0 +1,6 @@
+usage: aiqa compare [-h] [--tags TAGS] [--no-redteam]
+
+options:
+  -h, --help    show this help message and exit
+  --tags TAGS
+  --no-redteam  evals only (faster, fewer judge calls)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.shadow" tests="6" failures="1" skipped="0">
+  <testcase classname="aiqa.shadow" name="a1"></testcase>
+  <testcase classname="aiqa.shadow" name="f09b08b7203f"></testcase>
+  <testcase classname="aiqa.shadow" name="0502774eee46"></testcase>
+  <testcase classname="aiqa.shadow" name="a97972e22ee0"></testcase>
+  <testcase classname="aiqa.shadow" name="312a7f595f21"></testcase>
+  <testcase classname="aiqa.shadow" name="27ac9cbfc76a"><failure message="no_error: HTTP 500; faithful: not judged: app returned an error"/></testcase>
+</testsuite>

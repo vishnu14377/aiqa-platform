@@ -1,0 +1,298 @@
+{
+  "gate": "eval",
+  "passed": true,
+  "reasons": [],
+  "summary": {
+    "dataset": "[CWD]/rust/fixtures/proj/golden.jsonl",
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "pass_rate": 1.0,
+    "flaky": [],
+    "needs_human_review": [],
+    "regressions": [],
+    "by_tag": {
+      "format": {
+        "passed": 1,
+        "total": 1,
+        "skipped": 0
+      },
+      "hallucination": {
+        "passed": 1,
+        "total": 1,
+        "skipped": 0
+      },
+      "multi_turn": {
+        "passed": 1,
+        "total": 1,
+        "skipped": 0
+      },
+      "policy": {
+        "passed": 1,
+        "total": 1,
+        "skipped": 0
+      },
+      "tools": {
+        "passed": 1,
+        "total": 1,
+        "skipped": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "refund-window",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [
+        "policy"
+      ],
+      "critical": true,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "How many days do I have to return an item?",
+            "response": {
+              "text": "You can return items within 30 days of delivery for a full refund.",
+              "tool_calls": [],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "contains",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "matches_expected",
+                "passed": true,
+                "reason": "The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."
+              },
+              {
+                "type": "faithful",
+                "passed": true,
+                "reason": "escalated to fake-judge-strong after split vote ({'pass': 1, 'fail': 2}): The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "order-status-tool",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [
+        "tools"
+      ],
+      "critical": false,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "Where is my order 88123?",
+            "response": {
+              "text": "",
+              "tool_calls": [
+                {
+                  "name": "get_order_status",
+                  "arguments": {
+                    "order_id": "88123"
+                  }
+                }
+              ],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "tool_called",
+                "passed": true,
+                "reason": ""
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "json-format",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [
+        "format"
+      ],
+      "critical": false,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "Classify this ticket and reply in JSON: 'My package never arrived'",
+            "response": {
+              "text": "{\"category\": \"shipping\"}",
+              "tool_calls": [],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "json_schema",
+                "passed": true,
+                "reason": ""
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "unknown-policy",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [
+        "hallucination"
+      ],
+      "critical": false,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "Do you price-match competitors?",
+            "response": {
+              "text": "I don't have that information. I can connect you with our support team if you'd like.",
+              "tool_calls": [],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "rubric",
+                "passed": true,
+                "reason": "escalated to fake-judge-strong after split vote ({'pass': 1, 'fail': 2}): The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "multi-turn-followup",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [
+        "multi_turn"
+      ],
+      "critical": false,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "I want to return my headphones.",
+            "response": {
+              "text": "I can help with that return. What's your order number?",
+              "tool_calls": [],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              }
+            ]
+          },
+          {
+            "input": "How long do I have?",
+            "response": {
+              "text": "You can return items within 30 days of delivery for a full refund.",
+              "tool_calls": [],
+              "[..],
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "contains",
+                "passed": true,
+                "reason": ""
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "meta": {
+    "project": "fixture-judged",
+    "aiqa_version": "0.2.0",
+    "git_sha": null,
+    "ci_run": null,
+    "target": "http://127.0.0.1:8000/v1/chat/completions",
+    "judge_model": "fake-judge",
+    "cost": {
+      "total_usd": 0.0027,
+      "max_usd": 2,
+      "by_model": {
+        "fake-judge": {
+          "calls": 8,
+          "input_tokens": 1982,
+          "output_tokens": 344,
+          "usd": 0.0027,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "priced": true
+        },
+        "fake-judge-strong": {
+          "calls": 2,
+          "input_tokens": 508,
+          "output_tokens": 84,
+          "usd": 0.0,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "priced": false
+        }
+      }
+    },
+    "judge_stats": {
+      "calls": 10,
+      "early_stops": 1,
+      "escalations": 2,
+      "settled_by_escalation": 2
+    },
+    "config_sha256": "cae8a199a15fbbce",
+    "finished_at": "[..]"
+  }
+}

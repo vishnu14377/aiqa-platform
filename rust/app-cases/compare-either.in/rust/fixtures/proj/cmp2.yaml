@@ -1,0 +1,6 @@
+project: cmp2
+target: {type: http, url: 'http://127.0.0.1:8000/v1/chat/completions'}
+judge: {provider: none}
+datasets: {golden: golden.jsonl}
+eval: {fail_on_skipped: false}
+compare: {variants: [{name: a}, {name: b, model: other, url: 'http://127.0.0.1:8010/slow/8000/v1/chat/completions'}]}

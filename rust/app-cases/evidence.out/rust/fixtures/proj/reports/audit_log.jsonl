@@ -1,0 +1,3 @@
+{"at": "[..]", "user": "Dana Lee", "role": null, "action": "signoff", "detail": {"decision": "hold", "note": "CAB-1", "verdict_at_signoff": "not_ready", "override": false}}
+{"at": "[..]", "user": "seed", "role": null, "action": "evidence_pack", "detail": {"out": "evidence-signed", "signed": true}}
+{"at": "[..]", "user": "ci-bot", "role": null, "action": "evidence_pack", "detail": {"out": "[CWD]/rust/fixtures/proj/reports/evidence", "signed": false}}

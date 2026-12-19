@@ -1,0 +1,29 @@
+[package]
+name = "aiqa-core"
+version = "0.2.0"
+edition = "2024"
+description = "The aiqa QA platform for AI applications, ported from Python: gates, judge, reports, dashboard."
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+base64 = "0.22"
+chrono = "0.4"
+fancy-regex = "0.14"
+hex = "0.4"
+hmac = "0.12"
+indexmap = "2"
+jsonwebtoken = "9"
+rand = "0.8"
+regex = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = "1"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha1 = "0.10"
+sha2 = "0.10"
+tiny_http = "0.12"
+ureq = { version = "2", features = ["json"] }
+yaml-rust2 = "0.10"

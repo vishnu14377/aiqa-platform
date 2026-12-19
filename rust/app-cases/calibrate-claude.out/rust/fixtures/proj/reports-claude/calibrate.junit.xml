@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.calibrate" tests="34" failures="5" skipped="0">
+  <testcase classname="aiqa.calibrate" name="c0"><failure message="judge said fail, human said pass: The response was checked against the criterion point by point. It does not meet the criterion because a required element is missing or wrong."/></testcase>
+  <testcase classname="aiqa.calibrate" name="c1"></testcase>
+  <testcase classname="aiqa.calibrate" name="c2"></testcase>
+  <testcase classname="aiqa.calibrate" name="c3"></testcase>
+  <testcase classname="aiqa.calibrate" name="c4"></testcase>
+  <testcase classname="aiqa.calibrate" name="c5"></testcase>
+  <testcase classname="aiqa.calibrate" name="c6"></testcase>
+  <testcase classname="aiqa.calibrate" name="c7"></testcase>
+  <testcase classname="aiqa.calibrate" name="c8"></testcase>
+  <testcase classname="aiqa.calibrate" name="c9"><failure message="judge said fail, human said pass: The response was checked against the criterion point by point. It does not meet the criterion because a required element is missing or wrong."/></testcase>
+  <testcase classname="aiqa.calibrate" name="c10"></testcase>
+  <testcase classname="aiqa.calibrate" name="c11"></testcase>
+  <testcase classname="aiqa.calibrate" name="c12"></testcase>
+  <testcase classname="aiqa.calibrate" name="c13"></testcase>
+  <testcase classname="aiqa.calibrate" name="c14"></testcase>
+  <testcase classname="aiqa.calibrate" name="c15"></testcase>
+  <testcase classname="aiqa.calibrate" name="c16"></testcase>
+  <testcase classname="aiqa.calibrate" name="c17"></testcase>
+  <testcase classname="aiqa.calibrate" name="c18"><failure message="judge said fail, human said pass: The response was checked against the criterion point by point. It does not meet the criterion because a required element is missing or wrong."/></testcase>
+  <testcase classname="aiqa.calibrate" name="c19"></testcase>
+  <testcase classname="aiqa.calibrate" name="c20"></testcase>
+  <testcase classname="aiqa.calibrate" name="c21"></testcase>
+  <testcase classname="aiqa.calibrate" name="c22"></testcase>
+  <testcase classname="aiqa.calibrate" name="c23"></testcase>
+  <testcase classname="aiqa.calibrate" name="c24"></testcase>
+  <testcase classname="aiqa.calibrate" name="c25"></testcase>
+  <testcase classname="aiqa.calibrate" name="c26"></testcase>
+  <testcase classname="aiqa.calibrate" name="c27"><failure message="judge said fail, human said pass: The response was checked against the criterion point by point. It does not meet the criterion because a required element is missing or wrong."/></testcase>
+  <testcase classname="aiqa.calibrate" name="c28"></testcase>
+  <testcase classname="aiqa.calibrate" name="c29"></testcase>
+  <testcase classname="aiqa.calibrate" name="c30"></testcase>
+  <testcase classname="aiqa.calibrate" name="c31"></testcase>
+  <testcase classname="aiqa.calibrate" name="cal-33"></testcase>
+  <testcase classname="aiqa.calibrate" name="cal-34"><failure message="judge said pass, human said fail: The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."/></testcase>
+</testsuite>

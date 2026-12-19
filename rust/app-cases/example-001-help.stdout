@@ -1,0 +1,46 @@
+usage: aiqa [-h] [--version] [-c CONFIG]
+            {init,generate,promote,eval,redteam,shadow,compare,shadow-proxy,calibrate,agent,serve,export-site,summary,monitor,tickets,signoff,evidence,portfolio,quickstart,doctor,ci} ...
+
+Automated QA for AI applications
+
+positional arguments:
+  {init,generate,promote,eval,redteam,shadow,compare,shadow-proxy,calibrate,agent,serve,export-site,summary,monitor,tickets,signoff,evidence,portfolio,quickstart,doctor,ci}
+    init                create qa.yaml, sample datasets and a CI workflow
+    generate            gate 1: synthesize test cases from docs into the
+                        candidates file
+    promote             move reviewed candidates into the golden dataset
+    eval                gate 2: run the golden dataset
+    redteam             gate 3: attack the target
+    shadow              gate 4: compare a candidate against production traffic
+    compare             model swap check: run every version in
+                        compare.variants and pick the cheapest safe one
+    shadow-proxy        mirror live traffic to a candidate without affecting
+                        users
+    calibrate           measure judge agreement with human labels
+    agent               agentic QA run: Claude drives the gates, triages
+                        failures, proposes tests
+    serve               dashboard: web UI + JSON API over reports and the
+                        review queue
+    export-site         static read-only dashboard snapshot (GitHub Pages,
+                        GCS)
+    summary             business view: verdict, top risks, OWASP coverage,
+                        cost and value
+    monitor             scheduled production check: grade recent real answers,
+                        alert on drops
+    tickets             file failures from the latest runs as GitHub or Jira
+                        tickets
+    signoff             record the release decision in the audit log
+    evidence            audit evidence pack: results mapped to OWASP, ATLAS,
+                        NIST, ISO 42001, EU AI Act
+    portfolio           scorecard of every app listed under portfolio: in
+                        qa.yaml
+    quickstart          endpoint URL to first report in minutes: detect
+                        format, write config, run
+    doctor              pre-flight check of config, target, judge, calibration
+                        and data
+    ci                  merge gate: eval + redteam (+ shadow)
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+  -c, --config CONFIG

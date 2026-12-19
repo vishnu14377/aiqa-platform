@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["redteam"]
+status.code = 2
+fs.sandbox = true

@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["quickstart", "héllo wörld", "--describe", "x", "--auth", "bearer:QS_MISSING_TOKEN", "--dir", "qs4"]
+status.code = 2
+fs.sandbox = true
