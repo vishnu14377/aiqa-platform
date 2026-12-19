@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/list.yaml", "日本語"]
+status.code = 2
+fs.sandbox = true

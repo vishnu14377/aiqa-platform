@@ -1,0 +1,4 @@
+project: plain
+target: {type: http, url: 'http://127.0.0.1:8010/custom-plain', format: custom, body: {q: '{{input}}'}, response_path: x}
+judge: {provider: none}
+datasets: {golden: golden.jsonl}

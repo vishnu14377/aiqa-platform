@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.calibrate" tests="4" failures="2" skipped="0">
+  <testcase classname="aiqa.calibrate" name="cal-1"></testcase>
+  <testcase classname="aiqa.calibrate" name="cal-2"><failure message="judge said pass, human said fail: escalated to fake-judge-strong after split vote ({'pass': 1, 'invalid': 2}): The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."/></testcase>
+  <testcase classname="aiqa.calibrate" name="cal-3"><failure message="judge said pass, human said fail: The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."/></testcase>
+  <testcase classname="aiqa.calibrate" name="cal-4"></testcase>
+</testsuite>

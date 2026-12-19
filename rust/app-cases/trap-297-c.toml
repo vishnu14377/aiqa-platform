@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/cerr.yaml", "👍🏽 thumbs"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-297-c.in"

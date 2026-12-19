@@ -1,0 +1,9 @@
+error: could not talk to the endpoint. Tried:
+  openai_chat: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>
+  message: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>
+  input: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>
+  query: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>
+  question: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>
+  prompt: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>
+  text: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>
+  messages: Request to http://127.0.0.1:9/chat failed: <urlopen error [Errno 111] Connection refused>

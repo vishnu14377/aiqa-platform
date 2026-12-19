@@ -1,0 +1,6 @@
+project: b
+target: {type: http, url: 'http://127.0.0.1:8000/v1/chat/completions'}
+judge: {base_url: 'http://127.0.0.1:8010/v1', model: fake-judge, cache: false}
+budget: {max_usd: 0.0001, prices: {fake-judge: [100, 100]}}
+datasets: {golden: golden.jsonl}
+eval: {concurrency: 1}

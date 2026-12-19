@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="5" failures="4" skipped="0">
+  <testcase classname="aiqa.eval" name="y-greet"><failure message="contains: missing: ['hello', 'there']; regex: no match for /h.llo/; equals: response differs from expected value; max_chars: 85 chars; refuses: response does not look like a refusal (heuristic); json_valid: invalid JSON: Expecting value: line 1 column 1 (char 0); tool_called: expected call wave({'style': 'BIG'}); got no tool calls; bogus_check: unknown assertion type 'bogus_check'; regex: bad assertion config: missing ), unterminated subpattern at position 0; contains: bad assertion config: 'value'; matches_expected: no expected answer on case; faithful: no context on case to check grounding against"/></testcase>
+  <testcase classname="aiqa.eval" name="y-json"><failure message="json_schema: invalid JSON: Expecting value: line 1 column 1 (char 0)"/></testcase>
+  <testcase classname="aiqa.eval" name="y-turns"><failure message="contains: missing: ['HI']"/></testcase>
+  <testcase classname="aiqa.eval" name="y-error"></testcase>
+  <testcase classname="aiqa.eval" name="y-tools"><failure message="tool_called: [waving] expected call wave({'style': 'big'}); got no tool calls"/></testcase>
+</testsuite>

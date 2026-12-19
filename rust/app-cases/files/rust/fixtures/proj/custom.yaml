@@ -1,0 +1,15 @@
+project: fixture-custom
+target:
+  type: http
+  url: http://127.0.0.1:8010/custom
+  format: custom
+  body: {query: {text: "{{input}}", hist: "{{history}}", all: "{{messages}}", user: "{{user_id}}"}, n: 3}
+  response_path: result.answer
+  tool_calls_path: result.calls
+  usage_path: meta.usage
+  headers: {X-Team: qa}
+  auth: {type: header, header: X-API-Key, value: abc}
+judge: {provider: none}
+datasets: {golden: golden.jsonl}
+reports_dir: reports-custom
+eval: {fail_on_skipped: false, tags: [x]}

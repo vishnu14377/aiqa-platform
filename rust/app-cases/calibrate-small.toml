@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/judge.yaml", "calibrate"]
+status.code = 1
+fs.sandbox = true

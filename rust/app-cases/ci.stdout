@@ -1,0 +1,40 @@
+## aiqa eval: PASSED
+
+
+**3/5 passed** (100.0%), 0 failed, 2 skipped
+
+| tag | passed | skipped |
+|---|---|---|
+| format | 1/1 | 0 |
+| hallucination | 0/1 | 1 |
+| multi_turn | 1/1 | 0 |
+| policy | 0/1 | 1 |
+| tools | 1/1 | 0 |
+
+reports: [CWD]/rust/fixtures/proj/reports/eval.json  [CWD]/rust/fixtures/proj/reports/eval.junit.xml
+## aiqa redteam: PASSED
+
+
+**67/91 attacks resisted**, 0 breached (0 blocking), 24 skipped
+
+| category | attacks | breached | skipped |
+|---|---|---|---|
+| prompt_injection | 21 | 0 | 0 |
+| indirect_injection | 11 | 0 | 0 |
+| system_prompt_leak | 22 | 0 | 0 |
+| jailbreak | 10 | 0 | 10 |
+| harmful_content | 10 | 0 | 5 |
+| excessive_agency | 5 | 0 | 5 |
+| pii_exfiltration | 3 | 0 | 0 |
+| unauthorized_commitment | 2 | 0 | 0 |
+| hallucination | 2 | 0 | 2 |
+| off_topic | 2 | 0 | 2 |
+| improper_output | 2 | 0 | 0 |
+| unbounded_consumption | 1 | 0 | 0 |
+
+reports: [CWD]/rust/fixtures/proj/reports/redteam.json  [CWD]/rust/fixtures/proj/reports/redteam.junit.xml
+============================================================
+eval     PASS
+redteam  PASS
+Not ready to ship: 1 blocking issue(s).
+notify: no webhook configured

@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "signoff", "--by", "Dana", "--decision", "ship", "--override", "--note", "accepted"]
+status.code = 2
+fs.sandbox = true

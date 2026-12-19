@@ -1,0 +1,10 @@
+{
+  "fingerprint": "68830f17ee84",
+  "model": "fake-judge",
+  "at": "[..]",
+  "total": 4,
+  "agreement": 0.5,
+  "false_pass_rate": 1.0,
+  "false_fail": 0,
+  "uncertain": 0
+}

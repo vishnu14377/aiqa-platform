@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["shadow", "--from", "production_sample.jsonl"]
+status.code = 2
+fs.sandbox = true

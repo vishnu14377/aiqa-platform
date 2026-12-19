@@ -1,0 +1,1 @@
+error: qa.yaml needs a `target:` section describing the AI app under test

@@ -1,0 +1,3 @@
+{"at": "[..]", "user": "dana@acme.com", "role": null, "action": "signoff", "detail": {"decision": "ship", "note": "risk accepted", "verdict_at_signoff": "not_ready", "override": true}}
+{"at": "[..]", "user": "unknown", "role": null, "action": "evidence_pack", "detail": {"out": "[REPO]/rust/fixtures/proj/reports-judged/evidence", "signed": false}}
+{"at": "[..]", "user": "octo", "role": null, "action": "evidence_pack", "detail": {"out": "rust/fixtures/proj/pack", "signed": true}}

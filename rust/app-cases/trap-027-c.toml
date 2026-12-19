@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "eval", "--dataset", "rust/fixtures/proj/dupes.jsonl"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-027-c.in"

@@ -1,0 +1,3 @@
+usage: aiqa generate [-h] --docs DOCS [DOCS ...] [--per-chunk PER_CHUNK]
+                     [--max MAX] [--no-verify]
+aiqa generate: error: argument --per-chunk: invalid int value: 'x'

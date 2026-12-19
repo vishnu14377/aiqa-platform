@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "missing-input.txt", "summary", "--notify"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-092-c.in"

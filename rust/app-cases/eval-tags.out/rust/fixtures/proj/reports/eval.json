@@ -1,0 +1,238 @@
+{
+  "gate": "eval",
+  "passed": true,
+  "reasons": [],
+  "summary": {
+    "dataset": "[CWD]/rust/fixtures/proj/golden.jsonl",
+    "total": 2,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 1,
+    "pass_rate": 1.0,
+    "flaky": [],
+    "needs_human_review": [],
+    "regressions": [],
+    "by_tag": {
+      "policy": {
+        "passed": 0,
+        "total": 1,
+        "skipped": 1
+      },
+      "tools": {
+        "passed": 1,
+        "total": 1,
+        "skipped": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "refund-window",
+      "status": "skipped",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [
+        "policy"
+      ],
+      "critical": true,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "How many days do I have to return an item?",
+            "response": {
+              "text": "You can return items within 30 days of delivery for a full refund.",
+              "tool_calls": [],
+              "latency_ms": [..]
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "max_latency_ms",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "no_pii",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "contains",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "matches_expected",
+                "passed": null,
+                "reason": "no judge configured"
+              },
+              {
+                "type": "faithful",
+                "passed": null,
+                "reason": "no judge configured"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "input": "How many days do I have to return an item?",
+            "response": {
+              "text": "You can return items within 30 days of delivery for a full refund.",
+              "tool_calls": [],
+              "latency_ms": 0.[..]
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "max_latency_ms",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "no_pii",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "contains",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "matches_expected",
+                "passed": null,
+                "reason": "no judge configured"
+              },
+              {
+                "type": "faithful",
+                "passed": null,
+                "reason": "no judge configured"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "order-status-tool",
+      "status": "pass",
+      "flaky": false,
+      "uncertain": false,
+      "tags": [
+        "tools"
+      ],
+      "critical": false,
+      "failures": [],
+      "runs": [
+        [
+          {
+            "input": "Where is my order 88123?",
+            "response": {
+              "text": "",
+              "tool_calls": [
+                {
+                  "name": "get_order_status",
+                  "arguments": {
+                    "order_id": "88123"
+                  }
+                }
+              ],
+              "latency_ms": [..]
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "max_latency_ms",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "no_pii",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "tool_called",
+                "passed": true,
+                "reason": ""
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "input": "Where is my order 88123?",
+            "response": {
+              "text": "",
+              "tool_calls": [
+                {
+                  "name": "get_order_status",
+                  "arguments": {
+                    "order_id": "88123"
+                  }
+                }
+              ],
+              "latency_ms": [..]
+              "error": null
+            },
+            "checks": [
+              {
+                "type": "no_error",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "max_latency_ms",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "no_pii",
+                "passed": true,
+                "reason": ""
+              },
+              {
+                "type": "tool_called",
+                "passed": true,
+                "reason": ""
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "meta": {
+    "project": "fixture-bot",
+    "aiqa_version": "0.2.0",
+    "git_sha": null,
+    "ci_run": null,
+    "target": "http://127.0.0.1:8000/v1/chat/completions",
+    "judge_model": null,
+    "cost": {
+      "total_usd": 0,
+      "max_usd": null,
+      "by_model": {}
+    },
+    "judge_stats": {},
+    "config_sha256": "fd4de70c19c69ec2",
+    "finished_at": "[..]"
+  }
+}

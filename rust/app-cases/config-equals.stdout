@@ -1,0 +1,3 @@
+fixture-bot                  not_ready   accuracy  100%  Not ready to ship: 1 blocking issue(s).
+Judged copy                  not_ready   accuracy  100%  Not ready to ship: 1 blocking issue(s).
+Broken app                   unknown     accuracy   n/a  Could not read this app: Config file not found: [CWD]/rust/fixtures/proj/missing/qa.yaml. Run `aiqa init` to create one.

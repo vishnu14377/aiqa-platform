@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "eval", "--frobnicate"]
+status.code = 2
+fs.sandbox = true

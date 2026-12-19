@@ -1,0 +1,1 @@
+generate needs an LLM: set `generator:` or `judge:` base_url and model in qa.yaml

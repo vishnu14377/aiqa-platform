@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/cmp2.yaml", "compare", "--no-redteam", "--tags", "policy"]
+status.code = 0
+fs.sandbox = true
+fs.base = "compare-either.in"

@@ -1,0 +1,6 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/judge.yaml", "héllo wörld", "--verify"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-235-c.in"
+fs.remove = ["rust/fixtures/proj/golden.jsonl"]

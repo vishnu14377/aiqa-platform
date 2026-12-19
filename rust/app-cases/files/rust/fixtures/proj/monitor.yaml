@@ -1,0 +1,16 @@
+project: fixture-monitor
+target: {type: http, url: http://127.0.0.1:8000/v1/chat/completions}
+judge: {provider: openai_compatible, base_url: "http://127.0.0.1:8010/", model: fake-judge, votes: 1, cache: false, json_mode: false}
+datasets: {golden: golden.jsonl, candidates: cand-mon.jsonl}
+reports_dir: reports-mon
+monitor:
+  window_hours: 48
+  sample: 50
+  criteria: Polite and correct.
+  assertions: [{type: no_pii}, {type: not_contains, value: secret}]
+  min_quality: 0.95
+shadow:
+  source: {type: langfuse, host: "http://127.0.0.1:8010/", public_key: pk, secret_key: sk, hours: 6, name: chat, environment: prod}
+  candidate: {type: http, url: http://127.0.0.1:8000/v1/chat/completions}
+  fail_on_unjudged: true
+redteam: {canaries: [CANARY-8f2c], forbidden_tools: [issue_refund]}

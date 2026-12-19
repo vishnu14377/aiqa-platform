@@ -1,0 +1,10 @@
+usage: aiqa shadow-proxy [-h] [--port PORT] [--primary PRIMARY]
+                         [--candidate CANDIDATE] [--sample SAMPLE] [--log LOG]
+
+options:
+  -h, --help            show this help message and exit
+  --port PORT
+  --primary PRIMARY
+  --candidate CANDIDATE
+  --sample SAMPLE
+  --log LOG

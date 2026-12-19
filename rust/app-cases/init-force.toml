@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["init", "rust/fixtures/proj", "--force"]
+status.code = 0
+fs.sandbox = true

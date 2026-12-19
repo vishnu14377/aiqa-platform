@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "calibrate", "--file", "rust/fixtures/proj/cal-big.jsonl"]
+status.code = 2
+fs.sandbox = true

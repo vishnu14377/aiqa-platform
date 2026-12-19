@@ -1,0 +1,9 @@
+error: could not talk to the endpoint. Tried:
+  openai_chat: unknown url type: 'héllo wörld'
+  message: unknown url type: 'héllo wörld'
+  input: unknown url type: 'héllo wörld'
+  query: unknown url type: 'héllo wörld'
+  question: unknown url type: 'héllo wörld'
+  prompt: unknown url type: 'héllo wörld'
+  text: unknown url type: 'héllo wörld'
+  messages: unknown url type: 'héllo wörld'

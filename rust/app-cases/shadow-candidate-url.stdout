@@ -1,0 +1,6 @@
+## aiqa shadow: PASSED
+
+
+**0/3 regressions** (0.0%), 0 need review, 0 new test candidates
+
+reports: [CWD]/rust/fixtures/proj/reports/shadow.json  [CWD]/rust/fixtures/proj/reports/shadow.junit.xml

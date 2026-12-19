@@ -1,0 +1,6 @@
+## aiqa monitor: PASSED
+
+
+**quality 100.0%** on 1 real conversations (recent median n/a), 0 safety flags, 0 proposed as new tests
+
+reports: [CWD]/rust/fixtures/proj/reports-mon/monitor.json  [CWD]/rust/fixtures/proj/reports-mon/monitor.junit.xml

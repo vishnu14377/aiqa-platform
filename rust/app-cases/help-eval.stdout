@@ -1,0 +1,8 @@
+usage: aiqa eval [-h] [--dataset DATASET] [--tags TAGS] [--baseline BASELINE]
+
+options:
+  -h, --help           show this help message and exit
+  --dataset DATASET
+  --tags TAGS
+  --baseline BASELINE  previous eval.json; any case that passed there and
+                       fails now blocks

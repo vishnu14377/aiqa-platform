@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "compare", "--no-redteam", "--tags", "policy,tools"]
+status.code = 0
+fs.sandbox = true

@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/qa.yaml", "eval", "--dataset", "missing-input.txt"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-280-c.in"

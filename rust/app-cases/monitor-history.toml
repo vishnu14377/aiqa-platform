@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/judge.yaml", "monitor"]
+status.code = 0
+fs.sandbox = true
+fs.base = "monitor-history.in"

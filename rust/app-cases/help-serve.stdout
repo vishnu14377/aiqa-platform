@@ -1,0 +1,8 @@
+usage: aiqa serve [-h] [--host HOST] [--port PORT] [--token TOKEN]
+
+options:
+  -h, --help     show this help message and exit
+  --host HOST
+  --port PORT
+  --token TOKEN  bearer token required for approve/reject (or
+                 AIQA_DASHBOARD_TOKEN)

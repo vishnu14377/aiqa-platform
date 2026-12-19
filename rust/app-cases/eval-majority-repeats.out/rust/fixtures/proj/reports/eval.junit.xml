@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="5" failures="2" skipped="0">
+  <testcase classname="aiqa.eval" name="refund-window"><failure message="faithful: judges disagreed ({'pass': 1, 'fail': 3}): The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."/></testcase>
+  <testcase classname="aiqa.eval" name="order-status-tool"></testcase>
+  <testcase classname="aiqa.eval" name="json-format"></testcase>
+  <testcase classname="aiqa.eval" name="unknown-policy"><failure message="rubric: judges disagreed ({'pass': 1, 'fail': 3}): The response was checked against the criterion point by point. It meets the criterion fully and adds nothing that conflicts with it."/></testcase>
+  <testcase classname="aiqa.eval" name="multi-turn-followup"></testcase>
+</testsuite>

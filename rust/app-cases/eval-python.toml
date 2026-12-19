@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/python.yaml", "eval"]
+status.code = 1
+fs.sandbox = true

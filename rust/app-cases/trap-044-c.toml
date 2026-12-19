@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "missing-input.txt", "eval", "--dataset", "rust/fixtures/proj/refuse.jsonl"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-044-c.in"

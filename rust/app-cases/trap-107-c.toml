@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "evidence", "--verify", "--out", "rust/fixtures/proj/evidence-signed"]
+env.add.AIQA_EVIDENCE_KEY = "wrong"
+status.code = 2
+fs.sandbox = true

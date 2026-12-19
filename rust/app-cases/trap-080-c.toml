@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "promote", "--ids", "refund-window,new-one"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-080-c.in"

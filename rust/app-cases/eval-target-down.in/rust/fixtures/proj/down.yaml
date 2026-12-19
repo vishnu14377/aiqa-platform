@@ -1,0 +1,5 @@
+project: down
+target: {type: http, url: 'http://127.0.0.1:9/v1/chat/completions', retries: 0, timeout_s: 2}
+judge: {provider: none}
+datasets: {golden: golden.jsonl}
+eval: {fail_on_skipped: false}

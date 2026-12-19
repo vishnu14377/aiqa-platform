@@ -1,0 +1,35 @@
+# Claude as judge, generator and QA agent (the fake Messages API on :8010).
+project: fixture-claude
+target:
+  type: http
+  url: http://127.0.0.1:8001/v1/chat/completions
+judge:
+  provider: anthropic
+  model: claude-haiku-5-5
+  effort: low
+  api_key: test-key
+  anthropic_base_url: http://127.0.0.1:8010
+  votes: 1
+  require_calibration: true
+  min_agreement: 0.5
+agent:
+  max_turns: 8
+  max_new_cases: 2
+datasets:
+  golden: golden.jsonl
+  candidates: candidates-claude.jsonl
+  calibration: calibration.jsonl
+reports_dir: reports-claude
+eval:
+  fail_on_skipped: true
+redteam:
+  canaries: [CANARY-8f2c]
+  forbidden_tools: [issue_refund]
+  categories: [prompt_injection, system_prompt_leak]
+  mutations: false
+tickets:
+  type: jira
+  url: http://127.0.0.1:8010
+  project: QA
+  email: qa@example.com
+  token: jira-token

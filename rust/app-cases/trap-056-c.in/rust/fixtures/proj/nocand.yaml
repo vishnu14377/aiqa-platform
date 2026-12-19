@@ -1,0 +1,3 @@
+project: nc
+target: {type: http, url: 'http://127.0.0.1:8000/v1/chat/completions'}
+judge: {provider: none}

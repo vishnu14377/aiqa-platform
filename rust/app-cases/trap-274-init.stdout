@@ -1,0 +1,6 @@
+created İstanbul/qa.yaml
+created İstanbul/datasets/golden.jsonl
+created İstanbul/datasets/judge_calibration.jsonl
+created İstanbul/.github/workflows/aiqa.yml
+
+Next: edit qa.yaml (target + judge), add real cases to datasets/golden.jsonl, then run `aiqa ci`.

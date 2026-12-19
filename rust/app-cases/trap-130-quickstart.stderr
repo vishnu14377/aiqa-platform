@@ -1,0 +1,9 @@
+error: could not talk to the endpoint. Tried:
+  openai_chat: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  message: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  input: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  query: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  question: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  prompt: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  text: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  messages: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro

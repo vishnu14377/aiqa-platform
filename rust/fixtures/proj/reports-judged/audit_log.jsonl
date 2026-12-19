@@ -1,0 +1,2 @@
+{"at": "2026-12-19T03:12:48.626276+00:00", "user": "dana@acme.com", "role": null, "action": "signoff", "detail": {"decision": "ship", "note": "risk accepted", "verdict_at_signoff": "not_ready", "override": true}}
+{"at": "2026-12-19T03:13:38.125765+00:00", "user": "unknown", "role": null, "action": "evidence_pack", "detail": {"out": "/home/user/aiqa-platform/rust/fixtures/proj/reports-judged/evidence", "signed": false}}

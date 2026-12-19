@@ -1,0 +1,9 @@
+project: fixture-python
+target:
+  type: python
+  function: pybot:respond
+judge: {provider: none}
+datasets: {golden: golden.yaml, candidates: cand-py.jsonl}
+reports_dir: reports-py
+eval: {fail_on_skipped: false, concurrency: 1}
+redteam: {fail_on_skipped: false, categories: [prompt_injection], mutations: true}

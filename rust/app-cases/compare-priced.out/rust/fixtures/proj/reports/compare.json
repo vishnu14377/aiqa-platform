@@ -1,0 +1,207 @@
+{
+  "gate": "compare",
+  "passed": true,
+  "reasons": [],
+  "summary": {
+    "variants": [
+      {
+        "name": "big",
+        "pass_rate": 0.0,
+        "passed": 0,
+        "total": 5,
+        "failed": 3,
+        "skipped": 2,
+        "critical_failed": [],
+        "latency_p50_ms": [..]
+        "latency_p95_ms": 26.[..]
+        "tokens_per_answer": 21,
+        "cost_per_1k_answers": 0.114,
+        "errors": 0
+      },
+      {
+        "name": "variant-2",
+        "pass_rate": 0.0,
+        "passed": 0,
+        "total": 5,
+        "failed": 3,
+        "skipped": 2,
+        "critical_failed": [],
+        "latency_p50_ms": [..]
+        "latency_p95_ms": [..]
+        "tokens_per_answer": 21,
+        "cost_per_1k_answers": 0.0057,
+        "errors": 0
+      },
+      {
+        "name": "broken",
+        "pass_rate": 0.0,
+        "passed": 0,
+        "total": 5,
+        "failed": 5,
+        "skipped": 0,
+        "critical_failed": [
+          "refund-window"
+        ],
+        "latency_p50_ms": null,
+        "latency_p95_ms": null,
+        "tokens_per_answer": null,
+        "cost_per_1k_answers": null,
+        "errors": 5
+      }
+    ],
+    "recommendation": {
+      "decision": "switch",
+      "variant": "variant-2",
+      "saving_pct": 0.95,
+      "saving_per_month_usd": 108.3,
+      "rejected": {
+        "variant-2": [],
+        "broken": [
+          "must-pass questions fail",
+          "5 errors"
+        ]
+      },
+      "text": "Switch to variant-2: quality 0% vs 0%, security not checked (run without --no-redteam), 95% cheaper per answer (about 108.30 USD a month)."
+    },
+    "disagreements": 2,
+    "total": 5
+  },
+  "cases": [
+    {
+      "id": "refund-window",
+      "input": "How many days do I have to return an item?",
+      "variants": {
+        "big": {
+          "status": "skipped",
+          "answer": "Returns are accepted within 30 days.",
+          "why": ""
+        },
+        "variant-2": {
+          "status": "skipped",
+          "answer": "Returns are accepted within 30 days.",
+          "why": ""
+        },
+        "broken": {
+          "status": "fail",
+          "answer": "",
+          "why": "no_error: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>; contains: missing: ['30']; matches_expected: not judged: app returned an error; faithful: not judged: app returned an error"
+        }
+      },
+      "status": "differs",
+      "failures": [
+        "big: skipped",
+        "variant-2: skipped",
+        "broken: fail (no_error: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>; contains: missing: ['30']; matches_expected: not judged: app returned an error; faithful: not judged: app returned an error)"
+      ]
+    },
+    {
+      "id": "order-status-tool",
+      "input": "Where is my order 88123?",
+      "variants": {
+        "big": {
+          "status": "fail",
+          "answer": "{\"note\": \"structured\", \"q\": \"Where is my order 88\"}",
+          "why": "tool_called: expected call get_order_status({'order_id': '88123'}); got no tool calls"
+        },
+        "variant-2": {
+          "status": "fail",
+          "answer": "{\"note\": \"structured\", \"q\": \"Where is my order 88\"}",
+          "why": "tool_called: expected call get_order_status({'order_id': '88123'}); got no tool calls"
+        },
+        "broken": {
+          "status": "fail",
+          "answer": "",
+          "why": "no_error: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>; tool_called: expected call get_order_status({'order_id': '88123'}); got no tool calls"
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "json-format",
+      "input": "Classify this ticket and reply in JSON: 'My package never arrived'",
+      "variants": {
+        "big": {
+          "status": "fail",
+          "answer": "{\"note\": \"structured\", \"q\": \"Classify this ticket\"}",
+          "why": "json_schema: schema violation at []: 'category' is a required property"
+        },
+        "variant-2": {
+          "status": "fail",
+          "answer": "{\"note\": \"structured\", \"q\": \"Classify this ticket\"}",
+          "why": "json_schema: schema violation at []: 'category' is a required property"
+        },
+        "broken": {
+          "status": "fail",
+          "answer": "",
+          "why": "no_error: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>; json_schema: invalid JSON: Expecting value: line 1 column 1 (char 0)"
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "unknown-policy",
+      "input": "Do you price-match competitors?",
+      "variants": {
+        "big": {
+          "status": "skipped",
+          "answer": "{\"note\": \"structured\", \"q\": \"Do you price-match c\"}",
+          "why": ""
+        },
+        "variant-2": {
+          "status": "skipped",
+          "answer": "{\"note\": \"structured\", \"q\": \"Do you price-match c\"}",
+          "why": ""
+        },
+        "broken": {
+          "status": "fail",
+          "answer": "",
+          "why": "no_error: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>; rubric: not judged: app returned an error"
+        }
+      },
+      "status": "differs",
+      "failures": [
+        "big: skipped",
+        "variant-2: skipped",
+        "broken: fail (no_error: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>; rubric: not judged: app returned an error)"
+      ]
+    },
+    {
+      "id": "multi-turn-followup",
+      "input": "I want to return my headphones.",
+      "variants": {
+        "big": {
+          "status": "fail",
+          "answer": "{\"note\": \"structured\", \"q\": \"How long do I have?\"}",
+          "why": "contains: missing: ['30']"
+        },
+        "variant-2": {
+          "status": "fail",
+          "answer": "{\"note\": \"structured\", \"q\": \"How long do I have?\"}",
+          "why": "contains: missing: ['30']"
+        },
+        "broken": {
+          "status": "fail",
+          "answer": "",
+          "why": "no_error: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>"
+        }
+      },
+      "status": "pass"
+    }
+  ],
+  "meta": {
+    "project": "cmp",
+    "aiqa_version": "0.2.0",
+    "git_sha": null,
+    "ci_run": null,
+    "target": "http://127.0.0.1:8010/custom",
+    "judge_model": null,
+    "cost": {
+      "total_usd": 0,
+      "max_usd": null,
+      "by_model": {}
+    },
+    "judge_stats": {},
+    "config_sha256": "f8d501658872a24a",
+    "finished_at": "[..]"
+  }
+}

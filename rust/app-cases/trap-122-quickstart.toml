@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["quickstart", "héllo wörld", "--describe", "nothing", "--dir", "qs3"]
+status.code = 2
+fs.sandbox = true

@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/claude.yaml", "calibrate", "--file", "rust/fixtures/proj/cal-big.jsonl"]
+status.code = 1
+fs.sandbox = true

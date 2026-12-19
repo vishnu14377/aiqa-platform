@@ -1,0 +1,1 @@
+error: --auth must be gcp_id_token, gcp_access_token, bearer:ENV_VAR or header:Name:ENV_VAR

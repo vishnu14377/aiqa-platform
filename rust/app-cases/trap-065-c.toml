@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "monitor", "--from", "rust/fixtures/proj/prod2.jsonl", "--limit", "6"]
+status.code = 2
+fs.sandbox = true

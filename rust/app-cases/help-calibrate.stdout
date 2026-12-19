@@ -1,0 +1,5 @@
+usage: aiqa calibrate [-h] [--file FILE]
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE

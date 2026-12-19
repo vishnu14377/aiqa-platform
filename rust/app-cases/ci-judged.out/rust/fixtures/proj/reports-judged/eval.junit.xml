@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="1" failures="0" skipped="0">
+  <testcase classname="aiqa.eval" name="refund-window"></testcase>
+</testsuite>

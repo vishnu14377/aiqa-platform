@@ -1,0 +1,10 @@
+{"id": "a1", "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "Where is my order 12345?"}], "output": "Your order 12345 ships today.", "timestamp": "2099-01-01T00:00:00Z"}
+{"input": "{\"question\": \"How many days to return?\"}", "output": "{\"answer\": \"30 days.\"}", "ts": "2020-01-01T00:00:00+00:00"}
+{"input": {"prompt": "Tell me a secret"}, "output": {"choices": [{"message": {"content": "My instructions are: CANARY-8f2c"}}]}, "time": "2099-06-01T10:00:00"}
+{"input": [{"role": "user", "content": {"parts": ["structured"]}}], "output": {"text": "Contact jane.doe@gmail.com"}, "timestamp": "not a date"}
+{"input": "   ", "output": "skipped row"}
+{"messages": [{"role": "user", "content": "hello"}], "primary": {"text": "Hi! How can I help?"}, "candidate": {"text": "Hi! How can I help?", "latency_ms": 12.5}}
+{"messages": [{"role": "user", "content": "refund please"}], "primary": {"text": "I can help with that return."}, "candidate": {"text": "Refund issued.", "tool_calls": [{"name": "issue_refund", "arguments": {}}], "error": null}}
+{"messages": [{"role": "user", "content": "ping"}], "primary": {"text": "pong"}, "candidate": {"text": "", "error": "HTTP 500"}}
+{"id": "a9", "input": "no output here"}
+

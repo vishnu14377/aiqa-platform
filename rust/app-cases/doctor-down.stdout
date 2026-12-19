@@ -1,0 +1,13 @@
+[ok  ] config [CWD]/rust/fixtures/proj/dd.yaml (project dd)
+[FAIL] target: Request to http://127.0.0.1:9/x failed: <urlopen error [Errno 111] Connection refused>
+[FAIL] judge broken: HTTP 400 from http://127.0.0.1:8010/v1/chat/completions: {"type": "error", "error": {"type": "invalid_request_error", "message": "model not found"}}
+[FAIL] calibration: judge has no calibration run (run `aiqa calibrate`)
+[warn] golden dataset: 0 rows (aim for 20+)
+[warn] calibration dataset: 0 rows (aim for 30+)
+[ok  ] red team canary set
+[ok  ] budget cap 1 USD per run
+[ok  ] notifications on
+[ok  ] tickets go to jira P
+[FAIL] dashboard access: access.mode must be open, token or iap (got wrong)
+
+4 problem(s) to fix first

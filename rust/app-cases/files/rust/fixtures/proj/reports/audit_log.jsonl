@@ -1,0 +1,2 @@
+{"at": "2026-12-19T03:12:48.518637+00:00", "user": "Dana Lee", "role": null, "action": "signoff", "detail": {"decision": "hold", "note": "CAB-1", "verdict_at_signoff": "not_ready", "override": false}}
+{"at": "2026-12-19T03:13:38.001494+00:00", "user": "seed", "role": null, "action": "evidence_pack", "detail": {"out": "evidence-signed", "signed": true}}

@@ -1,0 +1,3 @@
+{"at": "[..]", "user": "Dana Lee", "role": null, "action": "signoff", "detail": {"decision": "hold", "note": "CAB-1", "verdict_at_signoff": "not_ready", "override": false}}
+{"at": "[..]", "user": "seed", "role": null, "action": "evidence_pack", "detail": {"out": "evidence-signed", "signed": true}}
+{"at": "[..]", "user": "Dana", "role": null, "action": "signoff", "detail": {"decision": "ship", "note": "accepted", "verdict_at_signoff": "not_ready", "override": true}}

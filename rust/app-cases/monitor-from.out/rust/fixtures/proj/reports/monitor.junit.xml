@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.monitor" tests="6" failures="0" skipped="4">
+  <testcase classname="aiqa.monitor" name="a1"><skipped/></testcase>
+  <testcase classname="aiqa.monitor" name="f09b08b7203f"><skipped/></testcase>
+  <testcase classname="aiqa.monitor" name="0502774eee46"></testcase>
+  <testcase classname="aiqa.monitor" name="a97972e22ee0"></testcase>
+  <testcase classname="aiqa.monitor" name="312a7f595f21"><skipped/></testcase>
+  <testcase classname="aiqa.monitor" name="995008495b32"><skipped/></testcase>
+</testsuite>

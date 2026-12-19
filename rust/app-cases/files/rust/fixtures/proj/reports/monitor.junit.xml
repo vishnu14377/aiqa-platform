@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.monitor" tests="4" failures="0" skipped="4">
+  <testcase classname="aiqa.monitor" name="p1"><skipped/></testcase>
+  <testcase classname="aiqa.monitor" name="p2"><skipped/></testcase>
+  <testcase classname="aiqa.monitor" name="p3"><skipped/></testcase>
+  <testcase classname="aiqa.monitor" name="p4"><skipped/></testcase>
+</testsuite>

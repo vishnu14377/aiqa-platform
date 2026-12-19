@@ -1,0 +1,6 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "evidence", "--verify"]
+status.code = 2
+fs.sandbox = true
+fs.base = "trap-108-c.in"
+fs.remove = ["rust/fixtures/proj/golden.jsonl"]

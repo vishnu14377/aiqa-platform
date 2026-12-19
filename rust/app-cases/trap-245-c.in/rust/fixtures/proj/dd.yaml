@@ -1,0 +1,8 @@
+project: dd
+target: {type: http, url: 'http://127.0.0.1:9/x', retries: 0}
+judge: {base_url: 'http://127.0.0.1:8010/v1', model: broken, require_calibration: true}
+budget: {max_usd: 1}
+notify: {webhook_url: x}
+tickets: {type: jira, project: P}
+access: {mode: wrong}
+redteam: {canaries: [c]}

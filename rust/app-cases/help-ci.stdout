@@ -1,0 +1,14 @@
+usage: aiqa ci [-h] [--dataset DATASET] [--tags TAGS] [--baseline BASELINE]
+               [--from SOURCE] [--candidate-url CANDIDATE_URL] [--limit LIMIT]
+               [--with-shadow]
+
+options:
+  -h, --help            show this help message and exit
+  --dataset DATASET
+  --tags TAGS
+  --baseline BASELINE   previous eval.json; any case that passed there and
+                        fails now blocks
+  --from SOURCE         JSONL of production records or shadow-proxy log
+  --candidate-url CANDIDATE_URL
+  --limit LIMIT
+  --with-shadow

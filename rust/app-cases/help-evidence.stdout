@@ -1,0 +1,6 @@
+usage: aiqa evidence [-h] [--out OUT] [--verify]
+
+options:
+  -h, --help  show this help message and exit
+  --out OUT   folder (default reports/evidence)
+  --verify    check an existing pack's hashes and signature

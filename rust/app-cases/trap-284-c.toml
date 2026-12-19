@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/judge.yaml", "eval", "--baseline", "héllo wörld", "--tags", "policy,format,hallucination"]
+status.code = 0
+fs.sandbox = true

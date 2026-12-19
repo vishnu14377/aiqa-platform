@@ -1,0 +1,5 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/nf.yaml", "summary", "--notify"]
+status.code = 1
+fs.sandbox = true
+fs.base = "summary-notify-fail.in"

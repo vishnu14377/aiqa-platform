@@ -1,0 +1,3 @@
+usage: aiqa signoff [-h] --by BY --decision {ship,hold} [--note NOTE]
+                    [--override]
+aiqa signoff: error: argument --decision: invalid choice: 'héllo wörld' (choose from 'ship', 'hold')

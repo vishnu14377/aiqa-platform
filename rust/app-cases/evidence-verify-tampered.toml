@@ -1,0 +1,6 @@
+bin.name = "aiqa"
+args = ["-c", "rust/fixtures/proj/judge.yaml", "evidence", "--verify"]
+status.code = 1
+fs.sandbox = true
+fs.base = "evidence-verify-tampered.in"
+fs.remove = ["rust/fixtures/proj/golden.jsonl"]

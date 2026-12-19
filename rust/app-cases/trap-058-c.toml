@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "héllo wörld", "compare", "--no-redteam", "--tags", "policy,tools"]
+status.code = 2
+fs.sandbox = true

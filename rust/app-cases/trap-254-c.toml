@@ -1,0 +1,4 @@
+bin.name = "aiqa"
+args = ["-c", "👍🏽 thumbs", "shadow-proxy"]
+status.code = 2
+fs.sandbox = true

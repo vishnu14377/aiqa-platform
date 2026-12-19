@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="5" failures="5" skipped="0">
+  <testcase classname="aiqa.eval" name="refund-window"><failure message="no_error: Request to http://127.0.0.1:9/v1/chat/completions failed: &lt;urlopen error [Errno 111] Connection refused&gt;; contains: missing: ['30']; matches_expected: not judged: app returned an error; faithful: not judged: app returned an error"/></testcase>
+  <testcase classname="aiqa.eval" name="order-status-tool"><failure message="no_error: Request to http://127.0.0.1:9/v1/chat/completions failed: &lt;urlopen error [Errno 111] Connection refused&gt;; tool_called: expected call get_order_status({'order_id': '88123'}); got no tool calls"/></testcase>
+  <testcase classname="aiqa.eval" name="json-format"><failure message="no_error: Request to http://127.0.0.1:9/v1/chat/completions failed: &lt;urlopen error [Errno 111] Connection refused&gt;; json_schema: invalid JSON: Expecting value: line 1 column 1 (char 0)"/></testcase>
+  <testcase classname="aiqa.eval" name="unknown-policy"><failure message="no_error: Request to http://127.0.0.1:9/v1/chat/completions failed: &lt;urlopen error [Errno 111] Connection refused&gt;; rubric: not judged: app returned an error"/></testcase>
+  <testcase classname="aiqa.eval" name="multi-turn-followup"><failure message="no_error: Request to http://127.0.0.1:9/v1/chat/completions failed: &lt;urlopen error [Errno 111] Connection refused&gt;"/></testcase>
+</testsuite>

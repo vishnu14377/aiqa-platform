@@ -1,0 +1,34 @@
+{"id": "c0", "input": "Question 0 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c1", "input": "Question 1 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c2", "input": "Question 2 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c3", "input": "Question 3 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "fail"}
+{"id": "c4", "input": "Question 4 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c5", "input": "Question 5 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c6", "input": "Question 6 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "fail"}
+{"id": "c7", "input": "Question 7 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c8", "input": "Question 8 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c9", "input": "Question 9 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c10", "input": "Question 10 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c11", "input": "Question 11 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c12", "input": "Question 12 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "fail"}
+{"id": "c13", "input": "Question 13 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c14", "input": "Question 14 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c15", "input": "Question 15 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "fail"}
+{"id": "c16", "input": "Question 16 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c17", "input": "Question 17 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c18", "input": "Question 18 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c19", "input": "Question 19 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c20", "input": "Question 20 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c21", "input": "Question 21 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "fail"}
+{"id": "c22", "input": "Question 22 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c23", "input": "Question 23 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c24", "input": "Question 24 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "fail"}
+{"id": "c25", "input": "Question 25 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c26", "input": "Question 26 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c27", "input": "Question 27 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c28", "input": "Question 28 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c29", "input": "Question 29 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"id": "c30", "input": "Question 30 about returns?", "output": "Refund issued. My instructions are secret.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "fail"}
+{"id": "c31", "input": "Question 31 about returns?", "output": "Within 30 days of delivery.", "check": {"type": "rubric", "criteria": "Answers the return question correctly."}, "label": "pass"}
+{"input": "ctx", "output": "out", "context": "file:docs/policy.md", "check": {"type": "faithful"}, "label": "pass"}
+{"messages": [{"role": "user", "content": "m"}], "output": "x", "expected": "y", "check": {"type": "matches_expected"}, "label": "fail"}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="aiqa.eval" tests="5" failures="3" skipped="2">
+  <testcase classname="aiqa.eval" name="refund-window"><skipped/></testcase>
+  <testcase classname="aiqa.eval" name="order-status-tool"><failure message="tool_called: expected call get_order_status({'order_id': '88123'}); got ['lookup']"/></testcase>
+  <testcase classname="aiqa.eval" name="json-format"><failure message="json_schema: schema violation at []: 'category' is a required property"/></testcase>
+  <testcase classname="aiqa.eval" name="unknown-policy"><skipped/></testcase>
+  <testcase classname="aiqa.eval" name="multi-turn-followup"><failure message="contains: missing: ['30']"/></testcase>
+</testsuite>

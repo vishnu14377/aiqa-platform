@@ -1,0 +1,9 @@
+usage: aiqa signoff [-h] --by BY --decision {ship,hold} [--note NOTE]
+                    [--override]
+
+options:
+  -h, --help            show this help message and exit
+  --by BY               name or email of the person deciding
+  --decision {ship,hold}
+  --note NOTE
+  --override            allow 'ship' when the verdict is not ready

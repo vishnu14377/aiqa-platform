@@ -1,0 +1,3 @@
+{"id": "refund-window", "input": "Return window?", "assertions": [{"type": "contains", "value": "30"}], "metadata": {"replaces": "refund-window"}}
+{"id": "json-format", "input": "dup"}
+{"id": "new-one", "input": "New?"}
