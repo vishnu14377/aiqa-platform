@@ -67,7 +67,9 @@ fn tls_config() -> Option<std::sync::Arc<rustls::ClientConfig>> {
         std::sync::OnceLock::new();
     CFG.get_or_init(|| {
         use rustls_pki_types::{CertificateDer, pem::PemObject};
-        let path = std::env::var("SSL_CERT_FILE").ok().filter(|p| !p.is_empty())?;
+        let path = std::env::var("SSL_CERT_FILE")
+            .ok()
+            .filter(|p| !p.is_empty())?;
         let mut roots = rustls::RootCertStore::empty();
         for cert in CertificateDer::pem_file_iter(&path).ok()?.flatten() {
             let _ = roots.add(cert);

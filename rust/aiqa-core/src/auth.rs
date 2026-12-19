@@ -172,7 +172,9 @@ fn sa_exchange(key: &Value, extra: Value) -> Result<Value> {
     }
     let jwt = sa_jwt(key, claims)?;
     let token_url = "https://oauth2.googleapis.com/token";
-    let resp = crate::http::builder(token_url).build().post(token_url)
+    let resp = crate::http::builder(token_url)
+        .build()
+        .post(token_url)
         .send_form(&[
             ("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer"),
             ("assertion", &jwt),
@@ -228,7 +230,9 @@ fn iam(sa: &str, method: &str, body: Value, source: &str) -> Result<Value> {
     let url = format!(
         "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/{sa}:{method}"
     );
-    let resp = crate::http::builder(&url).build().post(&url)
+    let resp = crate::http::builder(&url)
+        .build()
+        .post(&url)
         .set("Authorization", &format!("Bearer {source}"))
         .send_json(body)
         .map_err(|e| Error::Auth(e.to_string()))?;
