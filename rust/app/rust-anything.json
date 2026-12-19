@@ -24,5 +24,36 @@
     "summary",
     "tickets"
   ],
-  "units": []
+  "units": [
+    {
+      "name": "aiqa-core",
+      "crate": "aiqa-core",
+      "path": "../aiqa-core",
+      "commands": [
+        "aiqa",
+        "agent",
+        "calibrate",
+        "ci",
+        "compare",
+        "doctor",
+        "eval",
+        "evidence",
+        "export-site",
+        "generate",
+        "init",
+        "monitor",
+        "portfolio",
+        "promote",
+        "quickstart",
+        "redteam",
+        "serve",
+        "shadow",
+        "shadow-proxy",
+        "signoff",
+        "summary",
+        "tickets"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_AIQA_CORE"
+    }
+  ]
 }

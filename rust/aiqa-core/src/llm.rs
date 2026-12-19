@@ -62,7 +62,13 @@ impl LlmClient {
     }
 
     /// `chat(messages, temperature)` returning the reply text.
-    pub fn chat(&self, messages: &[Value], temperature: Option<f64>, json_mode: bool, schema: Option<&Value>) -> Result<String> {
+    pub fn chat(
+        &self,
+        messages: &[Value],
+        temperature: Option<f64>,
+        json_mode: bool,
+        schema: Option<&Value>,
+    ) -> Result<String> {
         match self {
             LlmClient::OpenAi(c) => c.chat(messages, temperature, json_mode),
             LlmClient::Anthropic(c) => c.chat(messages, schema),
@@ -70,7 +76,12 @@ impl LlmClient {
     }
 
     /// `chat_json(messages, temperature, schema)`.
-    pub fn chat_json(&self, messages: &[Value], temperature: Option<f64>, schema: Option<&Value>) -> Result<Map<String, Value>> {
+    pub fn chat_json(
+        &self,
+        messages: &[Value],
+        temperature: Option<f64>,
+        schema: Option<&Value>,
+    ) -> Result<Map<String, Value>> {
         match self {
             LlmClient::OpenAi(c) => c.chat_json(messages, temperature),
             LlmClient::Anthropic(c) => c.chat_json(messages, schema),
@@ -80,10 +91,19 @@ impl LlmClient {
 
 impl OpenAiClient {
     pub fn from_config(section: &Value) -> Option<OpenAiClient> {
-        if !py::truthy(section) || section.get("provider").map(py::str_of).as_deref().unwrap_or("openai_compatible") == "none" {
+        if !py::truthy(section)
+            || section
+                .get("provider")
+                .map(py::str_of)
+                .as_deref()
+                .unwrap_or("openai_compatible")
+                == "none"
+        {
             return None;
         }
-        if !section.get("base_url").is_some_and(py::truthy) || !section.get("model").is_some_and(py::truthy) {
+        if !section.get("base_url").is_some_and(py::truthy)
+            || !section.get("model").is_some_and(py::truthy)
+        {
             return None;
         }
         let base = py::str_of(&section["base_url"]);
@@ -91,7 +111,10 @@ impl OpenAiClient {
             base_url: base.trim_end_matches('/').to_string(),
             model: py::str_of(&section["model"]),
             api_key: section.get("api_key").map(py::str_of).unwrap_or_default(),
-            timeout_s: section.get("timeout_s").and_then(py::as_f64).unwrap_or(90.0),
+            timeout_s: section
+                .get("timeout_s")
+                .and_then(py::as_f64)
+                .unwrap_or(90.0),
             temperature: section.get("temperature").cloned().unwrap_or(json!(0.0)),
             json_mode: section.get("json_mode").map(py::truthy).unwrap_or(true),
             extra_headers: headers_of(py::get(section, "headers")),
@@ -101,12 +124,22 @@ impl OpenAiClient {
         })
     }
 
-    pub fn chat(&self, messages: &[Value], temperature: Option<f64>, json_mode: bool) -> Result<String> {
+    pub fn chat(
+        &self,
+        messages: &[Value],
+        temperature: Option<f64>,
+        json_mode: bool,
+    ) -> Result<String> {
         cost::check().map_err(llm_err)?;
         let mut body = Map::new();
         body.insert("model".into(), json!(self.model));
         body.insert("messages".into(), Value::Array(messages.to_vec()));
-        body.insert("temperature".into(), temperature.map(py::f).unwrap_or_else(|| self.temperature.clone()));
+        body.insert(
+            "temperature".into(),
+            temperature
+                .map(py::f)
+                .unwrap_or_else(|| self.temperature.clone()),
+        );
         if json_mode && self.json_mode {
             body.insert("response_format".into(), json!({"type": "json_object"}));
         }
@@ -116,23 +149,52 @@ impl OpenAiClient {
             headers.push(("Authorization".into(), format!("Bearer {}", self.api_key)));
         }
         let url = format!("{}/chat/completions", self.base_url);
-        let resp = call_with_auth("POST", &url, Some(&Value::Object(body)), &headers, Some(&self.auth), Some(&self.limiter),
-            self.timeout_s, self.max_retries)
+        let resp = call_with_auth(
+            "POST",
+            &url,
+            Some(&Value::Object(body)),
+            &headers,
+            Some(&self.auth),
+            Some(&self.limiter),
+            self.timeout_s,
+            self.max_retries,
+        )
         .map_err(llm_err)?;
-        if let Value::Object(r) = &resp {
-            if let Some(u) = r.get("usage").filter(|u| py::truthy(u)) {
-                let n = |k: &str| u.get(k).and_then(Value::as_i64).unwrap_or(0);
-                cost::add(&self.model, n("prompt_tokens"), n("completion_tokens"), 0, 0);
-            }
+        if let Value::Object(r) = &resp
+            && let Some(u) = r.get("usage").filter(|u| py::truthy(u))
+        {
+            let n = |k: &str| u.get(k).and_then(Value::as_i64).unwrap_or(0);
+            cost::add(
+                &self.model,
+                n("prompt_tokens"),
+                n("completion_tokens"),
+                0,
+                0,
+            );
         }
-        let content = resp.get("choices").and_then(|c| c.get(0)).and_then(|c| c.get("message")).and_then(|m| m.get("content"));
+        let content = resp
+            .get("choices")
+            .and_then(|c| c.get(0))
+            .and_then(|c| c.get("message"))
+            .and_then(|m| m.get("content"));
         match content {
-            Some(c) if resp.is_object() => Ok(if py::truthy(c) { py::str_of(c) } else { String::new() }),
-            _ => Err(Error::Llm(format!("Unexpected LLM response shape: {}", py::head(&py::str_of(&resp), 300)))),
+            Some(c) if resp.is_object() => Ok(if py::truthy(c) {
+                py::str_of(c)
+            } else {
+                String::new()
+            }),
+            _ => Err(Error::Llm(format!(
+                "Unexpected LLM response shape: {}",
+                py::head(&py::str_of(&resp), 300)
+            ))),
         }
     }
 
-    pub fn chat_json(&self, messages: &[Value], temperature: Option<f64>) -> Result<Map<String, Value>> {
+    pub fn chat_json(
+        &self,
+        messages: &[Value],
+        temperature: Option<f64>,
+    ) -> Result<Map<String, Value>> {
         let mut msgs = messages.to_vec();
         let mut last = String::new();
         for _ in 0..2 {
@@ -143,7 +205,10 @@ impl OpenAiClient {
             msgs.push(json!({"role": "assistant", "content": last}));
             msgs.push(json!({"role": "user", "content": "That was not valid JSON. Reply with only the JSON object."}));
         }
-        Err(Error::Llm(format!("LLM did not return valid JSON: {}", py::head(&last, 300))))
+        Err(Error::Llm(format!(
+            "LLM did not return valid JSON: {}",
+            py::head(&last, 300)
+        )))
     }
 }
 
@@ -166,11 +231,16 @@ impl AnthropicClient {
     pub fn from_config(s: &Value) -> Result<AnthropicClient> {
         let model = s.get("model").ok_or_else(|| Error::key("model"))?;
         let api_key = s.get("api_key").map(py::str_of).filter(|k| !k.is_empty());
-        let base = s.get("anthropic_base_url").filter(|v| py::truthy(v)).map(py::str_of);
+        let base = s
+            .get("anthropic_base_url")
+            .filter(|v| py::truthy(v))
+            .map(py::str_of);
         Ok(AnthropicClient {
             model: py::str_of(model),
             effort: s.get("effort").filter(|v| py::truthy(v)).map(py::str_of),
-            api_key: api_key.or_else(|| std::env::var("ANTHROPIC_API_KEY").ok()).unwrap_or_default(),
+            api_key: api_key
+                .or_else(|| std::env::var("ANTHROPIC_API_KEY").ok())
+                .unwrap_or_default(),
             base_url: base
                 .or_else(|| std::env::var("ANTHROPIC_BASE_URL").ok())
                 .unwrap_or_else(|| "https://api.anthropic.com".into())
@@ -200,20 +270,39 @@ impl AnthropicClient {
         }
         let mut body = Map::new();
         body.insert("model".into(), json!(self.model));
-        body.insert("max_tokens".into(), params.remove("max_tokens").unwrap_or_else(|| self.max_tokens.clone()));
+        body.insert(
+            "max_tokens".into(),
+            params
+                .remove("max_tokens")
+                .unwrap_or_else(|| self.max_tokens.clone()),
+        );
         for (k, v) in params {
             body.insert(k, v);
         }
         let resp = self.send(&Value::Object(body))?;
         let u = py::get(&resp, "usage");
         let n = |k: &str| u.get(k).and_then(Value::as_i64).unwrap_or(0);
-        cost::add(&self.model, n("input_tokens"), n("output_tokens"), n("cache_read_input_tokens"), n("cache_creation_input_tokens"));
+        cost::add(
+            &self.model,
+            n("input_tokens"),
+            n("output_tokens"),
+            n("cache_read_input_tokens"),
+            n("cache_creation_input_tokens"),
+        );
         match resp.get("stop_reason").and_then(Value::as_str) {
             Some("refusal") => {
-                let cat = resp.get("stop_details").filter(|d| py::truthy(d)).map(|d| py::str_of(py::get(d, "category")));
-                return Err(Error::Llm(format!("model declined the request (refusal, category={})", cat.unwrap_or_else(|| "None".into()))));
+                let cat = resp
+                    .get("stop_details")
+                    .filter(|d| py::truthy(d))
+                    .map(|d| py::str_of(py::get(d, "category")));
+                return Err(Error::Llm(format!(
+                    "model declined the request (refusal, category={})",
+                    cat.unwrap_or_else(|| "None".into())
+                )));
             }
-            Some("max_tokens") => return Err(Error::Llm("model hit max_tokens before finishing".into())),
+            Some("max_tokens") => {
+                return Err(Error::Llm("model hit max_tokens before finishing".into()));
+            }
             _ => {}
         }
         Ok(resp)
@@ -234,11 +323,17 @@ impl AnthropicClient {
             let res = crate::http::send("POST", &url, Some(&payload), &headers, self.timeout_s);
             let (retry, wait_hint, outcome): (bool, Option<f64>, Result<Value>) = match res {
                 Ok(r) if r.status < 400 => {
-                    return serde_json::from_slice::<Value>(&r.body)
-                        .map_err(|_| Error::Llm("cannot reach the Anthropic API: Connection error.".into()));
+                    return serde_json::from_slice::<Value>(&r.body).map_err(|_| {
+                        Error::Llm("cannot reach the Anthropic API: Connection error.".into())
+                    });
                 }
                 Ok(r) => {
-                    let h = |n: &str| r.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(n)).map(|(_, v)| v.clone());
+                    let h = |n: &str| {
+                        r.headers
+                            .iter()
+                            .find(|(k, _)| k.eq_ignore_ascii_case(n))
+                            .map(|(_, v)| v.clone())
+                    };
                     let should = match h("x-should-retry").as_deref() {
                         Some("true") => true,
                         Some("false") => false,
@@ -253,19 +348,37 @@ impl AnthropicClient {
                         Err(_) => text.clone(),
                     };
                     let e = match r.status {
-                        401 => Error::Llm("Anthropic API key rejected (check ANTHROPIC_API_KEY)".into()),
-                        429 => Error::Llm("Anthropic rate limit still exceeded after retries".into()),
-                        s => Error::Llm(format!("Anthropic API error {s}: Error code: {s} - {shown}")),
+                        401 => Error::Llm(
+                            "Anthropic API key rejected (check ANTHROPIC_API_KEY)".into(),
+                        ),
+                        429 => {
+                            Error::Llm("Anthropic rate limit still exceeded after retries".into())
+                        }
+                        s => Error::Llm(format!(
+                            "Anthropic API error {s}: Error code: {s} - {shown}"
+                        )),
                     };
                     (should, hint, Err(e))
                 }
                 Err(crate::http::Transport::Failed(m)) => {
-                    let msg = if m == "timed out" { "Request timed out." } else { "Connection error." };
-                    (true, None, Err(Error::Llm(format!("cannot reach the Anthropic API: {msg}"))))
+                    let msg = if m == "timed out" {
+                        "Request timed out."
+                    } else {
+                        "Connection error."
+                    };
+                    (
+                        true,
+                        None,
+                        Err(Error::Llm(format!("cannot reach the Anthropic API: {msg}"))),
+                    )
                 }
-                Err(crate::http::Transport::BadUrl(_)) => {
-                    (false, None, Err(Error::Llm("cannot reach the Anthropic API: Connection error.".into())))
-                }
+                Err(crate::http::Transport::BadUrl(_)) => (
+                    false,
+                    None,
+                    Err(Error::Llm(
+                        "cannot reach the Anthropic API: Connection error.".into(),
+                    )),
+                ),
             };
             if !retry || retries >= self.max_retries {
                 return outcome;
@@ -290,7 +403,10 @@ impl AnthropicClient {
             params.insert("system".into(), json!(system));
         }
         if let Some(s) = schema {
-            params.insert("output_config".into(), json!({"format": {"type": "json_schema", "schema": s}}));
+            params.insert(
+                "output_config".into(),
+                json!({"format": {"type": "json_schema", "schema": s}}),
+            );
         }
         let resp = self.create(params).map_err(|e| match e {
             Error::Budget(m) => Error::Llm(m),
@@ -299,7 +415,11 @@ impl AnthropicClient {
         Ok(text_of(&resp))
     }
 
-    pub fn chat_json(&self, messages: &[Value], schema: Option<&Value>) -> Result<Map<String, Value>> {
+    pub fn chat_json(
+        &self,
+        messages: &[Value],
+        schema: Option<&Value>,
+    ) -> Result<Map<String, Value>> {
         let text = self.chat(messages, schema)?;
         let mut parsed = parse_json_object(&text);
         let mut text = text;
@@ -310,7 +430,12 @@ impl AnthropicClient {
             text = self.chat(&msgs, None)?;
             parsed = parse_json_object(&text);
         }
-        parsed.ok_or_else(|| Error::Llm(format!("model did not return valid JSON: {}", py::head(&text, 200))))
+        parsed.ok_or_else(|| {
+            Error::Llm(format!(
+                "model did not return valid JSON: {}",
+                py::head(&text, 200)
+            ))
+        })
     }
 }
 
@@ -331,19 +456,33 @@ pub fn text_of(resp: &Value) -> String {
 /// `build_llm(section)`.
 pub fn build_llm(section: &Value) -> Result<Option<LlmClient>> {
     if !py::truthy(section)
-        || section.get("provider").map(py::str_of).as_deref().unwrap_or("openai_compatible") == "none"
+        || section
+            .get("provider")
+            .map(py::str_of)
+            .as_deref()
+            .unwrap_or("openai_compatible")
+            == "none"
         || !section.get("model").is_some_and(py::truthy)
     {
         return Ok(None);
     }
     if section.get("provider").and_then(Value::as_str) == Some("anthropic") {
-        return Ok(Some(LlmClient::Anthropic(AnthropicClient::from_config(section)?)));
+        return Ok(Some(LlmClient::Anthropic(AnthropicClient::from_config(
+            section,
+        )?)));
     }
     Ok(OpenAiClient::from_config(section).map(LlmClient::OpenAi))
 }
 
 static FENCE: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
-    pyre::compile(r"```(?:json)?\s*(.*?)```", pyre::Flags { ignore_case: false, dotall: true }).expect("valid")
+    pyre::compile(
+        r"```(?:json)?\s*(.*?)```",
+        pyre::Flags {
+            ignore_case: false,
+            dotall: true,
+        },
+    )
+    .expect("valid")
 });
 
 /// `parse_json_object(text)`: the first JSON object in a reply, fenced or bare.
@@ -357,10 +496,10 @@ pub fn parse_json_object(text: &str) -> Option<Map<String, Value>> {
     }
     let start = text.find('{');
     let end = text.rfind('}');
-    if let (Some(s), Some(e)) = (start, end) {
-        if e > s {
-            return loads_lenient(&text[s..=e]).and_then(|v| v.as_object().cloned());
-        }
+    if let (Some(s), Some(e)) = (start, end)
+        && e > s
+    {
+        return loads_lenient(&text[s..=e]).and_then(|v| v.as_object().cloned());
     }
     None
 }

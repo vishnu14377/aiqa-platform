@@ -81,11 +81,11 @@
     "judge_stats": {
       "calls": 12,
       "malformed_retries": 4,
-      "early_stops": 1,
       "escalations": 2,
-      "settled_by_escalation": 2
+      "settled_by_escalation": 2,
+      "early_stops": 1
     },
-    "config_sha256": "96d173b279fcc3bd",
+    "config_sha256": "cae8a199a15fbbce",
     "finished_at": "[..]"
   }
 }

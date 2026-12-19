@@ -17,7 +17,8 @@ use yaml_rust2::scanner::{Marker, TScalarStyle};
 pub const NON_STR_KEY: &str = "\u{0}";
 
 static BOOL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)$").unwrap()
+    Regex::new(r"^(?:yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)$")
+        .unwrap()
 });
 static FLOAT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -67,7 +68,11 @@ fn int_value(text: &str) -> Value {
         s.parse().unwrap_or(0)
     };
     let v = sign * v;
-    if let Ok(i) = i64::try_from(v) { Value::from(i) } else { py::f(v as f64) }
+    if let Ok(i) = i64::try_from(v) {
+        Value::from(i)
+    } else {
+        py::f(v as f64)
+    }
 }
 
 fn float_value(text: &str) -> Value {
@@ -80,7 +85,11 @@ fn float_value(text: &str) -> Value {
         // JSON values cannot hold them; no aiqa setting takes one.
         return Value::String(text.to_string());
     }
-    let v = if s.contains(':') { base60(&s) } else { s.parse::<f64>().unwrap_or(0.0) };
+    let v = if s.contains(':') {
+        base60(&s)
+    } else {
+        s.parse::<f64>().unwrap_or(0.0)
+    };
     py::f(sign * v)
 }
 
@@ -90,7 +99,10 @@ pub fn resolve_plain(text: &str) -> Value {
         return Value::Null;
     }
     if BOOL.is_match(text) {
-        return Value::Bool(matches!(text, "yes" | "Yes" | "YES" | "true" | "True" | "TRUE" | "on" | "On" | "ON"));
+        return Value::Bool(matches!(
+            text,
+            "yes" | "Yes" | "YES" | "true" | "True" | "TRUE" | "on" | "On" | "ON"
+        ));
     }
     if INT.is_match(text) {
         return int_value(text);
@@ -227,7 +239,11 @@ impl MarkedEventReceiver for Composer {
                 let v = self.anchors.get(&id).cloned().unwrap_or(Value::Null);
                 self.push_value(v, false);
             }
-            Event::DocumentStart | Event::DocumentEnd | Event::StreamStart | Event::StreamEnd | Event::Nothing => {}
+            Event::DocumentStart
+            | Event::DocumentEnd
+            | Event::StreamStart
+            | Event::StreamEnd
+            | Event::Nothing => {}
         }
     }
 }
@@ -313,7 +329,13 @@ fn dump_seq(out: &mut String, a: &[Value], indent: usize) {
 fn scalar(v: &Value) -> String {
     match v {
         Value::Null => "null".into(),
-        Value::Bool(b) => if *b { "true".into() } else { "false".into() },
+        Value::Bool(b) => {
+            if *b {
+                "true".into()
+            } else {
+                "false".into()
+            }
+        }
         Value::Number(n) => yaml_number(n),
         Value::String(s) => string_scalar(s, false),
         Value::Array(_) => "[]".into(),
@@ -328,7 +350,11 @@ fn yaml_number(n: &Number) -> String {
             return ".nan".into();
         }
         if x.is_infinite() {
-            return if x > 0.0 { ".inf".into() } else { "-.inf".into() };
+            return if x > 0.0 {
+                ".inf".into()
+            } else {
+                "-.inf".into()
+            };
         }
         let r = py::float_repr(x).to_lowercase();
         // PyYAML: repr, and a '.0' before an exponent without a point
@@ -392,7 +418,11 @@ fn analyze(s: &str) -> Analysis {
     }
     let n = chars.len();
     for (index, &ch) in chars.iter().enumerate() {
-        let followed_by_whitespace = index + 1 >= n || matches!(chars[index + 1], '\0' | ' ' | '\t' | '\r' | '\n' | '\u{85}' | '\u{2028}' | '\u{2029}');
+        let followed_by_whitespace = index + 1 >= n
+            || matches!(
+                chars[index + 1],
+                '\0' | ' ' | '\t' | '\r' | '\n' | '\u{85}' | '\u{2028}' | '\u{2029}'
+            );
         if index == 0 {
             if "#,[]{}&*!|>'\"%@`".contains(ch) {
                 flow_indicators = true;
@@ -428,7 +458,9 @@ fn analyze(s: &str) -> Analysis {
         }
         let u = ch as u32;
         if !(ch == '\n' || (0x20..=0x7e).contains(&u)) {
-            let unicode_ok = (u == 0x85 || (0xa0..=0xd7ff).contains(&u) || (0xe000..=0xfffd).contains(&u)
+            let unicode_ok = (u == 0x85
+                || (0xa0..=0xd7ff).contains(&u)
+                || (0xe000..=0xfffd).contains(&u)
                 || (0x10000..0x110000).contains(&u))
                 && u != 0xfeff;
             if !unicode_ok {
@@ -463,7 +495,10 @@ fn analyze(s: &str) -> Analysis {
             previous_space = false;
             previous_break = false;
         }
-        preceded_by_whitespace = matches!(ch, '\0' | ' ' | '\t' | '\r' | '\n' | '\u{85}' | '\u{2028}' | '\u{2029}');
+        preceded_by_whitespace = matches!(
+            ch,
+            '\0' | ' ' | '\t' | '\r' | '\n' | '\u{85}' | '\u{2028}' | '\u{2029}'
+        );
     }
     let mut allow_flow_plain = true;
     let mut allow_block_plain = true;
@@ -496,7 +531,12 @@ fn analyze(s: &str) -> Analysis {
         allow_block_plain = false;
     }
     let _ = allow_flow_plain;
-    Analysis { multiline: line_breaks, allow_block_plain, allow_single, needs_double: special || space_break || break_space }
+    Analysis {
+        multiline: line_breaks,
+        allow_block_plain,
+        allow_single,
+        needs_double: special || space_break || break_space,
+    }
 }
 
 fn double_quoted(s: &str) -> String {
@@ -557,6 +597,9 @@ mod tests {
     #[test]
     fn dump_quotes_like_pyyaml() {
         let v = json!({"a": "{{input}}", "b": "http://x/y", "c": "${KEY}", "d": "yes", "e": 5, "f": [{"t": 1, "u": "x y"}], "g": "", "h": "a: b"});
-        assert_eq!(safe_dump(&v), "a: '{{input}}'\nb: http://x/y\nc: ${KEY}\nd: 'yes'\ne: 5\nf:\n- t: 1\n  u: x y\ng: ''\nh: 'a: b'\n");
+        assert_eq!(
+            safe_dump(&v),
+            "a: '{{input}}'\nb: http://x/y\nc: ${KEY}\nd: 'yes'\ne: 5\nf:\n- t: 1\n  u: x y\ng: ''\nh: 'a: b'\n"
+        );
     }
 }

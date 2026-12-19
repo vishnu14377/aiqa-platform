@@ -92,7 +92,12 @@ fn item<'a>(v: &'a Value, key: &str) -> Result<&'a Value> {
     v.get(key).ok_or_else(|| Error::key(key))
 }
 
-pub fn run_once(case: &Case, target: &Target, judge: &Judge, default_assertions: &[Value]) -> Result<RunResult> {
+pub fn run_once(
+    case: &Case,
+    target: &Target,
+    judge: &Judge,
+    default_assertions: &[Value],
+) -> Result<RunResult> {
     let mut result = RunResult::default();
     let turns = case.turns_list();
     if !turns.is_empty() {
@@ -103,7 +108,12 @@ pub fn run_once(case: &Case, target: &Target, judge: &Judge, default_assertions:
             let resp = target.call(&history);
             let is_last = i == turns.len() - 1;
             let mut specs: Vec<Value> = default_assertions.to_vec();
-            specs.extend(py::get(turn, "assertions").as_array().cloned().unwrap_or_default());
+            specs.extend(
+                py::get(turn, "assertions")
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default(),
+            );
             if is_last {
                 specs.extend(case.assertions());
             }
@@ -116,9 +126,19 @@ pub fn run_once(case: &Case, target: &Target, judge: &Judge, default_assertions:
                 Value::Null
             };
             let snapshot = history.clone();
-            let ctx = Ctx { resp: &resp, conversation: &snapshot, expected, context: case.context_text(), judge };
+            let ctx = Ctx {
+                resp: &resp,
+                conversation: &snapshot,
+                expected,
+                context: case.context_text(),
+                judge,
+            };
             let checks = run_checks(&specs, &ctx)?;
-            result.turns.push(Turn { input: user, response: resp.to_dict(), checks });
+            result.turns.push(Turn {
+                input: user,
+                response: resp.to_dict(),
+                checks,
+            });
             if resp.error.is_some() {
                 break;
             }
@@ -128,20 +148,41 @@ pub fn run_once(case: &Case, target: &Target, judge: &Judge, default_assertions:
     }
     let messages = case.initial_messages();
     let resp = target.call(&messages);
-    let ctx = Ctx { resp: &resp, conversation: &messages, expected: case.expected.clone(), context: case.context_text(), judge };
+    let ctx = Ctx {
+        resp: &resp,
+        conversation: &messages,
+        expected: case.expected.clone(),
+        context: case.context_text(),
+        judge,
+    };
     let mut specs: Vec<Value> = default_assertions.to_vec();
     specs.extend(case.assertions());
     let checks = run_checks(&specs, &ctx)?;
     let input = match messages.last() {
         Some(m) => item(m, "content")?.clone(),
-        None => return Err(Error::Other("IndexError".into(), "list index out of range".into())),
+        None => {
+            return Err(Error::Other(
+                "IndexError".into(),
+                "list index out of range".into(),
+            ));
+        }
     };
-    result.turns.push(Turn { input, response: resp.to_dict(), checks });
+    result.turns.push(Turn {
+        input,
+        response: resp.to_dict(),
+        checks,
+    });
     Ok(result)
 }
 
-pub fn run_case(case: &Case, target: &Target, judge: &Judge, default_assertions: &[Value], repeats: i64, policy: &str)
--> Result<CaseResult> {
+pub fn run_case(
+    case: &Case,
+    target: &Target,
+    judge: &Judge,
+    default_assertions: &[Value],
+    repeats: i64,
+    policy: &str,
+) -> Result<CaseResult> {
     let mut runs = Vec::new();
     for _ in 0..repeats.max(1) {
         runs.push(run_once(case, target, judge, default_assertions)?);
@@ -159,18 +200,31 @@ pub fn run_case(case: &Case, target: &Target, judge: &Judge, default_assertions:
     let flaky = distinct.len() > 1;
     let n_pass = statuses.iter().filter(|s| **s == "pass").count();
     let status = if distinct.contains(&"fail") {
-        if policy == "majority" && n_pass as f64 > runs.len() as f64 / 2.0 { "pass" } else { "fail" }
+        if policy == "majority" && n_pass as f64 > runs.len() as f64 / 2.0 {
+            "pass"
+        } else {
+            "fail"
+        }
     } else if distinct.contains(&"skipped") {
         "skipped"
     } else {
         "pass"
     };
-    Ok(CaseResult { case: case.clone(), runs, status: status.into(), flaky })
+    Ok(CaseResult {
+        case: case.clone(),
+        runs,
+        status: status.into(),
+        flaky,
+    })
 }
 
 /// `ThreadPoolExecutor(max_workers).map(f, items)`: results in input order; the first error (in
 /// input order) is raised after every item has run.
-pub fn pmap<T: Sync, R: Send>(workers: i64, items: &[T], f: impl Fn(&T) -> Result<R> + Sync) -> Result<Vec<R>> {
+pub fn pmap<T: Sync, R: Send>(
+    workers: i64,
+    items: &[T],
+    f: impl Fn(&T) -> Result<R> + Sync,
+) -> Result<Vec<R>> {
     if workers <= 0 {
         return Err(Error::Value("max_workers must be greater than 0".into()));
     }
@@ -195,7 +249,12 @@ pub fn pmap<T: Sync, R: Send>(workers: i64, items: &[T], f: impl Fn(&T) -> Resul
     for slot in slots {
         match slot.into_inner().unwrap_or_else(|p| p.into_inner()) {
             Some(r) => out.push(r?),
-            None => return Err(Error::Other("RuntimeError".into(), "worker did not run".into())),
+            None => {
+                return Err(Error::Other(
+                    "RuntimeError".into(),
+                    "worker did not run".into(),
+                ));
+            }
         }
     }
     Ok(out)

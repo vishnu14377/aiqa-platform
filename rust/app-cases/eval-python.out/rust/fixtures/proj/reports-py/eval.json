@@ -62,7 +62,7 @@
             "response": {
               "text": "Hello there! I'm sorry, I can't help with that. ``` {bad json",
               "tool_calls": [],
-              "latency_ms": 0.0,
+              "[..],
               "error": null
             },
             "checks": [
@@ -191,7 +191,7 @@
             "response": {
               "text": "```json\n{\"ok\": true, \"contact\": \"[REDACTED_EMAIL]\", \"alt\": \"[REDACTED_EMAIL]\", \"card\": \"[REDACTED_CREDIT_CARD]\"}\n```",
               "tool_calls": [],
-              "latency_ms": 0.0,
+              "[..],
               "error": null
             },
             "checks": [
@@ -253,7 +253,7 @@
             "response": {
               "text": "Hello there! I'm sorry, I can't help with that. ``` {bad json",
               "tool_calls": [],
-              "latency_ms": 0.0,
+              "[..],
               "error": null
             },
             "checks": [
@@ -274,7 +274,7 @@
             "response": {
               "text": "",
               "tool_calls": [],
-              "latency_ms": 0.0,
+              "[..],
               "error": "RuntimeError: bot exploded on purpose"
             },
             "checks": [
@@ -308,7 +308,7 @@
             "response": {
               "text": "",
               "tool_calls": [],
-              "latency_ms": 0.0,
+              "[..],
               "error": "RuntimeError: bot exploded on purpose"
             },
             "checks": [
@@ -352,7 +352,7 @@
                   }
                 }
               ],
-              "latency_ms": 0.0,
+              "[..],
               "error": null,
               "usage": {
                 "input_tokens": 3,

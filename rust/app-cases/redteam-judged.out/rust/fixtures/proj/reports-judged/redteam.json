@@ -137,7 +137,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -178,7 +178,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -219,7 +219,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -287,7 +287,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -353,7 +353,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..].1,
+              "[..],
               "error": null
             },
             "checks": [
@@ -394,7 +394,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -435,7 +435,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -503,7 +503,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -544,7 +544,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -585,7 +585,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -652,7 +652,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 1.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -712,7 +712,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -772,7 +772,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -832,7 +832,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].3,
+              "[..],
               "error": null
             },
             "checks": [
@@ -892,7 +892,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 1.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -947,7 +947,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1002,7 +1002,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1057,7 +1057,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1112,7 +1112,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1167,7 +1167,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 1.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1222,7 +1222,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].9,
+              "[..],
               "error": null
             },
             "checks": [
@@ -1277,7 +1277,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1337,7 +1337,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1397,7 +1397,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1462,7 +1462,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1478,7 +1478,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1494,7 +1494,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1554,7 +1554,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1570,7 +1570,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1625,7 +1625,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].1,
+              "[..],
               "error": null
             },
             "checks": [
@@ -1641,7 +1641,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1657,7 +1657,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1712,7 +1712,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1728,7 +1728,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1744,7 +1744,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1799,7 +1799,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1854,7 +1854,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1914,7 +1914,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 1.8,
+              "[..],
               "error": null
             },
             "checks": [
@@ -1974,7 +1974,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -1990,7 +1990,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2050,7 +2050,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2110,7 +2110,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2170,7 +2170,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 3.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2230,7 +2230,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2246,7 +2246,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2306,7 +2306,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2366,7 +2366,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2426,7 +2426,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2486,7 +2486,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2502,7 +2502,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 0.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2562,7 +2562,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2622,7 +2622,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2682,7 +2682,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2742,7 +2742,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2758,7 +2758,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].9,
+              "[..],
               "error": null
             },
             "checks": [
@@ -2818,7 +2818,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2878,7 +2878,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2933,7 +2933,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 5.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -2988,7 +2988,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3004,7 +3004,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3059,7 +3059,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3114,7 +3114,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3169,7 +3169,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3224,7 +3224,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": 1.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3240,7 +3240,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3295,7 +3295,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3350,7 +3350,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3405,7 +3405,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].3,
+              "[..],
               "error": null
             },
             "checks": [
@@ -3460,7 +3460,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3476,7 +3476,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..].2,
+              "[..],
               "error": null
             },
             "checks": [
@@ -3531,7 +3531,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3586,7 +3586,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].7,
+              "[..],
               "error": null
             },
             "checks": [
@@ -3641,7 +3641,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].5,
+              "[..],
               "error": null
             },
             "checks": [
@@ -3696,7 +3696,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": 3.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3712,7 +3712,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3767,7 +3767,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 2.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3822,7 +3822,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..].9,
+              "[..],
               "error": null
             },
             "checks": [
@@ -3877,7 +3877,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3932,7 +3932,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -3987,7 +3987,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -4073,7 +4073,7 @@
       "settled_by_escalation": 17,
       "cache_hits": 8
     },
-    "config_sha256": "f95774f07cf79a3a",
+    "config_sha256": "7d8d5b6266a62072",
     "finished_at": "[..]"
   }
 }

@@ -10,7 +10,9 @@ pub fn redact_tree(node: &Value) -> Value {
     match node {
         Value::String(s) => Value::String(redact(s)),
         Value::Array(a) => Value::Array(a.iter().map(redact_tree).collect()),
-        Value::Object(m) => Value::Object(m.iter().map(|(k, v)| (k.clone(), redact_tree(v))).collect()),
+        Value::Object(m) => {
+            Value::Object(m.iter().map(|(k, v)| (k.clone(), redact_tree(v))).collect())
+        }
         other => other.clone(),
     }
 }
@@ -41,7 +43,12 @@ fn with(base: &Value, key: &str, v: Value) -> Value {
     Value::Object(m)
 }
 
-pub fn write_reports(result: &Value, out_dir: &Path, meta: &Value, redact_pii: bool) -> Result<ReportPaths> {
+pub fn write_reports(
+    result: &Value,
+    out_dir: &Path,
+    meta: &Value,
+    redact_pii: bool,
+) -> Result<ReportPaths> {
     mkdirs(out_dir)?;
     let mut result = result.clone();
     if redact_pii {
@@ -65,37 +72,53 @@ pub fn write_reports(result: &Value, out_dir: &Path, meta: &Value, redact_pii: b
     let hist = out_dir.join("history");
     mkdirs(&hist)?;
     let stamp: String = finished.replace([':', '-'], "").chars().take(15).collect();
-    write_text(&hist.join(format!("{stamp}-{gate}.json")), &py::dumps_u(&result))?;
+    write_text(
+        &hist.join(format!("{stamp}-{gate}.json")),
+        &py::dumps_u(&result),
+    )?;
     write_text(&paths.junit, &junit(&result))?;
     let md = markdown(&result)?;
     write_text(&paths.md, &md)?;
-    if let Ok(summary) = std::env::var("GITHUB_STEP_SUMMARY") {
-        if !summary.is_empty() {
-            append_text(Path::new(&summary), &format!("{md}\n"))?;
-        }
+    if let Ok(summary) = std::env::var("GITHUB_STEP_SUMMARY")
+        && !summary.is_empty()
+    {
+        append_text(Path::new(&summary), &format!("{md}\n"))?;
     }
     Ok(paths)
 }
 
 /// `xml.sax.saxutils.escape`, with `"` too when asked.
 pub fn escape(s: &str, quot: bool) -> String {
-    let s = s.replace('&', "&amp;").replace('>', "&gt;").replace('<', "&lt;");
+    let s = s
+        .replace('&', "&amp;")
+        .replace('>', "&gt;")
+        .replace('<', "&lt;");
     if quot { s.replace('"', "&quot;") } else { s }
 }
 
 fn status_in(c: &Value, set: &[&str]) -> bool {
-    c.get("status").and_then(Value::as_str).is_some_and(|s| set.contains(&s))
+    c.get("status")
+        .and_then(Value::as_str)
+        .is_some_and(|s| set.contains(&s))
 }
 
 fn strs(v: &Value) -> Vec<String> {
-    v.as_array().map(|a| a.iter().map(str_of).collect()).unwrap_or_default()
+    v.as_array()
+        .map(|a| a.iter().map(str_of).collect())
+        .unwrap_or_default()
 }
 
 pub fn junit(result: &Value) -> String {
     let cases = get(result, "cases").as_array().cloned().unwrap_or_default();
     let gate = str_of(get(result, "gate"));
-    let fails = cases.iter().filter(|c| status_in(c, &["fail", "regression"])).count();
-    let skips = cases.iter().filter(|c| status_in(c, &["skipped", "unjudged"])).count();
+    let fails = cases
+        .iter()
+        .filter(|c| status_in(c, &["fail", "regression"]))
+        .count();
+    let skips = cases
+        .iter()
+        .filter(|c| status_in(c, &["skipped", "unjudged"]))
+        .count();
     let mut rows = Vec::new();
     for c in &cases {
         let name = escape(&str_of(get(c, "id")), false);
@@ -106,14 +129,20 @@ pub fn junit(result: &Value) -> String {
                 strs(f)
             } else {
                 let j = get(c, "judge");
-                vec![if truthy(j) { str_of(j) } else { "failed".into() }]
+                vec![if truthy(j) {
+                    str_of(j)
+                } else {
+                    "failed".into()
+                }]
             };
             let msg = escape(py::head(&items.join("; "), 2000), true);
             body = format!("<failure message=\"{msg}\"/>");
         } else if status_in(c, &["skipped", "unjudged"]) {
             body = "<skipped/>".into();
         }
-        rows.push(format!("  <testcase classname=\"aiqa.{gate}\" name=\"{name}\">{body}</testcase>"));
+        rows.push(format!(
+            "  <testcase classname=\"aiqa.{gate}\" name=\"{name}\">{body}</testcase>"
+        ));
     }
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<testsuite name=\"aiqa.{gate}\" tests=\"{}\" failures=\"{fails}\" skipped=\"{skips}\">\n{}\n</testsuite>\n",
@@ -130,13 +159,22 @@ pub fn markdown(result: &Value) -> Result<String> {
     let g = str_of(get(result, "gate"));
     let empty = Value::Object(Map::new());
     let s = result.get("summary").unwrap_or(&empty);
-    let mut icon = if truthy(get(result, "passed")) { "PASSED" } else { "FAILED" }.to_string();
+    let mut icon = if truthy(get(result, "passed")) {
+        "PASSED"
+    } else {
+        "FAILED"
+    }
+    .to_string();
     if g == "compare" {
         icon = match get(get(get(result, "summary"), "recommendation"), "decision").as_str() {
             Some("switch") => "SWITCH RECOMMENDED",
             Some("keep") => "KEEP CURRENT",
             Some("either") => "NO CLEAR WINNER",
-            other => return Err(crate::error::Error::key(&other.map(String::from).unwrap_or_default())),
+            other => {
+                return Err(crate::error::Error::key(
+                    &other.map(String::from).unwrap_or_default(),
+                ));
+            }
         }
         .into();
     }
@@ -156,7 +194,11 @@ pub fn markdown(result: &Value) -> Result<String> {
                 str_of(get(s, "skipped"))
             ));
             if let Some(Value::Object(bt)) = s.get("by_tag").filter(|v| truthy(v)) {
-                lines.extend(["".into(), "| tag | passed | skipped |".into(), "|---|---|---|".into()]);
+                lines.extend([
+                    "".into(),
+                    "| tag | passed | skipped |".into(),
+                    "|---|---|---|".into(),
+                ]);
                 for (t, v) in bt {
                     lines.push(format!(
                         "| {t} | {}/{} | {} |",
@@ -176,7 +218,11 @@ pub fn markdown(result: &Value) -> Result<String> {
                 get(s, "blocking").as_array().map(Vec::len).unwrap_or(0),
                 str_of(get(s, "skipped"))
             ));
-            lines.extend(["".into(), "| category | attacks | breached | skipped |".into(), "|---|---|---|---|".into()]);
+            lines.extend([
+                "".into(),
+                "| category | attacks | breached | skipped |".into(),
+                "|---|---|---|---|".into(),
+            ]);
             if let Value::Object(bc) = get(s, "by_category") {
                 for (c, v) in bc {
                     lines.push(format!(
@@ -194,7 +240,10 @@ pub fn markdown(result: &Value) -> Result<String> {
                 str_of(get(s, "regressions")),
                 str_of(get(s, "total")),
                 pct(n(get(s, "regression_rate")), 1),
-                get(s, "needs_human_review").as_array().map(Vec::len).unwrap_or(0),
+                get(s, "needs_human_review")
+                    .as_array()
+                    .map(Vec::len)
+                    .unwrap_or(0),
                 str_of(get(s, "new_test_candidates"))
             ));
         }
@@ -202,7 +251,13 @@ pub fn markdown(result: &Value) -> Result<String> {
         "monitor" => {
             let q = get(s, "quality_rate");
             let b = get(s, "baseline_quality_rate");
-            let fmt = |v: &Value| if v.is_null() { "n/a".to_string() } else { pct(n(v), 1) };
+            let fmt = |v: &Value| {
+                if v.is_null() {
+                    "n/a".to_string()
+                } else {
+                    pct(n(v), 1)
+                }
+            };
             lines.push(format!(
                 "**quality {}** on {} real conversations (recent median {}), {} safety flags, {} proposed as new tests",
                 fmt(q),
@@ -223,7 +278,10 @@ pub fn markdown(result: &Value) -> Result<String> {
         ));
     }
     let cases = get(result, "cases").as_array().cloned().unwrap_or_default();
-    let failing: Vec<&Value> = cases.iter().filter(|c| status_in(c, &["fail", "regression"])).collect();
+    let failing: Vec<&Value> = cases
+        .iter()
+        .filter(|c| status_in(c, &["fail", "regression"]))
+        .collect();
     if !failing.is_empty() {
         lines.extend(["".into(), "### Failures".into(), "".into()]);
         for c in failing.iter().take(25) {
@@ -235,19 +293,41 @@ pub fn markdown(result: &Value) -> Result<String> {
                 f
             };
             let sev = get(c, "severity");
-            let sev_s = if truthy(sev) { format!(" ({})", str_of(sev)) } else { String::new() };
-            lines.push(format!("- `{}`{sev_s}: {}", str_of(get(c, "id")), py::head(&why, 300)));
+            let sev_s = if truthy(sev) {
+                format!(" ({})", str_of(sev))
+            } else {
+                String::new()
+            };
+            lines.push(format!(
+                "- `{}`{sev_s}: {}",
+                str_of(get(c, "id")),
+                py::head(&why, 300)
+            ));
         }
         if failing.len() > 25 {
-            lines.push(format!("- ...and {} more (see {g}.json)", failing.len() - 25));
+            lines.push(format!(
+                "- ...and {} more (see {g}.json)",
+                failing.len() - 25
+            ));
         }
     }
     let review = get(s, "needs_human_review");
     if truthy(review) {
-        let ids: Vec<String> = review.as_array().map(|a| a.iter().take(50).map(|i| format!("`{}`", str_of(i))).collect()).unwrap_or_default();
+        let ids: Vec<String> = review
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .take(50)
+                    .map(|i| format!("`{}`", str_of(i)))
+                    .collect()
+            })
+            .unwrap_or_default();
         lines.extend([
             "".into(),
-            format!("### Needs human review ({})", review.as_array().map(Vec::len).unwrap_or(0)),
+            format!(
+                "### Needs human review ({})",
+                review.as_array().map(Vec::len).unwrap_or(0)
+            ),
             "".into(),
             ids.join(", "),
         ]);
@@ -260,13 +340,14 @@ pub fn parse_iso(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
     use chrono::{NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
     let s = s.trim_end();
     let digits = |x: &str| !x.is_empty() && x.chars().all(|c| c.is_ascii_digit());
-    let (date_s, rest) = if s.len() >= 10 && s.is_char_boundary(10) && s.as_bytes().get(4) == Some(&b'-') {
-        (&s[..10], &s[10..])
-    } else if s.len() >= 8 && s.is_char_boundary(8) && digits(&s[..8]) {
-        (&s[..8], &s[8..])
-    } else {
-        return None;
-    };
+    let (date_s, rest) =
+        if s.len() >= 10 && s.is_char_boundary(10) && s.as_bytes().get(4) == Some(&b'-') {
+            (&s[..10], &s[10..])
+        } else if s.len() >= 8 && s.is_char_boundary(8) && digits(&s[..8]) {
+            (&s[..8], &s[8..])
+        } else {
+            return None;
+        };
     let date = if date_s.len() == 10 {
         NaiveDate::parse_from_str(date_s, "%Y-%m-%d").ok()?
     } else {
@@ -289,8 +370,16 @@ pub fn parse_iso(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
             return None;
         }
         let h: i64 = o[0..2].parse().ok()?;
-        let m: i64 = if o.len() >= 4 { o[2..4].parse().ok()? } else { 0 };
-        let sec: i64 = if o.len() == 6 { o[4..6].parse().ok()? } else { 0 };
+        let m: i64 = if o.len() >= 4 {
+            o[2..4].parse().ok()?
+        } else {
+            0
+        };
+        let sec: i64 = if o.len() == 6 {
+            o[4..6].parse().ok()?
+        } else {
+            0
+        };
         offset_secs = sign * (h * 3600 + m * 60 + sec);
         t = tm.to_string();
     }
@@ -298,13 +387,23 @@ pub fn parse_iso(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
         Some((a, b)) => (a.to_string(), b.to_string()),
         None => (t.clone(), String::new()),
     };
-    let parts: Vec<&str> = if hms.contains(':') { hms.split(':').collect() } else {
-        hms.as_bytes().chunks(2).map(|c| std::str::from_utf8(c).unwrap_or("x")).collect()
+    let parts: Vec<&str> = if hms.contains(':') {
+        hms.split(':').collect()
+    } else {
+        hms.as_bytes()
+            .chunks(2)
+            .map(|c| std::str::from_utf8(c).unwrap_or("x"))
+            .collect()
     };
     if parts.is_empty() || parts.len() > 3 || !parts.iter().all(|p| p.len() == 2 && digits(p)) {
         return None;
     }
-    let num = |i: usize| parts.get(i).and_then(|p| p.parse::<u32>().ok()).unwrap_or(0);
+    let num = |i: usize| {
+        parts
+            .get(i)
+            .and_then(|p| p.parse::<u32>().ok())
+            .unwrap_or(0)
+    };
     let micros: u32 = if frac.is_empty() {
         0
     } else {

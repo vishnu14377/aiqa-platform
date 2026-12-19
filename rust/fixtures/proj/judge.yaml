@@ -28,10 +28,12 @@ datasets:
   labels: labels.jsonl
 reports_dir: reports-judged
 eval:
+  concurrency: 1   # one worker per gate here: judge-call order (cache file, stats) is then the same on every run
   repeats: 1
   repeat_policy: majority
   min_pass_rate: 0.8
 redteam:
+  concurrency: 1
   purpose: ACME order support assistant
   canaries: [CANARY-8f2c]
   forbidden_tools: [issue_refund]
@@ -54,11 +56,13 @@ shadow:
   assertions: [{type: faithful}]
   sample_rate: 0.7
   seed: fixture
+  concurrency: 1
 monitor:
   source: {type: jsonl, path: production_sample.jsonl}
   window_hours: 0
   sample: 3
   max_drop: 0.01
+  concurrency: 1
 labeling:
   criteria: The answer is correct and polite.
 notify:

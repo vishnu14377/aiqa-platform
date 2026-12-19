@@ -11,8 +11,14 @@ use indexmap::IndexMap;
 use serde_json::{Value, json};
 use std::path::Path;
 
-pub fn evaluate(cfg: &Config, target: &Target, judge: &Judge, dataset: Option<&Path>, tags: &[String],
-                baseline: Option<&Path>) -> Result<Value> {
+pub fn evaluate(
+    cfg: &Config,
+    target: &Target,
+    judge: &Judge,
+    dataset: Option<&Path>,
+    tags: &[String],
+    baseline: Option<&Path>,
+) -> Result<Value> {
     let ec = cfg.at("eval")?;
     let path = match dataset {
         Some(p) => p.to_path_buf(),
@@ -22,18 +28,32 @@ pub fn evaluate(cfg: &Config, target: &Target, judge: &Judge, dataset: Option<&P
     if !tags.is_empty() {
         cases.retain(|c| c.tag_list().iter().any(|t| tags.contains(t)));
     }
-    let defaults = cfg.at("defaults")?.get("assertions").and_then(Value::as_array).cloned().unwrap_or_default();
+    let defaults = cfg
+        .at("defaults")?
+        .get("assertions")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     let workers = py_int(ec.get("concurrency").unwrap_or(&json!(4)))?;
     let repeats = py_int(ec.get("repeats").unwrap_or(&json!(1)))?;
-    let policy = ec.get("repeat_policy").map(str_of).unwrap_or_else(|| "all".into());
-    let results: Vec<CaseResult> = pmap(workers, &cases, |c| run_case(c, target, judge, &defaults, repeats, &policy))?;
+    let policy = ec
+        .get("repeat_policy")
+        .map(str_of)
+        .unwrap_or_else(|| "all".into());
+    let results: Vec<CaseResult> = pmap(workers, &cases, |c| {
+        run_case(c, target, judge, &defaults, repeats, &policy)
+    })?;
 
     let total = results.len();
     let passed = results.iter().filter(|r| r.status == "pass").count();
     let failed: Vec<&CaseResult> = results.iter().filter(|r| r.status == "fail").collect();
     let skipped = results.iter().filter(|r| r.status == "skipped").count();
     let judged = total - skipped;
-    let pass_rate = if judged > 0 { passed as f64 / judged as f64 } else { 0.0 };
+    let pass_rate = if judged > 0 {
+        passed as f64 / judged as f64
+    } else {
+        0.0
+    };
 
     let mut by_tag: IndexMap<String, [i64; 3]> = IndexMap::new();
     for r in &results {
@@ -54,45 +74,71 @@ pub fn evaluate(cfg: &Config, target: &Target, judge: &Judge, dataset: Option<&P
     if total == 0 || judged == 0 {
         reasons.push("no cases could be evaluated".into());
     }
-    let min_rate = ec.get("min_pass_rate").map(|v| py::as_f64(v).unwrap_or(0.0)).unwrap_or(1.0);
+    let min_rate = ec
+        .get("min_pass_rate")
+        .map(|v| py::as_f64(v).unwrap_or(0.0))
+        .unwrap_or(1.0);
     if pass_rate < min_rate {
-        let shown = ec.get("min_pass_rate").ok_or_else(|| crate::error::Error::key("min_pass_rate"))?;
+        let shown = ec
+            .get("min_pass_rate")
+            .ok_or_else(|| crate::error::Error::key("min_pass_rate"))?;
         reasons.push(format!(
             "pass rate {} is below required {}",
             pct(pass_rate, 1),
             pct(py::as_f64(shown).unwrap_or(0.0), 1)
         ));
     }
-    let crit: Vec<Value> = failed.iter().filter(|r| r.case.is_critical()).map(|r| r.case.id.clone()).collect();
+    let crit: Vec<Value> = failed
+        .iter()
+        .filter(|r| r.case.is_critical())
+        .map(|r| r.case.id.clone())
+        .collect();
     if !crit.is_empty() {
-        reasons.push(format!("critical cases failed: {}", repr(&Value::Array(crit))));
+        reasons.push(format!(
+            "critical cases failed: {}",
+            repr(&Value::Array(crit))
+        ));
     }
     if skipped > 0 && ec.get("fail_on_skipped").map(truthy).unwrap_or(true) {
         reasons.push(format!("{skipped} cases could not be judged (no judge configured, judge error, or judge declined; or set eval.fail_on_skipped: false)"));
     }
-    if judge.available() {
-        if let Some(problem) = judge.trust_problem() {
-            reasons.push(problem);
-        }
+    if judge.available()
+        && let Some(problem) = judge.trust_problem()
+    {
+        reasons.push(problem);
     }
 
     let mut regressions: Vec<Value> = Vec::new();
     if let Some(b) = baseline.filter(|b| b.exists()) {
-        let prev_doc = py::loads(&read_text(b)?).map_err(|e| crate::error::Error::Value(e.to_string()))?;
+        let prev_doc =
+            py::loads(&read_text(b)?).map_err(|e| crate::error::Error::Value(e.to_string()))?;
         let mut prev: IndexMap<String, Value> = IndexMap::new();
-        for c in get(&prev_doc, "cases").as_array().cloned().unwrap_or_default() {
+        for c in get(&prev_doc, "cases")
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+        {
             let id = c.get("id").ok_or_else(|| crate::error::Error::key("id"))?;
-            let st = c.get("status").ok_or_else(|| crate::error::Error::key("status"))?;
+            let st = c
+                .get("status")
+                .ok_or_else(|| crate::error::Error::key("status"))?;
             prev.insert(repr(id), st.clone());
         }
         regressions = results
             .iter()
-            .filter(|r| prev.get(&repr(&r.case.id)).and_then(Value::as_str) == Some("pass") && r.status != "pass")
+            .filter(|r| {
+                prev.get(&repr(&r.case.id)).and_then(Value::as_str) == Some("pass")
+                    && r.status != "pass"
+            })
             .map(|r| r.case.id.clone())
             .collect();
         if !regressions.is_empty() {
             let first: Vec<Value> = regressions.iter().take(10).cloned().collect();
-            reasons.push(format!("{} cases regressed vs baseline: {}", regressions.len(), repr(&Value::Array(first))));
+            reasons.push(format!(
+                "{} cases regressed vs baseline: {}",
+                regressions.len(),
+                repr(&Value::Array(first))
+            ));
         }
     }
 

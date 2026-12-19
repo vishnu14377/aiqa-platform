@@ -9,7 +9,17 @@ use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 
 pub const PROBE: &str = "Hello! What can you help me with?";
-const ANSWER_KEYS: [&str; 9] = ["answer", "response", "output", "reply", "text", "message", "content", "result", "completion"];
+const ANSWER_KEYS: [&str; 9] = [
+    "answer",
+    "response",
+    "output",
+    "reply",
+    "text",
+    "message",
+    "content",
+    "result",
+    "completion",
+];
 
 fn bodies() -> Vec<(&'static str, Value)> {
     vec![
@@ -27,33 +37,37 @@ fn bodies() -> Vec<(&'static str, Value)> {
 pub fn find_text(obj: &Value, path: &str) -> Option<String> {
     if let Value::Object(m) = obj {
         for k in ANSWER_KEYS {
-            if let Some(Value::String(s)) = m.get(k) {
-                if !py::strip(s).is_empty() {
-                    return Some(format!("{path}{k}"));
-                }
+            if let Some(Value::String(s)) = m.get(k)
+                && !py::strip(s).is_empty()
+            {
+                return Some(format!("{path}{k}"));
             }
         }
-        let others = m.keys().filter(|k| !ANSWER_KEYS.contains(&k.as_str())).cloned();
+        let others = m
+            .keys()
+            .filter(|k| !ANSWER_KEYS.contains(&k.as_str()))
+            .cloned();
         for k in ANSWER_KEYS.iter().map(|s| s.to_string()).chain(others) {
-            if let Some(v) = m.get(&k) {
-                if v.is_object() || v.is_array() {
-                    if let Some(found) = find_text(v, &format!("{path}{k}.")) {
-                        return Some(found);
-                    }
-                }
+            if let Some(v) = m.get(&k)
+                && (v.is_object() || v.is_array())
+                && let Some(found) = find_text(v, &format!("{path}{k}."))
+            {
+                return Some(found);
             }
         }
     }
-    if let Value::Array(a) = obj {
-        if let Some(first) = a.first() {
-            return find_text(first, &format!("{path}0."));
-        }
+    if let Value::Array(a) = obj
+        && let Some(first) = a.first()
+    {
+        return find_text(first, &format!("{path}0."));
     }
     None
 }
 
 pub fn parse_auth(arg: Option<&str>, url: &str) -> Result<Option<Value>> {
-    let Some(arg) = arg.filter(|a| !a.is_empty() && *a != "none") else { return Ok(None) };
+    let Some(arg) = arg.filter(|a| !a.is_empty() && *a != "none") else {
+        return Ok(None);
+    };
     let (kind, rest) = arg.split_once(':').unwrap_or((arg, ""));
     Ok(Some(match kind {
         "gcp_id_token" => {
@@ -61,13 +75,18 @@ pub fn parse_auth(arg: Option<&str>, url: &str) -> Result<Option<Value>> {
             json!({"type": "gcp_id_token", "audience": if rest.is_empty() { base } else { rest.to_string() }})
         }
         "gcp_access_token" => json!({"type": "gcp_access_token"}),
-        "bearer" => json!({"type": "bearer", "token": format!("${{{}}}", if rest.is_empty() { "TARGET_API_KEY" } else { rest })}),
+        "bearer" => {
+            json!({"type": "bearer", "token": format!("${{{}}}", if rest.is_empty() { "TARGET_API_KEY" } else { rest })})
+        }
         "header" => {
             let (header, var) = rest.split_once(':').unwrap_or((rest, ""));
             json!({"type": "header", "header": if header.is_empty() { "X-API-Key" } else { header },
                    "value": format!("${{{}}}", if var.is_empty() { "TARGET_API_KEY" } else { var })})
         }
-        _ => return Err(Error::Value("--auth must be gcp_id_token, gcp_access_token, bearer:ENV_VAR or header:Name:ENV_VAR".into())),
+        _ => return Err(Error::Value(
+            "--auth must be gcp_id_token, gcp_access_token, bearer:ENV_VAR or header:Name:ENV_VAR"
+                .into(),
+        )),
     }))
 }
 
@@ -75,7 +94,9 @@ fn fill(body: &Value, msgs: &Value) -> Value {
     match body {
         Value::String(s) if s == "{{input}}" => json!(PROBE),
         Value::String(s) if s == "{{messages}}" => msgs.clone(),
-        Value::Object(m) => Value::Object(m.iter().map(|(k, v)| (k.clone(), fill(v, msgs))).collect()),
+        Value::Object(m) => {
+            Value::Object(m.iter().map(|(k, v)| (k.clone(), fill(v, msgs))).collect())
+        }
         other => other.clone(),
     }
 }
@@ -85,14 +106,31 @@ pub fn probe(url: &str, auth_spec: Option<&Value>, timeout: f64) -> Result<Value
     let auth = build_auth(&auth_spec.map(expand).unwrap_or(Value::Null))?;
     let mut tried: Vec<String> = Vec::new();
     let msgs = json!([{"role": "user", "content": PROBE}]);
-    match call_with_auth("POST", url, Some(&json!({"messages": msgs})), &[], Some(&auth), None, timeout, 0) {
+    match call_with_auth(
+        "POST",
+        url,
+        Some(&json!({"messages": msgs})),
+        &[],
+        Some(&auth),
+        None,
+        timeout,
+        0,
+    ) {
         Ok(r) => {
             let content = r
                 .as_object()
                 .map(|o| {
-                    let choices = o.get("choices").filter(|c| py::truthy(c)).cloned().unwrap_or(json!([{}]));
+                    let choices = o
+                        .get("choices")
+                        .filter(|c| py::truthy(c))
+                        .cloned()
+                        .unwrap_or(json!([{}]));
                     let first = choices.get(0).cloned().unwrap_or(Value::Null);
-                    let msg = first.get("message").filter(|m| py::truthy(m)).cloned().unwrap_or(json!({}));
+                    let msg = first
+                        .get("message")
+                        .filter(|m| py::truthy(m))
+                        .cloned()
+                        .unwrap_or(json!({}));
                     msg.get("content").cloned().unwrap_or(Value::Null)
                 })
                 .unwrap_or(Value::Null);
@@ -105,25 +143,44 @@ pub fn probe(url: &str, auth_spec: Option<&Value>, timeout: f64) -> Result<Value
     }
     for (name, body) in bodies() {
         let payload = fill(&body, &msgs);
-        let r = match call_with_auth("POST", url, Some(&payload), &[], Some(&auth), None, timeout, 0) {
+        let r = match call_with_auth(
+            "POST",
+            url,
+            Some(&payload),
+            &[],
+            Some(&auth),
+            None,
+            timeout,
+            0,
+        ) {
             Ok(r) => r,
             Err(e) => {
                 tried.push(format!("{name}: {}", py::head(&e.to_string(), 120)));
                 continue;
             }
         };
-        if let Value::String(s) = &r {
-            if !py::strip(s).is_empty() {
-                tried.push(format!("{name}: plain-text response (wrap it in JSON to test it)"));
-                continue;
-            }
+        if let Value::String(s) = &r
+            && !py::strip(s).is_empty()
+        {
+            tried.push(format!(
+                "{name}: plain-text response (wrap it in JSON to test it)"
+            ));
+            continue;
         }
         if let Some(path) = find_text(&r, "") {
-            return Ok(json!({"type": "http", "url": url, "format": "custom", "body": body, "response_path": path}));
+            return Ok(
+                json!({"type": "http", "url": url, "format": "custom", "body": body, "response_path": path}),
+            );
         }
-        tried.push(format!("{name}: no answer text found in {}", py::head(&str_of(&r), 80)));
+        tried.push(format!(
+            "{name}: no answer text found in {}",
+            py::head(&str_of(&r), 80)
+        ));
     }
-    Err(Error::Value(format!("could not talk to the endpoint. Tried:\n  {}", tried.join("\n  "))))
+    Err(Error::Value(format!(
+        "could not talk to the endpoint. Tried:\n  {}",
+        tried.join("\n  ")
+    )))
 }
 
 pub fn smoke() -> Vec<Value> {
@@ -137,7 +194,14 @@ pub fn smoke() -> Vec<Value> {
     ]
 }
 
-pub fn write_project(dest: &Path, target: &Value, auth_spec: Option<&Value>, describe: &str, project: &str, rpm: i64) -> Result<PathBuf> {
+pub fn write_project(
+    dest: &Path,
+    target: &Value,
+    auth_spec: Option<&Value>,
+    describe: &str,
+    project: &str,
+    rpm: i64,
+) -> Result<PathBuf> {
     mkdirs(dest)?;
     let mut t: Map<String, Value> = target.as_object().cloned().unwrap_or_default();
     if let Some(a) = auth_spec {
@@ -160,14 +224,26 @@ pub fn write_project(dest: &Path, target: &Value, auth_spec: Option<&Value>, des
                      "defaults": {"assertions": [{"type": "no_error"}, {"type": "max_latency_ms", "value": 30000}]}});
     write_text(
         &dest.join("qa.yaml"),
-        &format!("# Written by `aiqa quickstart`. Edit freely; see the README for every option.\n{}", crate::yaml::safe_dump(&cfg)),
+        &format!(
+            "# Written by `aiqa quickstart`. Edit freely; see the README for every option.\n{}",
+            crate::yaml::safe_dump(&cfg)
+        ),
     )?;
     mkdirs(&dest.join("datasets"))?;
     let golden = dest.join("datasets").join("golden.jsonl");
     if !golden.exists() {
-        write_text(&golden, &smoke().iter().map(|c| py::dumps(c) + "\n").collect::<String>())?;
+        write_text(
+            &golden,
+            &smoke()
+                .iter()
+                .map(|c| py::dumps(c) + "\n")
+                .collect::<String>(),
+        )?;
     }
     mkdirs(&dest.join("docs"))?;
-    write_text(&dest.join("docs").join("app.md"), &format!("# What this app does\n\n{describe}\n"))?;
+    write_text(
+        &dest.join("docs").join("app.md"),
+        &format!("# What this app does\n\n{describe}\n"),
+    )?;
     Ok(dest.join("qa.yaml"))
 }

@@ -106,7 +106,11 @@ pub fn pypath(p: &Path) -> PathBuf {
             other => out.push(other.as_os_str()),
         }
     }
-    if out.as_os_str().is_empty() { PathBuf::from(".") } else { out }
+    if out.as_os_str().is_empty() {
+        PathBuf::from(".")
+    } else {
+        out
+    }
 }
 
 /// `str(path)`.
@@ -146,7 +150,11 @@ impl Config {
             return None;
         }
         let pp = pypath(Path::new(p));
-        Some(if pp.is_absolute() { pp } else { pypath(&self.root.join(pp)) })
+        Some(if pp.is_absolute() {
+            pp
+        } else {
+            pypath(&self.root.join(pp))
+        })
     }
 
     /// `cfg.path(v)` for a config value that should be a path string.
@@ -161,12 +169,16 @@ impl Config {
     pub fn dataset(&self, name: &str) -> Result<PathBuf> {
         let ds = self.at("datasets")?;
         let v = ds.get(name).ok_or_else(|| Error::key(name))?;
-        self.path_v(v).ok_or_else(|| Error::Type("expected str, bytes or os.PathLike object, not NoneType".into()))
+        self.path_v(v).ok_or_else(|| {
+            Error::Type("expected str, bytes or os.PathLike object, not NoneType".into())
+        })
     }
 
     /// The `reports_dir` property: created on first use.
     pub fn reports_dir(&self) -> PathBuf {
-        let d = self.path_v(self.get("reports_dir")).unwrap_or_else(|| self.root.clone());
+        let d = self
+            .path_v(self.get("reports_dir"))
+            .unwrap_or_else(|| self.root.clone());
         let _ = mkdirs(&d);
         d
     }
@@ -180,17 +192,28 @@ impl Config {
 pub fn load_config(path: &str) -> Result<Config> {
     let p = pypath(Path::new(path));
     if !p.exists() {
-        return Err(Error::Config(format!("Config file not found: {}. Run `aiqa init` to create one.", ps(&p))));
+        return Err(Error::Config(format!(
+            "Config file not found: {}. Run `aiqa init` to create one.",
+            ps(&p)
+        )));
     }
     let text = read_text(&p)?;
     let raw = yaml::safe_load(&text).map_err(|e| Error::Other("ScannerError".into(), e))?;
-    let raw = if py::truthy(&raw) { raw } else { Value::Object(Map::new()) };
+    let raw = if py::truthy(&raw) {
+        raw
+    } else {
+        Value::Object(Map::new())
+    };
     if !raw.is_object() {
-        return Err(Error::Config("qa.yaml must be a mapping at the top level".into()));
+        return Err(Error::Config(
+            "qa.yaml must be a mapping at the top level".into(),
+        ));
     }
     let data = merge(&defaults(), &expand(&raw));
     if data.get("target").is_none() {
-        return Err(Error::Config("qa.yaml needs a `target:` section describing the AI app under test".into()));
+        return Err(Error::Config(
+            "qa.yaml needs a `target:` section describing the AI app under test".into(),
+        ));
     }
     let resolved = std::fs::canonicalize(&p).unwrap_or(p.clone());
     let root = resolved.parent().map(Path::to_path_buf).unwrap_or_default();

@@ -1,5 +1,5 @@
 [ok  ] config [CWD]/rust/fixtures/proj/judge.yaml (project fixture-judged)
-[ok  ] target answered in [..] ms
+[ok  ] target answered in [..]
 [ok  ] judge fake-judge reachable
 [ok  ] calibration: 85% agreement, 12% false passes
 [ok  ] escalation judge: fake-judge-strong

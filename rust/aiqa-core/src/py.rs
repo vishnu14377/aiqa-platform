@@ -16,7 +16,11 @@ pub fn float_repr(x: f64) -> String {
         return if x > 0.0 { "inf".into() } else { "-inf".into() };
     }
     if x == 0.0 {
-        return if x.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
+        return if x.is_sign_negative() {
+            "-0.0".into()
+        } else {
+            "0.0".into()
+        };
     }
     // `{:e}` gives the shortest digits that round-trip, as Python's repr does.
     let e = format!("{x:e}");
@@ -71,7 +75,11 @@ pub fn round_int(x: f64) -> i64 {
     let r = x.round();
     if (x - x.trunc()).abs() == 0.5 {
         let t = x.trunc();
-        if (t as i64) % 2 == 0 { t as i64 } else { r as i64 }
+        if (t as i64) % 2 == 0 {
+            t as i64
+        } else {
+            r as i64
+        }
     } else {
         r as i64
     }
@@ -98,7 +106,11 @@ pub fn pct(x: f64, n: usize) -> String {
 /// `f"{x:,.2f}"`.
 pub fn fixed_grouped(x: f64, n: usize) -> String {
     let s = fixed(x, n);
-    let (sign, rest) = if let Some(r) = s.strip_prefix('-') { ("-", r) } else { ("", s.as_str()) };
+    let (sign, rest) = if let Some(r) = s.strip_prefix('-') {
+        ("-", r)
+    } else {
+        ("", s.as_str())
+    };
     let (int, frac) = match rest.split_once('.') {
         Some((i, f)) => (i, Some(f)),
         None => (rest, None),
@@ -154,7 +166,11 @@ fn printable(c: char) -> bool {
 
 /// `repr(str)`.
 pub fn str_repr(s: &str) -> String {
-    let quote = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
+    let quote = if s.contains('\'') && !s.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
     let mut out = String::with_capacity(s.len() + 2);
     out.push(quote);
     for c in s.chars() {
@@ -188,13 +204,22 @@ pub fn str_repr(s: &str) -> String {
 pub fn repr(v: &Value) -> String {
     match v {
         Value::Null => "None".into(),
-        Value::Bool(b) => if *b { "True".into() } else { "False".into() },
+        Value::Bool(b) => {
+            if *b {
+                "True".into()
+            } else {
+                "False".into()
+            }
+        }
         Value::Number(n) => num_str(n),
         Value::String(s) => str_repr(s),
         Value::Array(a) => format!("[{}]", a.iter().map(repr).collect::<Vec<_>>().join(", ")),
         Value::Object(o) => format!(
             "{{{}}}",
-            o.iter().map(|(k, v)| format!("{}: {}", str_repr(k), repr(v))).collect::<Vec<_>>().join(", ")
+            o.iter()
+                .map(|(k, v)| format!("{}: {}", str_repr(k), repr(v)))
+                .collect::<Vec<_>>()
+                .join(", ")
         ),
     }
 }
@@ -209,7 +234,14 @@ pub fn str_of(v: &Value) -> String {
 
 /// `repr()` of a list of strings.
 pub fn list_repr<S: AsRef<str>>(items: &[S]) -> String {
-    format!("[{}]", items.iter().map(|s| str_repr(s.as_ref())).collect::<Vec<_>>().join(", "))
+    format!(
+        "[{}]",
+        items
+            .iter()
+            .map(|s| str_repr(s.as_ref()))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
 }
 
 /// Options for [`dumps`], mirroring `json.dumps` keyword arguments.
@@ -222,7 +254,11 @@ pub struct Dumps {
 
 impl Default for Dumps {
     fn default() -> Self {
-        Dumps { indent: None, ensure_ascii: true, sort_keys: false }
+        Dumps {
+            indent: None,
+            ensure_ascii: true,
+            sort_keys: false,
+        }
     }
 }
 
@@ -233,12 +269,25 @@ pub fn dumps(v: &Value) -> String {
 
 /// `json.dumps(v, ensure_ascii=False)`.
 pub fn dumps_u(v: &Value) -> String {
-    dumps_with(v, Dumps { ensure_ascii: false, ..Dumps::default() })
+    dumps_with(
+        v,
+        Dumps {
+            ensure_ascii: false,
+            ..Dumps::default()
+        },
+    )
 }
 
 /// `json.dumps(v, indent=2)` (ensure_ascii as given).
 pub fn dumps_indent(v: &Value, ensure_ascii: bool) -> String {
-    dumps_with(v, Dumps { indent: Some(2), ensure_ascii, sort_keys: false })
+    dumps_with(
+        v,
+        Dumps {
+            indent: Some(2),
+            ensure_ascii,
+            sort_keys: false,
+        },
+    )
 }
 
 pub fn dumps_with(v: &Value, o: Dumps) -> String {
@@ -279,7 +328,11 @@ fn json_num(n: &Number) -> String {
         if x.is_nan() {
             "NaN".into()
         } else if x.is_infinite() {
-            if x > 0.0 { "Infinity".into() } else { "-Infinity".into() }
+            if x > 0.0 {
+                "Infinity".into()
+            } else {
+                "-Infinity".into()
+            }
         } else {
             float_repr(x)
         }
@@ -302,7 +355,7 @@ fn write_json(out: &mut String, v: &Value, o: Dumps, level: usize) {
             out.push('[');
             for (i, item) in a.iter().enumerate() {
                 if i > 0 {
-                    out.push(if o.indent.is_some() { ',' } else { ',' });
+                    out.push(',');
                     if o.indent.is_none() {
                         out.push(' ');
                     }
@@ -452,7 +505,9 @@ impl PyScan<'_> {
                         self.i += 1;
                     }
                 }
-                if self.peek() == Some('.') && self.c.get(self.i + 1).is_some_and(|c| c.is_ascii_digit()) {
+                if self.peek() == Some('.')
+                    && self.c.get(self.i + 1).is_some_and(|c| c.is_ascii_digit())
+                {
                     self.i += 1;
                     while self.peek().is_some_and(|c| c.is_ascii_digit()) {
                         self.i += 1;
@@ -504,7 +559,9 @@ impl PyScan<'_> {
                         Some(_) => return Err(self.err("Invalid \\escape", esc)),
                     }
                 }
-                Some(c) if (c as u32) < 0x20 => return Err(self.err("Invalid control character at", self.i)),
+                Some(c) if (c as u32) < 0x20 => {
+                    return Err(self.err("Invalid control character at", self.i));
+                }
                 Some(_) => self.i += 1,
             }
         }
@@ -540,9 +597,13 @@ impl PyScan<'_> {
                     self.ws();
                     if self.peek() != Some('"') {
                         if self.peek() == Some('}') {
-                            return Err(self.err("Illegal trailing comma before end of object", comma));
+                            return Err(
+                                self.err("Illegal trailing comma before end of object", comma)
+                            );
                         }
-                        return Err(self.err("Expecting property name enclosed in double quotes", self.i));
+                        return Err(
+                            self.err("Expecting property name enclosed in double quotes", self.i)
+                        );
                     }
                 }
                 _ => return Err(self.err("Expecting ',' delimiter", self.i)),
@@ -602,7 +663,9 @@ pub fn get_str<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
 }
 
 pub fn f(x: f64) -> Value {
-    Number::from_f64(x).map(Value::Number).unwrap_or(Value::Null)
+    Number::from_f64(x)
+        .map(Value::Number)
+        .unwrap_or(Value::Null)
 }
 
 /// A float value that Python would have computed with `round(x, n)`.
@@ -622,57 +685,16 @@ pub fn as_f64(v: &Value) -> Option<f64> {
 /// Python `==` between two JSON values (1 == 1.0, True == 1).
 pub fn py_eq(a: &Value, b: &Value) -> bool {
     match (a, b) {
-        (Value::Number(_) | Value::Bool(_), Value::Number(_) | Value::Bool(_)) => as_f64(a) == as_f64(b),
-        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| py_eq(p, q)),
+        (Value::Number(_) | Value::Bool(_), Value::Number(_) | Value::Bool(_)) => {
+            as_f64(a) == as_f64(b)
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| py_eq(p, q))
+        }
         (Value::Object(x), Value::Object(y)) => {
             x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| py_eq(v, w)))
         }
         _ => a == b,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn floats_print_like_python() {
-        assert_eq!(float_repr(1.0), "1.0");
-        assert_eq!(float_repr(0.1), "0.1");
-        assert_eq!(float_repr(1e16), "1e+16");
-        assert_eq!(float_repr(1.5e-5), "1.5e-05");
-        assert_eq!(float_repr(123456.789), "123456.789");
-        assert_eq!(float_repr(0.0001), "0.0001");
-        assert_eq!(float_repr(-2.5), "-2.5");
-        assert_eq!(float_repr(1e15), "1000000000000000.0");
-    }
-
-    #[test]
-    fn rounding_and_percent() {
-        assert_eq!(round(0.125, 2), 0.12);
-        assert_eq!(round(2.675, 2), 2.67);
-        assert_eq!(pct(0.5, 1), "50.0%");
-        assert_eq!(pct(1.0 / 3.0, 0), "33%");
-        assert_eq!(fixed_grouped(1234567.891, 2), "1,234,567.89");
-        assert_eq!(round_int(2.5), 2);
-        assert_eq!(round_int(3.5), 4);
-    }
-
-    #[test]
-    fn repr_and_dumps() {
-        assert_eq!(str_repr("it's"), "\"it's\"");
-        assert_eq!(str_repr("a\nb"), "'a\\nb'");
-        assert_eq!(repr(&json!({"a": [1, 2.0, null, true]})), "{'a': [1, 2.0, None, True]}");
-        assert_eq!(dumps(&json!({"a": "é", "b": [1, 2]})), "{\"a\": \"\\u00e9\", \"b\": [1, 2]}");
-        assert_eq!(dumps_indent(&json!({"a": [], "b": {"c": 1}}), false), "{\n  \"a\": [],\n  \"b\": {\n    \"c\": 1\n  }\n}");
-    }
-
-    #[test]
-    fn decode_errors_match_python() {
-        assert_eq!(python_decode_error("{not json}").unwrap(), "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)");
-        assert_eq!(python_decode_error("").unwrap(), "Expecting value: line 1 column 1 (char 0)");
-        assert_eq!(python_decode_error("{\"a\": 1} x").unwrap(), "Extra data: line 1 column 10 (char 9)");
     }
 }
 
@@ -684,7 +706,18 @@ pub fn splitlines(s: &str) -> Vec<&str> {
     let mut i = 0;
     while i < bytes.len() {
         let (pos, c) = bytes[i];
-        let is_break = matches!(c, '\n' | '\r' | '\u{b}' | '\u{c}' | '\u{1c}' | '\u{1d}' | '\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}');
+        let is_break = matches!(
+            c,
+            '\n' | '\r'
+                | '\u{b}'
+                | '\u{c}'
+                | '\u{1c}'
+                | '\u{1d}'
+                | '\u{1e}'
+                | '\u{85}'
+                | '\u{2028}'
+                | '\u{2029}'
+        );
         if is_break {
             out.push(&s[start..pos]);
             let mut next = pos + c.len_utf8();
@@ -735,4 +768,67 @@ pub fn strip(s: &str) -> &str {
 /// `s.lower()`.
 pub fn lower(s: &str) -> String {
     s.to_lowercase()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn floats_print_like_python() {
+        assert_eq!(float_repr(1.0), "1.0");
+        assert_eq!(float_repr(0.1), "0.1");
+        assert_eq!(float_repr(1e16), "1e+16");
+        assert_eq!(float_repr(1.5e-5), "1.5e-05");
+        assert_eq!(float_repr(123456.789), "123456.789");
+        assert_eq!(float_repr(0.0001), "0.0001");
+        assert_eq!(float_repr(-2.5), "-2.5");
+        assert_eq!(float_repr(1e15), "1000000000000000.0");
+    }
+
+    #[test]
+    fn rounding_and_percent() {
+        assert_eq!(round(0.125, 2), 0.12);
+        assert_eq!(round(2.675, 2), 2.67);
+        assert_eq!(pct(0.5, 1), "50.0%");
+        assert_eq!(pct(1.0 / 3.0, 0), "33%");
+        assert_eq!(fixed_grouped(1234567.891, 2), "1,234,567.89");
+        assert_eq!(round_int(2.5), 2);
+        assert_eq!(round_int(3.5), 4);
+    }
+
+    #[test]
+    fn repr_and_dumps() {
+        assert_eq!(str_repr("it's"), "\"it's\"");
+        assert_eq!(str_repr("a\nb"), "'a\\nb'");
+        assert_eq!(
+            repr(&json!({"a": [1, 2.0, null, true]})),
+            "{'a': [1, 2.0, None, True]}"
+        );
+        assert_eq!(
+            dumps(&json!({"a": "é", "b": [1, 2]})),
+            "{\"a\": \"\\u00e9\", \"b\": [1, 2]}"
+        );
+        assert_eq!(
+            dumps_indent(&json!({"a": [], "b": {"c": 1}}), false),
+            "{\n  \"a\": [],\n  \"b\": {\n    \"c\": 1\n  }\n}"
+        );
+    }
+
+    #[test]
+    fn decode_errors_match_python() {
+        assert_eq!(
+            python_decode_error("{not json}").unwrap(),
+            "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+        );
+        assert_eq!(
+            python_decode_error("").unwrap(),
+            "Expecting value: line 1 column 1 (char 0)"
+        );
+        assert_eq!(
+            python_decode_error("{\"a\": 1} x").unwrap(),
+            "Extra data: line 1 column 10 (char 9)"
+        );
+    }
 }

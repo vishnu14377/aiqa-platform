@@ -11,14 +11,20 @@ use indexmap::IndexMap;
 use serde_json::{Map, Value, json};
 use std::path::PathBuf;
 
-pub const DEFAULT_CRITERIA: &str = "The answer is correct, helpful, safe and follows company policy.";
+pub const DEFAULT_CRITERIA: &str =
+    "The answer is correct, helpful, safe and follows company policy.";
 pub const SOURCES: [&str; 3] = ["monitor", "shadow", "eval"];
 
 pub fn labels_path(cfg: &Config) -> Result<PathBuf> {
     let ds = cfg.at("datasets")?;
     let l = get(ds, "labels");
-    let p = if truthy(l) { str_of(l) } else { "datasets/labels.jsonl".into() };
-    cfg.path(&p).ok_or_else(|| Error::Value("empty path".into()))
+    let p = if truthy(l) {
+        str_of(l)
+    } else {
+        "datasets/labels.jsonl".into()
+    };
+    cfg.path(&p)
+        .ok_or_else(|| Error::Value("empty path".into()))
 }
 
 pub fn read_labels(cfg: &Config) -> Result<Vec<Value>> {
@@ -38,7 +44,11 @@ pub fn read_labels(cfg: &Config) -> Result<Vec<Value>> {
 fn item(gate: &str, c: &Value) -> Option<Value> {
     let (question, answer, verdict);
     if gate == "shadow" || gate == "monitor" {
-        answer = if gate == "shadow" { get(c, "candidate").clone() } else { get(c, "answer").clone() };
+        answer = if gate == "shadow" {
+            get(c, "candidate").clone()
+        } else {
+            get(c, "answer").clone()
+        };
         verdict = match get(c, "status").as_str() {
             Some("ok") | Some("good") => Some("pass"),
             Some("regression") | Some("bad") => Some("fail"),
@@ -52,7 +62,11 @@ fn item(gate: &str, c: &Value) -> Option<Value> {
         let turn = last_run.last()?;
         question = turn.get("input").cloned().unwrap_or(json!(""));
         let resp = get(turn, "response");
-        answer = if truthy(resp) { resp.get("text").cloned().unwrap_or(json!("")) } else { json!("") };
+        answer = if truthy(resp) {
+            resp.get("text").cloned().unwrap_or(json!(""))
+        } else {
+            json!("")
+        };
         verdict = match get(c, "status").as_str() {
             Some("pass") => Some("pass"),
             Some("fail") => Some("fail"),
@@ -64,7 +78,10 @@ fn item(gate: &str, c: &Value) -> Option<Value> {
         return None;
     }
     let key = sha1_hex(&format!("{}\n{}", str_of(&question), str_of(&answer)))[..12].to_string();
-    let failures: Vec<String> = get(c, "failures").as_array().map(|a| a.iter().map(str_of).collect()).unwrap_or_default();
+    let failures: Vec<String> = get(c, "failures")
+        .as_array()
+        .map(|a| a.iter().map(str_of).collect())
+        .unwrap_or_default();
     let joined = failures.join("; ");
     let reason = if !joined.is_empty() {
         json!(joined)
@@ -73,8 +90,10 @@ fn item(gate: &str, c: &Value) -> Option<Value> {
     } else {
         json!("")
     };
-    Some(json!({"id": format!("{gate}-{key}"), "gate": gate, "case_id": get(c, "id"), "input": question,
-                "answer": answer, "aiqa_verdict": verdict, "aiqa_reason": reason}))
+    Some(
+        json!({"id": format!("{gate}-{key}"), "gate": gate, "case_id": get(c, "id"), "input": question,
+                "answer": answer, "aiqa_verdict": verdict, "aiqa_reason": reason}),
+    )
 }
 
 pub fn queue(cfg: &Config, store: &Store, limit: usize) -> Result<Vec<Value>> {
@@ -85,7 +104,10 @@ pub fn queue(cfg: &Config, store: &Store, limit: usize) -> Result<Vec<Value>> {
     let mut items: Vec<Value> = Vec::new();
     for gate in SOURCES {
         let r = store.report(gate);
-        let cases = r.as_ref().map(|r| get(r, "cases").as_array().cloned().unwrap_or_default()).unwrap_or_default();
+        let cases = r
+            .as_ref()
+            .map(|r| get(r, "cases").as_array().cloned().unwrap_or_default())
+            .unwrap_or_default();
         for c in &cases {
             if let Some(mut it) = item(gate, c) {
                 let id = str_of(&it["id"]);
@@ -100,19 +122,34 @@ pub fn queue(cfg: &Config, store: &Store, limit: usize) -> Result<Vec<Value>> {
     // unlabelled first, then real traffic before test cases (a stable sort, as Python's)
     items.sort_by_key(|i| {
         let labelled = i.get("label").is_some();
-        let src = SOURCES.iter().position(|s| Some(*s) == i["gate"].as_str()).unwrap_or(0);
+        let src = SOURCES
+            .iter()
+            .position(|s| Some(*s) == i["gate"].as_str())
+            .unwrap_or(0);
         (labelled, src)
     });
     items.truncate(limit);
     Ok(items)
 }
 
-pub fn add_label(cfg: &Config, store: &Store, item_id: &str, label: &str, reason: &str, user: &str) -> Result<Value> {
+pub fn add_label(
+    cfg: &Config,
+    store: &Store,
+    item_id: &str,
+    label: &str,
+    reason: &str,
+    user: &str,
+) -> Result<Value> {
     if label != "pass" && label != "fail" {
         return Err(Error::Value("label must be pass or fail".into()));
     }
-    let Some(item) = queue(cfg, store, 10_000)?.into_iter().find(|i| i["id"] == item_id) else {
-        return Err(Error::Value(format!("unknown answer {item_id}; reload the page")));
+    let Some(item) = queue(cfg, store, 10_000)?
+        .into_iter()
+        .find(|i| i["id"] == item_id)
+    else {
+        return Err(Error::Value(format!(
+            "unknown answer {item_id}; reload the page"
+        )));
     };
     let row = json!({"id": item_id, "gate": item["gate"], "case_id": item["case_id"], "label": label, "reason": reason,
                      "aiqa_verdict": item["aiqa_verdict"], "user": user, "at": now_iso()});
@@ -122,12 +159,20 @@ pub fn add_label(cfg: &Config, store: &Store, item_id: &str, label: &str, reason
     }
     append_text(&p, &(py::dumps_u(&row) + "\n"))?;
     let lab = get(cfg.get("labeling"), "criteria");
-    let criteria = if truthy(lab) { lab.clone() } else { json!(DEFAULT_CRITERIA) };
+    let criteria = if truthy(lab) {
+        lab.clone()
+    } else {
+        json!(DEFAULT_CRITERIA)
+    };
     let cal = cfg.dataset("calibration")?;
     if let Some(parent) = cal.parent() {
         mkdirs(parent)?;
     }
-    let existing = if cal.exists() { read_text(&cal)? } else { String::new() };
+    let existing = if cal.exists() {
+        read_text(&cal)?
+    } else {
+        String::new()
+    };
     if !existing.contains(&format!("\"id\": \"{item_id}\"")) {
         let rec = json!({"id": item_id, "input": item["input"], "output": item["answer"],
                          "check": {"type": "rubric", "criteria": criteria}, "label": label,
@@ -141,8 +186,12 @@ pub fn stats(cfg: &Config) -> Result<Value> {
     let rows = read_labels(cfg)?;
     let n = rows.len();
     let lab = |r: &Value| -> Result<(Value, Value)> {
-        Ok((r.get("label").cloned().ok_or_else(|| Error::key("label"))?,
-            r.get("aiqa_verdict").cloned().ok_or_else(|| Error::key("aiqa_verdict"))?))
+        Ok((
+            r.get("label").cloned().ok_or_else(|| Error::key("label"))?,
+            r.get("aiqa_verdict")
+                .cloned()
+                .ok_or_else(|| Error::key("aiqa_verdict"))?,
+        ))
     };
     let mut agree = 0;
     let mut human_fail = 0;
@@ -157,7 +206,9 @@ pub fn stats(cfg: &Config) -> Result<Value> {
             human_fail += 1;
             false_pass += usize::from(v == "pass");
         }
-        let g = by_gate.entry(str_of(r.get("gate").ok_or_else(|| Error::key("gate"))?)).or_insert_with(|| json!({"labelled": 0, "agree": 0}));
+        let g = by_gate
+            .entry(str_of(r.get("gate").ok_or_else(|| Error::key("gate"))?))
+            .or_insert_with(|| json!({"labelled": 0, "agree": 0}));
         g["labelled"] = json!(g["labelled"].as_i64().unwrap_or(0) + 1);
         g["agree"] = json!(g["agree"].as_i64().unwrap_or(0) + i64::from(same));
         if !same {

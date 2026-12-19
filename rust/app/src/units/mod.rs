@@ -4,6 +4,23 @@ use std::process::ExitCode;
 
 use clap::ArgMatches;
 
-pub fn dispatch(_command: &str, _matches: &ArgMatches) -> Option<ExitCode> {
-    None
+mod aiqa_core;
+
+/// `RUST_ANYTHING_UNIT_<NAME>=original` sends that unit back to the original.
+fn sent_to_original(unit: &str) -> bool {
+    std::env::var(format!("RUST_ANYTHING_UNIT_{unit}")).is_ok_and(|v| v == "original")
+}
+
+pub fn dispatch(command: &str, matches: &ArgMatches) -> Option<ExitCode> {
+    match command {
+        "aiqa" | "agent" | "calibrate" | "ci" | "compare" | "doctor" | "eval" | "evidence"
+        | "export-site" | "generate" | "init" | "monitor" | "portfolio" | "promote"
+        | "quickstart" | "redteam" | "serve" | "shadow" | "shadow-proxy" | "signoff"
+        | "summary" | "tickets"
+            if !sent_to_original("AIQA_CORE") =>
+        {
+            Some(aiqa_core::run(command, matches))
+        }
+        _ => None,
+    }
 }

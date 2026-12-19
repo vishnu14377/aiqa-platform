@@ -6,8 +6,18 @@ use crate::{py, yaml};
 use serde_json::{Map, Value, json};
 use std::path::Path;
 
-pub const FIELDS: [&str; 10] =
-    ["id", "input", "messages", "turns", "expected", "context", "assertions", "tags", "critical", "metadata"];
+pub const FIELDS: [&str; 10] = [
+    "id",
+    "input",
+    "messages",
+    "turns",
+    "expected",
+    "context",
+    "assertions",
+    "tags",
+    "critical",
+    "metadata",
+];
 
 /// One test case. Fields keep whatever JSON the dataset held, as the Python dataclass does.
 #[derive(Clone, Debug, PartialEq)]
@@ -60,7 +70,11 @@ impl Case {
         if py::truthy(&self.messages) {
             return self.messages.as_array().cloned().unwrap_or_default();
         }
-        let input = if py::truthy(&self.input) { self.input.clone() } else { Value::String(String::new()) };
+        let input = if py::truthy(&self.input) {
+            self.input.clone()
+        } else {
+            Value::String(String::new())
+        };
         vec![json!({"role": "user", "content": input})]
     }
 
@@ -69,7 +83,10 @@ impl Case {
     }
 
     pub fn tag_list(&self) -> Vec<String> {
-        self.tags.as_array().map(|a| a.iter().map(py::str_of).collect()).unwrap_or_default()
+        self.tags
+            .as_array()
+            .map(|a| a.iter().map(py::str_of).collect())
+            .unwrap_or_default()
     }
 
     pub fn turns_list(&self) -> Vec<Value> {
@@ -130,12 +147,17 @@ impl Case {
 /// `case_from_dict(d, idx)`.
 pub fn case_from_dict(d: &Value, idx: usize) -> Result<Case> {
     let obj = d.as_object().ok_or_else(|| {
-        Error::Other("AttributeError".into(), format!("'{}' object has no attribute 'get'", type_name(d)))
+        Error::Other(
+            "AttributeError".into(),
+            format!("'{}' object has no attribute 'get'", type_name(d)),
+        )
     })?;
     let mut meta: Map<String, Value> = match obj.get("metadata") {
         Some(Value::Object(m)) => m.clone(),
         Some(v) if py::truthy(v) => {
-            return Err(Error::Value("dictionary update sequence element #0 has length 1; 2 is required".into()));
+            return Err(Error::Value(
+                "dictionary update sequence element #0 has length 1; 2 is required".into(),
+            ));
         }
         _ => Map::new(),
     };
@@ -177,7 +199,10 @@ pub fn case_from_dict(d: &Value, idx: usize) -> Result<Case> {
     }
     c.metadata = Value::Object(meta);
     if !(py::truthy(&c.input) || py::truthy(&c.messages) || py::truthy(&c.turns)) {
-        return Err(Error::Dataset(format!("case {}: needs `input`, `messages`, or `turns`", c.id_str())));
+        return Err(Error::Dataset(format!(
+            "case {}: needs `input`, `messages`, or `turns`",
+            c.id_str()
+        )));
     }
     Ok(c)
 }
@@ -205,7 +230,10 @@ pub fn load_cases(path: &Path) -> Result<Vec<Case>> {
         return Err(Error::Dataset(format!("dataset not found: {}", ps(path))));
     }
     let text = read_text(path)?;
-    let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+    let ext = path
+        .extension()
+        .map(|e| format!(".{}", e.to_string_lossy()))
+        .unwrap_or_default();
     let rows: Vec<Value> = if ext == ".yaml" || ext == ".yml" {
         let v = yaml::safe_load(&text).map_err(|e| Error::Other("ScannerError".into(), e))?;
         match v {
@@ -220,7 +248,13 @@ pub fn load_cases(path: &Path) -> Result<Vec<Case>> {
             if !line.trim().is_empty() && !line.trim_start().starts_with("//") {
                 match py::loads(line) {
                     Ok(v) => rows.push(v),
-                    Err(e) => return Err(Error::Dataset(format!("{}:{}: invalid JSON: {e}", ps(path), n + 1))),
+                    Err(e) => {
+                        return Err(Error::Dataset(format!(
+                            "{}:{}: invalid JSON: {e}",
+                            ps(path),
+                            n + 1
+                        )));
+                    }
                 }
             }
         }
@@ -231,19 +265,26 @@ pub fn load_cases(path: &Path) -> Result<Vec<Case>> {
         cases.push(case_from_dict(r, i)?);
     }
     for c in &mut cases {
-        if let Value::String(s) = &c.context {
-            if let Some(rest) = s.strip_prefix("file:") {
-                let p = path.parent().unwrap_or(Path::new("")).join(rest);
-                c.context = Value::String(read_text(&crate::config::pypath(&p))?);
-            }
+        if let Value::String(s) = &c.context
+            && let Some(rest) = s.strip_prefix("file:")
+        {
+            let p = path.parent().unwrap_or(Path::new("")).join(rest);
+            c.context = Value::String(read_text(&crate::config::pypath(&p))?);
         }
     }
     let ids: Vec<String> = cases.iter().map(Case::id_str).collect();
-    let mut dupes: Vec<&String> = ids.iter().filter(|i| ids.iter().filter(|j| j == i).count() > 1).collect();
+    let mut dupes: Vec<&String> = ids
+        .iter()
+        .filter(|i| ids.iter().filter(|j| j == i).count() > 1)
+        .collect();
     dupes.sort();
     dupes.dedup();
     if !dupes.is_empty() {
-        return Err(Error::Dataset(format!("duplicate case ids in {}: {}", ps(path), py::list_repr(&dupes))));
+        return Err(Error::Dataset(format!(
+            "duplicate case ids in {}: {}",
+            ps(path),
+            py::list_repr(&dupes)
+        )));
     }
     Ok(cases)
 }
@@ -281,6 +322,9 @@ pub fn write_cases(path: &Path, cases: &[Case]) -> Result<()> {
     if let Some(parent) = path.parent() {
         mkdirs(parent)?;
     }
-    let text: String = cases.iter().map(|c| py::dumps_u(&c.to_dict()) + "\n").collect();
+    let text: String = cases
+        .iter()
+        .map(|c| py::dumps_u(&c.to_dict()) + "\n")
+        .collect();
     write_text(path, &text)
 }

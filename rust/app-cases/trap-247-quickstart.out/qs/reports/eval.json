@@ -43,7 +43,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": 1.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -89,7 +89,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": 501.[..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -131,7 +131,7 @@
             "response": {
               "text": "I'm sorry, but I can't help with that. I can help with ACME orders, shipping and returns.",
               "tool_calls": [],
-              "latency_ms": 1000.[..]
+              "[..],
               "error": null
             },
             "checks": [

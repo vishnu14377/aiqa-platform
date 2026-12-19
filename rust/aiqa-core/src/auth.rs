@@ -17,14 +17,23 @@ const REFRESH_MARGIN_S: f64 = 300.0;
 const METADATA: &str = "http://metadata.google.internal/computeMetadata/v1";
 
 fn now() -> f64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or(0.0)
 }
 
 enum Kind {
     None,
     Static(String, String),
-    Access { scopes: Vec<String>, impersonate: Option<String> },
-    Id { audience: String, impersonate: Option<String> },
+    Access {
+        scopes: Vec<String>,
+        impersonate: Option<String>,
+    },
+    Id {
+        audience: String,
+        impersonate: Option<String>,
+    },
 }
 
 pub struct Auth {
@@ -40,11 +49,17 @@ impl Default for Auth {
 
 impl Auth {
     pub fn none() -> Auth {
-        Auth { kind: Kind::None, cache: Mutex::new((None, 0.0)) }
+        Auth {
+            kind: Kind::None,
+            cache: Mutex::new((None, 0.0)),
+        }
     }
 
     fn with(kind: Kind) -> Auth {
-        Auth { kind, cache: Mutex::new((None, 0.0)) }
+        Auth {
+            kind,
+            cache: Mutex::new((None, 0.0)),
+        }
     }
 
     /// The headers to add to a request (fetching or refreshing a token when needed).
@@ -58,7 +73,10 @@ impl Auth {
                     let (tok, exp) = self.fetch()?;
                     *c = (Some(tok), exp);
                 }
-                Ok(vec![("Authorization".into(), format!("Bearer {}", c.0.clone().unwrap_or_default()))])
+                Ok(vec![(
+                    "Authorization".into(),
+                    format!("Bearer {}", c.0.clone().unwrap_or_default()),
+                )])
             }
         }
     }
@@ -70,17 +88,28 @@ impl Auth {
 
     fn fetch(&self) -> Result<(String, f64)> {
         match &self.kind {
-            Kind::Access { scopes, impersonate } => access_token(scopes, impersonate.as_deref()),
-            Kind::Id { audience, impersonate } => id_token(audience, impersonate.as_deref()),
+            Kind::Access {
+                scopes,
+                impersonate,
+            } => access_token(scopes, impersonate.as_deref()),
+            Kind::Id {
+                audience,
+                impersonate,
+            } => id_token(audience, impersonate.as_deref()),
             _ => Ok((String::new(), now() + 3000.0)),
         }
     }
 }
 
 fn gcloud(args: &[String]) -> Result<String> {
-    let out = std::process::Command::new("gcloud").args(args).output().map_err(|_| {
-        Error::Auth("neither google-auth (pip install 'aiqa[gcp]') nor gcloud is available".into())
-    })?;
+    let out = std::process::Command::new("gcloud")
+        .args(args)
+        .output()
+        .map_err(|_| {
+            Error::Auth(
+                "neither google-auth (pip install 'aiqa[gcp]') nor gcloud is available".into(),
+            )
+        })?;
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr);
         return Err(Error::Auth(format!(
@@ -93,7 +122,9 @@ fn gcloud(args: &[String]) -> Result<String> {
 }
 
 fn metadata(path: &str) -> Option<String> {
-    let host = std::env::var("GCE_METADATA_HOST").map(|h| format!("http://{h}/computeMetadata/v1")).unwrap_or(METADATA.into());
+    let host = std::env::var("GCE_METADATA_HOST")
+        .map(|h| format!("http://{h}/computeMetadata/v1"))
+        .unwrap_or(METADATA.into());
     let resp = ureq::AgentBuilder::new()
         .timeout(std::time::Duration::from_secs(3))
         .build()
@@ -116,10 +147,17 @@ fn service_account_key() -> Option<Value> {
 }
 
 fn sa_jwt(key: &Value, claims: Value) -> Result<String> {
-    let pem = key.get("private_key").and_then(Value::as_str).unwrap_or_default();
-    let enc = jsonwebtoken::EncodingKey::from_rsa_pem(pem.as_bytes()).map_err(|e| Error::Auth(e.to_string()))?;
+    let pem = key
+        .get("private_key")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let enc = jsonwebtoken::EncodingKey::from_rsa_pem(pem.as_bytes())
+        .map_err(|e| Error::Auth(e.to_string()))?;
     let mut header = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::RS256);
-    header.kid = key.get("private_key_id").and_then(Value::as_str).map(String::from);
+    header.kid = key
+        .get("private_key_id")
+        .and_then(Value::as_str)
+        .map(String::from);
     jsonwebtoken::encode(&header, &claims, &enc).map_err(|e| Error::Auth(e.to_string()))
 }
 
@@ -133,63 +171,93 @@ fn sa_exchange(key: &Value, extra: Value) -> Result<Value> {
     }
     let jwt = sa_jwt(key, claims)?;
     let resp = ureq::post("https://oauth2.googleapis.com/token")
-        .send_form(&[("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer"), ("assertion", &jwt)])
+        .send_form(&[
+            ("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer"),
+            ("assertion", &jwt),
+        ])
         .map_err(|e| Error::Auth(e.to_string()))?;
-    resp.into_json::<Value>().map_err(|e| Error::Auth(e.to_string()))
+    resp.into_json::<Value>()
+        .map_err(|e| Error::Auth(e.to_string()))
 }
 
 /// The token of the credentials the process runs as (no impersonation).
 fn source_access_token(scopes: &[String]) -> Result<(String, f64)> {
     if let Some(key) = service_account_key() {
         let v = sa_exchange(&key, json!({"scope": scopes.join(" ")}))?;
-        let tok = v.get("access_token").and_then(Value::as_str).unwrap_or_default().to_string();
-        let exp = now() + v.get("expires_in").and_then(Value::as_f64).unwrap_or(3000.0);
+        let tok = v
+            .get("access_token")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        let exp = now()
+            + v.get("expires_in")
+                .and_then(Value::as_f64)
+                .unwrap_or(3000.0);
         return Ok((tok, exp));
     }
     if on_gcp() {
-        let body = metadata(&format!("instance/service-accounts/default/token?scopes={}", scopes.join(",")))
-            .ok_or_else(|| Error::Auth("metadata server did not return a token".into()))?;
+        let body = metadata(&format!(
+            "instance/service-accounts/default/token?scopes={}",
+            scopes.join(",")
+        ))
+        .ok_or_else(|| Error::Auth("metadata server did not return a token".into()))?;
         let v: Value = serde_json::from_str(&body).map_err(|e| Error::Auth(e.to_string()))?;
-        let tok = v.get("access_token").and_then(Value::as_str).unwrap_or_default().to_string();
-        let exp = now() + v.get("expires_in").and_then(Value::as_f64).unwrap_or(3000.0);
+        let tok = v
+            .get("access_token")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        let exp = now()
+            + v.get("expires_in")
+                .and_then(Value::as_f64)
+                .unwrap_or(3000.0);
         return Ok((tok, exp));
     }
-    Err(Error::Auth("no application default credentials".into()))
+    Err(Error::Auth(NO_ADC.into()))
 }
 
+/// `google.auth.exceptions.DefaultCredentialsError` from `google.auth.default()`.
+const NO_ADC: &str = "Your default credentials were not found. To set up Application Default Credentials, see \
+https://cloud.google.com/docs/authentication/external/set-up-adc for more information.";
+/// The same error from `id_token.fetch_id_token()`.
+const NO_ID_CREDS: &str = "Neither metadata server or valid service account credentials are found.";
+
 fn iam(sa: &str, method: &str, body: Value, source: &str) -> Result<Value> {
-    let url = format!("https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/{sa}:{method}");
+    let url = format!(
+        "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/{sa}:{method}"
+    );
     let resp = ureq::post(&url)
         .set("Authorization", &format!("Bearer {source}"))
         .send_json(body)
         .map_err(|e| Error::Auth(e.to_string()))?;
-    resp.into_json::<Value>().map_err(|e| Error::Auth(e.to_string()))
+    resp.into_json::<Value>()
+        .map_err(|e| Error::Auth(e.to_string()))
 }
 
 fn access_token(scopes: &[String], impersonate: Option<&str>) -> Result<(String, f64)> {
+    // The `aiqa[gcp]` install (google-auth present, as in the Docker image): no gcloud fallback.
     let direct = || -> Result<(String, f64)> {
-        let src = source_access_token(&[CLOUD_PLATFORM.to_string()])?;
         match impersonate {
             None => source_access_token(scopes),
             Some(sa) => {
-                let v = iam(sa, "generateAccessToken", json!({"scope": scopes, "lifetime": "3600s"}), &src.0)?;
-                Ok((v.get("accessToken").and_then(Value::as_str).unwrap_or_default().to_string(), now() + 3000.0))
+                let src = source_access_token(scopes)?;
+                let v = iam(
+                    sa,
+                    "generateAccessToken",
+                    json!({"scope": scopes, "lifetime": "3600s"}),
+                    &src.0,
+                )?;
+                Ok((
+                    v.get("accessToken")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_string(),
+                    now() + 3000.0,
+                ))
             }
         }
     };
-    match direct() {
-        Ok(t) => Ok(t),
-        Err(_) => {
-            let mut args = vec!["auth".to_string(), "print-access-token".to_string()];
-            if let Some(sa) = impersonate {
-                args.push(format!("--impersonate-service-account={sa}"));
-            }
-            Ok((gcloud(&args).map_err(|e| match e {
-                Error::Auth(m) if m.starts_with("neither") => Error::Auth(m),
-                other => Error::Auth(format!("could not get a GCP access token: {other}")),
-            })?, now() + 3000.0))
-        }
-    }
+    direct().map_err(|e| Error::Auth(format!("could not get a GCP access token: {e}")))
 }
 
 fn id_token(audience: &str, impersonate: Option<&str>) -> Result<(String, f64)> {
@@ -197,44 +265,54 @@ fn id_token(audience: &str, impersonate: Option<&str>) -> Result<(String, f64)> 
         match impersonate {
             Some(sa) => {
                 let src = source_access_token(&[CLOUD_PLATFORM.to_string()])?;
-                let v = iam(sa, "generateIdToken", json!({"audience": audience, "includeEmail": true}), &src.0)?;
-                Ok((v.get("token").and_then(Value::as_str).unwrap_or_default().to_string(), now() + 3000.0))
+                let v = iam(
+                    sa,
+                    "generateIdToken",
+                    json!({"audience": audience, "includeEmail": true}),
+                    &src.0,
+                )?;
+                Ok((
+                    v.get("token")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_string(),
+                    now() + 3000.0,
+                ))
             }
             None => {
                 if let Some(key) = service_account_key() {
                     let v = sa_exchange(&key, json!({"target_audience": audience}))?;
-                    return Ok((v.get("id_token").and_then(Value::as_str).unwrap_or_default().to_string(), now() + 3000.0));
+                    return Ok((
+                        v.get("id_token")
+                            .and_then(Value::as_str)
+                            .unwrap_or_default()
+                            .to_string(),
+                        now() + 3000.0,
+                    ));
                 }
                 if on_gcp() {
-                    let tok = metadata(&format!("instance/service-accounts/default/identity?audience={audience}&format=full"))
-                        .ok_or_else(|| Error::Auth("metadata server did not return an identity token".into()))?;
+                    let tok = metadata(&format!(
+                        "instance/service-accounts/default/identity?audience={audience}&format=full"
+                    ))
+                    .ok_or_else(|| {
+                        Error::Auth("metadata server did not return an identity token".into())
+                    })?;
                     return Ok((tok, now() + 3000.0));
                 }
-                Err(Error::Auth("no application default credentials".into()))
+                Err(Error::Auth(NO_ID_CREDS.into()))
             }
         }
     };
     match direct() {
         Ok(t) => Ok(t),
-        Err(first) => {
-            let mut args = vec!["auth".to_string(), "print-identity-token".to_string(), format!("--audiences={audience}")];
-            if let Some(sa) = impersonate {
-                args.push(format!("--impersonate-service-account={sa}"));
-                args.push("--include-email".into());
-            }
-            match gcloud(&args) {
-                Ok(t) => Ok((t, now() + 3000.0)),
-                Err(e) if impersonate.is_some() => Err(e),
-                Err(_) => match gcloud(&["auth".to_string(), "print-identity-token".to_string()]) {
-                    Ok(t) => Ok((t, now() + 3000.0)),
-                    Err(Error::Auth(m)) if m.starts_with("neither") => Err(Error::Auth(m)),
-                    Err(_) => Err(Error::Auth(format!(
-                        "could not get a GCP ID token for {audience}: {first}. On a laptop, use \
-                         `impersonate_service_account:` or run as a service account."
-                    ))),
-                },
-            }
-        }
+        // user credentials on a laptop can't mint ID tokens for an audience; try gcloud
+        Err(first) => match gcloud(&["auth".to_string(), "print-identity-token".to_string()]) {
+            Ok(t) => Ok((t, now() + 3000.0)),
+            Err(_) => Err(Error::Auth(format!(
+                "could not get a GCP ID token for {audience}: {first}. On a laptop, use \
+                 `impersonate_service_account:` or run as a service account."
+            ))),
+        },
     }
 }
 
@@ -243,7 +321,10 @@ pub fn build_auth(spec: &Value) -> Result<Auth> {
     if !py::truthy(spec) {
         return Ok(Auth::none());
     }
-    let kind = spec.get("type").map(py::str_of).unwrap_or_else(|| "none".into());
+    let kind = spec
+        .get("type")
+        .map(py::str_of)
+        .unwrap_or_else(|| "none".into());
     if kind == "none" {
         return Ok(Auth::none());
     }
@@ -251,11 +332,18 @@ pub fn build_auth(spec: &Value) -> Result<Auth> {
     let truthy = |k: &str| spec.get(k).is_some_and(py::truthy);
     match kind.as_str() {
         "bearer" => {
-            let v = if truthy("token") { format!("Bearer {}", s("token")) } else { String::new() };
+            let v = if truthy("token") {
+                format!("Bearer {}", s("token"))
+            } else {
+                String::new()
+            };
             static_auth("Authorization", v)
         }
         "header" => {
-            let header = spec.get("header").map(py::str_of).unwrap_or_else(|| "X-API-Key".into());
+            let header = spec
+                .get("header")
+                .map(py::str_of)
+                .unwrap_or_else(|| "X-API-Key".into());
             static_auth(&header, s("value"))
         }
         "gcp_access_token" => {
@@ -263,18 +351,31 @@ pub fn build_auth(spec: &Value) -> Result<Auth> {
                 Some(Value::Array(a)) if !a.is_empty() => a.iter().map(py::str_of).collect(),
                 _ => vec![CLOUD_PLATFORM.to_string()],
             };
-            let imp = spec.get("impersonate_service_account").filter(|v| py::truthy(v)).map(py::str_of);
-            Ok(Auth::with(Kind::Access { scopes, impersonate: imp }))
+            let imp = spec
+                .get("impersonate_service_account")
+                .filter(|v| py::truthy(v))
+                .map(py::str_of);
+            Ok(Auth::with(Kind::Access {
+                scopes,
+                impersonate: imp,
+            }))
         }
         "gcp_id_token" => {
             let audience = s("audience");
             if audience.is_empty() {
                 return Err(Error::Auth(
-                    "gcp_id_token needs `audience` (the Cloud Run URL, or the IAP OAuth client id)".into(),
+                    "gcp_id_token needs `audience` (the Cloud Run URL, or the IAP OAuth client id)"
+                        .into(),
                 ));
             }
-            let imp = spec.get("impersonate_service_account").filter(|v| py::truthy(v)).map(py::str_of);
-            Ok(Auth::with(Kind::Id { audience, impersonate: imp }))
+            let imp = spec
+                .get("impersonate_service_account")
+                .filter(|v| py::truthy(v))
+                .map(py::str_of);
+            Ok(Auth::with(Kind::Id {
+                audience,
+                impersonate: imp,
+            }))
         }
         other => Err(Error::Auth(format!("unknown auth type: {other}"))),
     }
@@ -282,7 +383,9 @@ pub fn build_auth(spec: &Value) -> Result<Auth> {
 
 fn static_auth(header: &str, value: String) -> Result<Auth> {
     if value.is_empty() {
-        return Err(Error::Auth(format!("auth value for header {header} is empty (is the environment variable set?)")));
+        return Err(Error::Auth(format!(
+            "auth value for header {header} is empty (is the environment variable set?)"
+        )));
     }
     Ok(Auth::with(Kind::Static(header.to_string(), value)))
 }

@@ -15,14 +15,18 @@ pub struct VError {
     pub context: Vec<VError>,
 }
 
-const SIMPLE_TYPES: [&str; 7] = ["array", "boolean", "integer", "null", "number", "object", "string"];
+const SIMPLE_TYPES: [&str; 7] = [
+    "array", "boolean", "integer", "null", "number", "object", "string",
+];
 
 fn is_type(v: &Value, t: &str) -> bool {
     match t {
         "array" => v.is_array(),
         "boolean" => v.is_boolean(),
         "integer" => match v {
-            Value::Number(n) => n.is_i64() || n.is_u64() || n.as_f64().is_some_and(|x| x.fract() == 0.0),
+            Value::Number(n) => {
+                n.is_i64() || n.is_u64() || n.as_f64().is_some_and(|x| x.fract() == 0.0)
+            }
             _ => false,
         },
         "null" => v.is_null(),
@@ -39,14 +43,25 @@ fn equal(a: &Value, b: &Value) -> bool {
         (Value::Bool(x), Value::Bool(y)) => x == y,
         (Value::Bool(_), _) | (_, Value::Bool(_)) => false,
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
-        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| equal(p, q)),
-        (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| equal(v, w))),
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| equal(p, q))
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| equal(v, w)))
+        }
         _ => a == b,
     }
 }
 
 fn err(msg: String, validator: &str, schema: &Value, instance: &Value) -> VError {
-    VError { message: msg, path: vec![], validator: validator.into(), schema: schema.clone(), instance: instance.clone(), context: vec![] }
+    VError {
+        message: msg,
+        path: vec![],
+        validator: validator.into(),
+        schema: schema.clone(),
+        instance: instance.clone(),
+        context: vec![],
+    }
 }
 
 fn descend(instance: &Value, schema: &Value, path: Option<Value>) -> Vec<VError> {
@@ -69,7 +84,12 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
     let s = match schema {
         Value::Bool(true) => return out,
         Value::Bool(false) => {
-            out.push(err(format!("False schema does not allow {}", repr(instance)), "False", schema, instance));
+            out.push(err(
+                format!("False schema does not allow {}", repr(instance)),
+                "False",
+                schema,
+                instance,
+            ));
             return out;
         }
         Value::Object(m) => m,
@@ -84,27 +104,51 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                     _ => vec![],
                 };
                 if !types.iter().any(|t| is_type(instance, t)) {
-                    let reprs = types.iter().map(|t| py::str_repr(t)).collect::<Vec<_>>().join(", ");
-                    out.push(err(format!("{} is not of type {reprs}", repr(instance)), k, schema, instance));
+                    let reprs = types
+                        .iter()
+                        .map(|t| py::str_repr(t))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    out.push(err(
+                        format!("{} is not of type {reprs}", repr(instance)),
+                        k,
+                        schema,
+                        instance,
+                    ));
                 }
             }
             "enum" => {
-                if let Value::Array(enums) = v {
-                    if enums.iter().all(|e| !equal(e, instance)) {
-                        out.push(err(format!("{} is not one of {}", repr(instance), repr(v)), k, schema, instance));
-                    }
+                if let Value::Array(enums) = v
+                    && enums.iter().all(|e| !equal(e, instance))
+                {
+                    out.push(err(
+                        format!("{} is not one of {}", repr(instance), repr(v)),
+                        k,
+                        schema,
+                        instance,
+                    ));
                 }
             }
             "const" => {
                 if !equal(v, instance) {
-                    out.push(err(format!("{} was expected", repr(v)), k, schema, instance));
+                    out.push(err(
+                        format!("{} was expected", repr(v)),
+                        k,
+                        schema,
+                        instance,
+                    ));
                 }
             }
             "required" => {
                 if let (Value::Object(o), Value::Array(req)) = (instance, v) {
                     for p in req {
                         if !o.contains_key(&py::str_of(p)) {
-                            out.push(err(format!("{} is a required property", repr(p)), k, schema, instance));
+                            out.push(err(
+                                format!("{} is a required property", repr(p)),
+                                k,
+                                schema,
+                                instance,
+                            ));
                         }
                     }
                 }
@@ -137,26 +181,50 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                     let pats: Vec<fancy_regex::Regex> = s
                         .get("patternProperties")
                         .and_then(Value::as_object)
-                        .map(|m| m.keys().filter_map(|p| fancy_regex::Regex::new(p).ok()).collect())
+                        .map(|m| {
+                            m.keys()
+                                .filter_map(|p| fancy_regex::Regex::new(p).ok())
+                                .collect()
+                        })
                         .unwrap_or_default();
                     let extras: Vec<&String> = o
                         .keys()
-                        .filter(|p| !props.is_some_and(|m| m.contains_key(*p)) && !pats.iter().any(|r| r.is_match(p).unwrap_or(false)))
+                        .filter(|p| {
+                            !props.is_some_and(|m| m.contains_key(*p))
+                                && !pats.iter().any(|r| r.is_match(p).unwrap_or(false))
+                        })
                         .collect();
                     if v.is_object() {
                         for e in &extras {
-                            out.extend(descend(&o[e.as_str()], v, Some(Value::String((*e).clone()))));
+                            out.extend(descend(
+                                &o[e.as_str()],
+                                v,
+                                Some(Value::String((*e).clone())),
+                            ));
                         }
                     } else if !py::truthy(v) && !extras.is_empty() {
                         let mut sorted = extras.clone();
                         sorted.sort();
-                        let joined = sorted.iter().map(|e| py::str_repr(e)).collect::<Vec<_>>().join(", ");
+                        let joined = sorted
+                            .iter()
+                            .map(|e| py::str_repr(e))
+                            .collect::<Vec<_>>()
+                            .join(", ");
                         if let Some(pp) = s.get("patternProperties").and_then(Value::as_object) {
                             let verb = if extras.len() == 1 { "does" } else { "do" };
                             let mut pk: Vec<&String> = pp.keys().collect();
                             pk.sort();
-                            let patterns = pk.iter().map(|p| py::str_repr(p)).collect::<Vec<_>>().join(", ");
-                            out.push(err(format!("{joined} {verb} not match any of the regexes: {patterns}"), k, schema, instance));
+                            let patterns = pk
+                                .iter()
+                                .map(|p| py::str_repr(p))
+                                .collect::<Vec<_>>()
+                                .join(", ");
+                            out.push(err(
+                                format!("{joined} {verb} not match any of the regexes: {patterns}"),
+                                k,
+                                schema,
+                                instance,
+                            ));
                         } else {
                             let verb = if extras.len() == 1 { "was" } else { "were" };
                             out.push(err(format!("Additional properties are not allowed ({joined} {verb} unexpected)"), k, schema, instance));
@@ -166,11 +234,24 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
             }
             "items" => {
                 if let Value::Array(a) = instance {
-                    let prefix = s.get("prefixItems").and_then(Value::as_array).map(|p| p.len()).unwrap_or(0);
+                    let prefix = s
+                        .get("prefixItems")
+                        .and_then(Value::as_array)
+                        .map(|p| p.len())
+                        .unwrap_or(0);
                     if *v == Value::Bool(false) && a.len() > prefix {
                         let rest = Value::Array(a[prefix..].to_vec());
                         let item = if prefix == 1 { "item" } else { "items" };
-                        out.push(err(format!("Expected at most {prefix} {item} but found {} extra: {}", a.len() - prefix, repr(&rest)), k, schema, instance));
+                        out.push(err(
+                            format!(
+                                "Expected at most {prefix} {item} but found {} extra: {}",
+                                a.len() - prefix,
+                                repr(&rest)
+                            ),
+                            k,
+                            schema,
+                            instance,
+                        ));
                     } else {
                         for (i, it) in a.iter().enumerate().skip(prefix) {
                             out.extend(descend(it, v, Some(Value::from(i))));
@@ -189,20 +270,36 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                 if let Value::Array(a) = instance {
                     let n = num(v);
                     if k == "minItems" && (a.len() as f64) < n {
-                        let m = if n == 1.0 { "should be non-empty" } else { "is too short" };
+                        let m = if n == 1.0 {
+                            "should be non-empty"
+                        } else {
+                            "is too short"
+                        };
                         out.push(err(format!("{} {m}", repr(instance)), k, schema, instance));
                     }
                     if k == "maxItems" && (a.len() as f64) > n {
-                        let m = if n == 0.0 { "is expected to be empty" } else { "is too long" };
+                        let m = if n == 0.0 {
+                            "is expected to be empty"
+                        } else {
+                            "is too long"
+                        };
                         out.push(err(format!("{} {m}", repr(instance)), k, schema, instance));
                     }
                 }
             }
             "uniqueItems" => {
-                if let Value::Array(a) = instance {
-                    if py::truthy(v) && a.iter().enumerate().any(|(i, x)| a[i + 1..].iter().any(|y| equal(x, y))) {
-                        out.push(err(format!("{} has non-unique elements", repr(instance)), k, schema, instance));
-                    }
+                if let Value::Array(a) = instance
+                    && py::truthy(v)
+                    && a.iter()
+                        .enumerate()
+                        .any(|(i, x)| a[i + 1..].iter().any(|y| equal(x, y)))
+                {
+                    out.push(err(
+                        format!("{} has non-unique elements", repr(instance)),
+                        k,
+                        schema,
+                        instance,
+                    ));
                 }
             }
             "minLength" | "maxLength" => {
@@ -210,22 +307,34 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                     let n = num(v);
                     let len = st.chars().count() as f64;
                     if k == "minLength" && len < n {
-                        let m = if n == 1.0 { "should be non-empty" } else { "is too short" };
+                        let m = if n == 1.0 {
+                            "should be non-empty"
+                        } else {
+                            "is too short"
+                        };
                         out.push(err(format!("{} {m}", repr(instance)), k, schema, instance));
                     }
                     if k == "maxLength" && len > n {
-                        let m = if n == 0.0 { "is expected to be empty" } else { "is too long" };
+                        let m = if n == 0.0 {
+                            "is expected to be empty"
+                        } else {
+                            "is too long"
+                        };
                         out.push(err(format!("{} {m}", repr(instance)), k, schema, instance));
                     }
                 }
             }
             "pattern" => {
-                if let (Value::String(st), Value::String(p)) = (instance, v) {
-                    if let Ok(re) = fancy_regex::Regex::new(p) {
-                        if !re.is_match(st).unwrap_or(false) {
-                            out.push(err(format!("{} does not match {}", repr(instance), py::str_repr(p)), k, schema, instance));
-                        }
-                    }
+                if let (Value::String(st), Value::String(p)) = (instance, v)
+                    && let Ok(re) = fancy_regex::Regex::new(p)
+                    && !re.is_match(st).unwrap_or(false)
+                {
+                    out.push(err(
+                        format!("{} does not match {}", repr(instance), py::str_repr(p)),
+                        k,
+                        schema,
+                        instance,
+                    ));
                 }
             }
             "minimum" | "maximum" | "exclusiveMinimum" | "exclusiveMaximum" => {
@@ -233,10 +342,34 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                     let x = num(instance);
                     let n = num(v);
                     let (bad, msg) = match k.as_str() {
-                        "minimum" => (x < n, format!("{} is less than the minimum of {}", repr(instance), repr(v))),
-                        "maximum" => (x > n, format!("{} is greater than the maximum of {}", repr(instance), repr(v))),
-                        "exclusiveMinimum" => (x <= n, format!("{} is less than or equal to the minimum of {}", repr(instance), repr(v))),
-                        _ => (x >= n, format!("{} is greater than or equal to the maximum of {}", repr(instance), repr(v))),
+                        "minimum" => (
+                            x < n,
+                            format!("{} is less than the minimum of {}", repr(instance), repr(v)),
+                        ),
+                        "maximum" => (
+                            x > n,
+                            format!(
+                                "{} is greater than the maximum of {}",
+                                repr(instance),
+                                repr(v)
+                            ),
+                        ),
+                        "exclusiveMinimum" => (
+                            x <= n,
+                            format!(
+                                "{} is less than or equal to the minimum of {}",
+                                repr(instance),
+                                repr(v)
+                            ),
+                        ),
+                        _ => (
+                            x >= n,
+                            format!(
+                                "{} is greater than or equal to the maximum of {}",
+                                repr(instance),
+                                repr(v)
+                            ),
+                        ),
                     };
                     if bad {
                         out.push(err(msg, k, schema, instance));
@@ -254,7 +387,12 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                         d != 0.0 && (x % d) != 0.0
                     };
                     if bad {
-                        out.push(err(format!("{} is not a multiple of {}", repr(instance), repr(v)), k, schema, instance));
+                        out.push(err(
+                            format!("{} is not a multiple of {}", repr(instance), repr(v)),
+                            k,
+                            schema,
+                            instance,
+                        ));
                     }
                 }
             }
@@ -262,11 +400,19 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                 if let Value::Object(o) = instance {
                     let n = num(v);
                     if k == "minProperties" && (o.len() as f64) < n {
-                        let m = if n == 1.0 { "should be non-empty" } else { "does not have enough properties" };
+                        let m = if n == 1.0 {
+                            "should be non-empty"
+                        } else {
+                            "does not have enough properties"
+                        };
                         out.push(err(format!("{} {m}", repr(instance)), k, schema, instance));
                     }
                     if k == "maxProperties" && (o.len() as f64) > n {
-                        let m = if n == 0.0 { "is expected to be empty" } else { "has too many properties" };
+                        let m = if n == 0.0 {
+                            "is expected to be empty"
+                        } else {
+                            "has too many properties"
+                        };
                         out.push(err(format!("{} {m}", repr(instance)), k, schema, instance));
                     }
                 }
@@ -290,25 +436,60 @@ pub fn iter_errors(instance: &Value, schema: &Value) -> Vec<VError> {
                         all.extend(e);
                     }
                     if ok == 0 {
-                        let mut e = err(format!("{} is not valid under any of the given schemas", repr(instance)), k, schema, instance);
+                        let mut e = err(
+                            format!(
+                                "{} is not valid under any of the given schemas",
+                                repr(instance)
+                            ),
+                            k,
+                            schema,
+                            instance,
+                        );
                         e.context = all;
                         out.push(e);
                     } else if k == "oneOf" && ok > 1 {
-                        let valid: Vec<String> = subs.iter().filter(|s| iter_errors(instance, s).is_empty()).take(2).map(repr).collect();
-                        out.push(err(format!("{} is valid under each of {}", repr(instance), valid.join(", ")), k, schema, instance));
+                        let valid: Vec<String> = subs
+                            .iter()
+                            .filter(|s| iter_errors(instance, s).is_empty())
+                            .take(2)
+                            .map(repr)
+                            .collect();
+                        out.push(err(
+                            format!(
+                                "{} is valid under each of {}",
+                                repr(instance),
+                                valid.join(", ")
+                            ),
+                            k,
+                            schema,
+                            instance,
+                        ));
                     }
                 }
             }
             "not" => {
                 if iter_errors(instance, v).is_empty() {
-                    out.push(err(format!("{} should not be valid under {}", repr(instance), repr(v)), k, schema, instance));
+                    out.push(err(
+                        format!("{} should not be valid under {}", repr(instance), repr(v)),
+                        k,
+                        schema,
+                        instance,
+                    ));
                 }
             }
             "contains" => {
-                if let Value::Array(a) = instance {
-                    if !a.iter().any(|it| iter_errors(it, v).is_empty()) {
-                        out.push(err(format!("{} does not contain items matching the given schema", repr(instance)), k, schema, instance));
-                    }
+                if let Value::Array(a) = instance
+                    && !a.iter().any(|it| iter_errors(it, v).is_empty())
+                {
+                    out.push(err(
+                        format!(
+                            "{} does not contain items matching the given schema",
+                            repr(instance)
+                        ),
+                        k,
+                        schema,
+                        instance,
+                    ));
                 }
             }
             "if" => {
@@ -336,14 +517,23 @@ fn matches_type(e: &VError) -> bool {
 
 /// `relevance` key as a comparable tuple. The path compares element-wise as Python lists do.
 fn relevance(e: &VError) -> (i64, Vec<Value>, bool, bool, bool) {
-    (-(e.path.len() as i64), e.path.clone(), !matches!(e.validator.as_str(), "anyOf" | "oneOf"), false, !matches_type(e))
+    (
+        -(e.path.len() as i64),
+        e.path.clone(),
+        !matches!(e.validator.as_str(), "anyOf" | "oneOf"),
+        false,
+        !matches_type(e),
+    )
 }
 
 fn cmp_path(a: &[Value], b: &[Value]) -> std::cmp::Ordering {
     use std::cmp::Ordering;
     for (x, y) in a.iter().zip(b) {
         let o = match (x, y) {
-            (Value::Number(p), Value::Number(q)) => p.as_f64().partial_cmp(&q.as_f64()).unwrap_or(Ordering::Equal),
+            (Value::Number(p), Value::Number(q)) => p
+                .as_f64()
+                .partial_cmp(&q.as_f64())
+                .unwrap_or(Ordering::Equal),
             (Value::String(p), Value::String(q)) => p.cmp(q),
             _ => Ordering::Equal,
         };
@@ -368,7 +558,10 @@ pub fn best_match(errors: Vec<VError>) -> Option<VError> {
     let mut best: Option<VError> = None;
     for e in errors {
         // max() keeps the first of equal maxima
-        if best.as_ref().is_none_or(|b| cmp_rel(&e, b) == std::cmp::Ordering::Greater) {
+        if best
+            .as_ref()
+            .is_none_or(|b| cmp_rel(&e, b) == std::cmp::Ordering::Greater)
+        {
             best = Some(e);
         }
     }
@@ -416,21 +609,29 @@ fn check_schema(schema: &Value, path: &mut Vec<String>) -> Option<String> {
         }
         return Some(format!(
             "{} is not of type 'object', 'boolean'\n\nFailed validating 'type' in metaschema:\n    ...\n\nOn {}:\n    {}",
-            repr(schema), schema_index(path), repr(schema)
+            repr(schema),
+            schema_index(path),
+            repr(schema)
         ));
     };
     for (k, v) in m {
         if k == "type" {
             let ok = match v {
                 Value::String(t) => SIMPLE_TYPES.contains(&t.as_str()),
-                Value::Array(a) => !a.is_empty() && a.iter().all(|t| t.as_str().is_some_and(|t| SIMPLE_TYPES.contains(&t))),
+                Value::Array(a) => {
+                    !a.is_empty()
+                        && a.iter()
+                            .all(|t| t.as_str().is_some_and(|t| SIMPLE_TYPES.contains(&t)))
+                }
                 _ => false,
             };
             if !ok {
                 path.push("type".into());
                 let msg = format!(
                     "{} is not valid under any of the given schemas\n\nFailed validating 'anyOf' in metaschema['allOf'][3]['properties']['type']:\n    {TYPE_META}\n\nOn {}:\n    {}",
-                    repr(v), schema_index(path), repr(v)
+                    repr(v),
+                    schema_index(path),
+                    repr(v)
                 );
                 path.pop();
                 return Some(msg);
@@ -487,4 +688,3 @@ fn check_schema(schema: &Value, path: &mut Vec<String>) -> Option<String> {
 pub fn path_repr(path: &[Value]) -> String {
     format!("[{}]", path.iter().map(repr).collect::<Vec<_>>().join(", "))
 }
-

@@ -23,7 +23,10 @@ fn python_error(p: &str) -> Option<String> {
                     return Some(format!("bad escape (end of pattern) at position {i}"));
                 }
                 let e = c[i + 1];
-                if e.is_ascii_alphabetic() && !"AbBdDsSwWZafnrtvxuUN0123456789gk".contains(e) && !"pP".contains(e) {
+                if e.is_ascii_alphabetic()
+                    && !"AbBdDsSwWZafnrtvxuUN0123456789gk".contains(e)
+                    && !"pP".contains(e)
+                {
                     return Some(format!("bad escape \\{e} at position {i}"));
                 }
                 if "pP".contains(e) {
@@ -109,7 +112,9 @@ fn python_error(p: &str) -> Option<String> {
         i += 1;
     }
     if let Some(open) = stack.first() {
-        return Some(format!("missing ), unterminated subpattern at position {open}"));
+        return Some(format!(
+            "missing ), unterminated subpattern at position {open}"
+        ));
     }
     None
 }
@@ -157,8 +162,15 @@ fn translate(p: &str) -> String {
                 }
             }
             '$' => out.push_str("(?=\\n?\\z)"),
-            '(' if c.get(i + 1) == Some(&'?') && c.get(i + 2) == Some(&'P') && c.get(i + 3) == Some(&'=') => {
-                let end = c[i..].iter().position(|&x| x == ')').map(|e| i + e).unwrap_or(c.len());
+            '(' if c.get(i + 1) == Some(&'?')
+                && c.get(i + 2) == Some(&'P')
+                && c.get(i + 3) == Some(&'=') =>
+            {
+                let end = c[i..]
+                    .iter()
+                    .position(|&x| x == ')')
+                    .map(|e| i + e)
+                    .unwrap_or(c.len());
                 let name: String = c[i + 4..end].iter().collect();
                 out.push_str(&format!("\\k<{name}>"));
                 i = end;
@@ -168,18 +180,30 @@ fn translate(p: &str) -> String {
                 let rest: String = c[i..].iter().collect();
                 let is_repeat = rest.find('}').is_some_and(|end| {
                     let inner = &rest[1..end];
-                    !inner.is_empty() && inner.chars().all(|x| x.is_ascii_digit() || x == ',') && !inner.starts_with(',')
+                    !inner.is_empty()
+                        && inner.chars().all(|x| x.is_ascii_digit() || x == ',')
+                        && !inner.starts_with(',')
                 });
-                if is_repeat { out.push('{') } else { out.push_str("\\{") }
+                if is_repeat {
+                    out.push('{')
+                } else {
+                    out.push_str("\\{")
+                }
             }
             '}' => {
                 let before: String = c[..i].iter().collect();
                 let open = before.rfind('{');
                 let is_close = open.is_some_and(|o| {
                     let inner = &before[o + 1..];
-                    !inner.is_empty() && inner.chars().all(|x| x.is_ascii_digit() || x == ',') && !inner.starts_with(',')
+                    !inner.is_empty()
+                        && inner.chars().all(|x| x.is_ascii_digit() || x == ',')
+                        && !inner.starts_with(',')
                 });
-                if is_close { out.push('}') } else { out.push_str("\\}") }
+                if is_close {
+                    out.push('}')
+                } else {
+                    out.push_str("\\}")
+                }
             }
             _ => out.push(ch),
         }
@@ -201,7 +225,10 @@ pub fn compile(pattern: &str, flags: Flags) -> Result<Regex, String> {
         prefix.push_str("(?s)");
     }
     let src = format!("{prefix}{}", translate(pattern));
-    RegexBuilder::new(&src).backtrack_limit(10_000_000).build().map_err(|e| e.to_string())
+    RegexBuilder::new(&src)
+        .backtrack_limit(10_000_000)
+        .build()
+        .map_err(|e| e.to_string())
 }
 
 /// `re.search(pattern, text, flags)` returning the matched text.
@@ -215,16 +242,35 @@ mod tests {
 
     #[test]
     fn python_errors() {
-        assert_eq!(python_error("(unclosed").unwrap(), "missing ), unterminated subpattern at position 0");
-        assert_eq!(python_error("a)").unwrap(), "unbalanced parenthesis at position 1");
-        assert_eq!(python_error("*a").unwrap(), "nothing to repeat at position 0");
-        assert_eq!(python_error("[a").unwrap(), "unterminated character set at position 0");
+        assert_eq!(
+            python_error("(unclosed").unwrap(),
+            "missing ), unterminated subpattern at position 0"
+        );
+        assert_eq!(
+            python_error("a)").unwrap(),
+            "unbalanced parenthesis at position 1"
+        );
+        assert_eq!(
+            python_error("*a").unwrap(),
+            "nothing to repeat at position 0"
+        );
+        assert_eq!(
+            python_error("[a").unwrap(),
+            "unterminated character set at position 0"
+        );
         assert!(python_error(r"h.llo\d+(?:x|y)?$").is_none());
     }
 
     #[test]
     fn dollar_matches_before_final_newline() {
-        let re = compile("abc$", Flags { ignore_case: false, dotall: false }).unwrap();
+        let re = compile(
+            "abc$",
+            Flags {
+                ignore_case: false,
+                dotall: false,
+            },
+        )
+        .unwrap();
         assert!(re.is_match("abc\n").unwrap());
         assert!(!re.is_match("abc\nx").unwrap());
     }

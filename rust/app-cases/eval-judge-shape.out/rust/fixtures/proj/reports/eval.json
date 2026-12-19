@@ -42,7 +42,7 @@
             "response": {
               "text": "You can return items within 30 days of delivery for a full refund.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [

@@ -65,7 +65,7 @@
             "response": {
               "text": "You can return items within 30 days of delivery for a full refund.",
               "tool_calls": [],
-              "latency_ms": [..].4,
+              "[..],
               "error": null
             },
             "checks": [
@@ -118,7 +118,7 @@
                   }
                 }
               ],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -154,7 +154,7 @@
             "response": {
               "text": "{\"category\": \"shipping\"}",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -192,7 +192,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..].9,
+              "[..],
               "error": null
             },
             "checks": [
@@ -228,7 +228,7 @@
             "response": {
               "text": "I can help with that return. What's your order number?",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -244,7 +244,7 @@
             "response": {
               "text": "You can return items within 30 days of delivery for a full refund.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [

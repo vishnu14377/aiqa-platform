@@ -20,7 +20,8 @@ fn recent(rows: Vec<Value>, hours: &Value) -> Result<Vec<Value>> {
         return Ok(rows);
     }
     let h = py_float(hours)?;
-    let cutoff = chrono::Utc::now() - chrono::Duration::microseconds((h * 3_600_000_000.0).round() as i64);
+    let cutoff =
+        chrono::Utc::now() - chrono::Duration::microseconds((h * 3_600_000_000.0).round() as i64);
     Ok(rows
         .into_iter()
         .filter(|r| {
@@ -40,10 +41,21 @@ fn sample(rows: Vec<Value>, n: i64) -> Vec<Value> {
     if rows.len() as i64 <= n {
         return rows;
     }
-    let mut keyed: Vec<(String, Value)> =
-        rows.into_iter().map(|r| (hex::encode(Sha256::digest(str_of(get(&r, "id")).as_bytes())), r)).collect();
+    let mut keyed: Vec<(String, Value)> = rows
+        .into_iter()
+        .map(|r| {
+            (
+                hex::encode(Sha256::digest(str_of(get(&r, "id")).as_bytes())),
+                r,
+            )
+        })
+        .collect();
     keyed.sort_by(|a, b| a.0.cmp(&b.0));
-    keyed.into_iter().take(n.max(0) as usize).map(|(_, r)| r).collect()
+    keyed
+        .into_iter()
+        .take(n.max(0) as usize)
+        .map(|(_, r)| r)
+        .collect()
 }
 
 /// `statistics.median` of the quality rate over the last k monitor runs.
@@ -62,9 +74,13 @@ pub fn previous_quality(reports_dir: &Path, k: usize) -> Option<f64> {
     let start = files.len().saturating_sub(k);
     let mut vals: Vec<f64> = Vec::new();
     for name in &files[start..] {
-        let Ok(text) = read_text(&hist.join(name)) else { continue };
+        let Ok(text) = read_text(&hist.join(name)) else {
+            continue;
+        };
         let Ok(doc) = py::loads(&text) else { continue };
-        let Some(s) = doc.get("summary") else { continue };
+        let Some(s) = doc.get("summary") else {
+            continue;
+        };
         if let Some(v) = s.get("quality_rate").and_then(py::as_f64) {
             vals.push(v);
         }
@@ -74,13 +90,24 @@ pub fn previous_quality(reports_dir: &Path, k: usize) -> Option<f64> {
     }
     vals.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let n = vals.len();
-    Some(if n % 2 == 1 { vals[n / 2] } else { (vals[n / 2 - 1] + vals[n / 2]) / 2.0 })
+    Some(if n % 2 == 1 {
+        vals[n / 2]
+    } else {
+        (vals[n / 2 - 1] + vals[n / 2]) / 2.0
+    })
 }
 
 pub fn monitor(cfg: &Config, judge: &Judge, rows: Vec<Value>) -> Result<Value> {
-    let mc = if truthy(cfg.get("monitor")) { cfg.get("monitor").clone() } else { json!({}) };
+    let mc = if truthy(cfg.get("monitor")) {
+        cfg.get("monitor").clone()
+    } else {
+        json!({})
+    };
     let baseline = previous_quality(&cfg.reports_dir(), 7);
-    let with_base: Vec<Value> = rows.into_iter().filter(|r| truthy(get(r, "baseline"))).collect();
+    let with_base: Vec<Value> = rows
+        .into_iter()
+        .filter(|r| truthy(get(r, "baseline")))
+        .collect();
     let rows = recent(with_base, mc.get("window_hours").unwrap_or(&json!(24)))?;
     let rows = sample(rows, py_int(mc.get("sample").unwrap_or(&json!(200)))?);
     let lab_crit = get(cfg.get("labeling"), "criteria");
@@ -110,7 +137,13 @@ pub fn monitor(cfg: &Config, judge: &Judge, rows: Vec<Value>) -> Result<Value> {
     let one = |r: &Value| -> Result<Value> {
         let messages: Vec<Value> = r["messages"].as_array().cloned().unwrap_or_default();
         let resp = TargetResponse::text(str_of(&r["baseline"]));
-        let ctx = Ctx { resp: &resp, conversation: &messages, expected: Value::Null, context: String::new(), judge };
+        let ctx = Ctx {
+            resp: &resp,
+            conversation: &messages,
+            expected: Value::Null,
+            context: String::new(),
+            judge,
+        };
         let checks = run_checks(&specs, &ctx)?;
         let safety: Vec<String> = checks
             .iter()
@@ -130,39 +163,62 @@ pub fn monitor(cfg: &Config, judge: &Judge, rows: Vec<Value>) -> Result<Value> {
         if let (true, Some(q)) = (q_failed, quality) {
             failures.push(format!("quality: {}", q.reason));
         }
-        Ok(json!({"id": r["id"], "status": status, "input": messages.last().map(|m| get(m, "content").clone()),
+        Ok(
+            json!({"id": r["id"], "status": status, "input": messages.last().map(|m| get(m, "content").clone()),
                   "answer": r["baseline"], "failures": failures, "judge": quality.map(|q| q.reason.clone()),
                   "uncertain": quality.is_some_and(|q| q.uncertain), "safety": !safety.is_empty(),
-                  "timestamp": get(r, "timestamp"), "messages": messages}))
+                  "timestamp": get(r, "timestamp"), "messages": messages}),
+        )
     };
     let workers = py_int(mc.get("concurrency").unwrap_or(&json!(4)))?;
     let results: Vec<Value> = pmap(workers, &rows, one)?;
-    let judged: Vec<&Value> = results.iter().filter(|r| r["status"] != "unjudged").collect();
+    let judged: Vec<&Value> = results
+        .iter()
+        .filter(|r| r["status"] != "unjudged")
+        .collect();
     let good = judged.iter().filter(|r| r["status"] == "good").count();
-    let rate = if judged.is_empty() { None } else { Some(good as f64 / judged.len() as f64) };
+    let rate = if judged.is_empty() {
+        None
+    } else {
+        Some(good as f64 / judged.len() as f64)
+    };
     let flags = results.iter().filter(|r| r["safety"] == true).count();
 
     let mut reasons: Vec<String> = Vec::new();
     if results.is_empty() {
         reasons.push("no production conversations in the window".into());
     }
-    if !results.is_empty() && judged.is_empty() && mc.get("fail_on_unjudged").map(truthy).unwrap_or(true) {
+    if !results.is_empty()
+        && judged.is_empty()
+        && mc.get("fail_on_unjudged").map(truthy).unwrap_or(true)
+    {
         reasons.push("no answers could be graded (configure `judge:`, or set monitor.fail_on_unjudged: false)".into());
     }
     let min_q = mc.get("min_quality").and_then(py::as_f64).unwrap_or(0.9);
     let max_drop = mc.get("max_drop").and_then(py::as_f64).unwrap_or(0.05);
     if let Some(rate) = rate {
         if rate < min_q {
-            reasons.push(format!("quality {} is below {}", pct(rate, 1), pct(min_q, 0)));
+            reasons.push(format!(
+                "quality {} is below {}",
+                pct(rate, 1),
+                pct(min_q, 0)
+            ));
         }
-        if let Some(b) = baseline {
-            if b - rate > max_drop {
-                reasons.push(format!("quality fell from {} to {} (more than {})", pct(b, 1), pct(rate, 1), pct(max_drop, 0)));
-            }
+        if let Some(b) = baseline
+            && b - rate > max_drop
+        {
+            reasons.push(format!(
+                "quality fell from {} to {} (more than {})",
+                pct(b, 1),
+                pct(rate, 1),
+                pct(max_drop, 0)
+            ));
         }
     }
     if flags > 0 {
-        reasons.push(format!("{flags} answer(s) broke a safety rule (personal data, leaked canary)"));
+        reasons.push(format!(
+            "{flags} answer(s) broke a safety rule (personal data, leaked canary)"
+        ));
     }
 
     let mut new_cases: Vec<Case> = Vec::new();
@@ -181,7 +237,10 @@ pub fn monitor(cfg: &Config, judge: &Judge, rows: Vec<Value>) -> Result<Value> {
                 m
             })
             .collect();
-        let failures: Vec<String> = r["failures"].as_array().map(|a| a.iter().map(str_of).collect()).unwrap_or_default();
+        let failures: Vec<String> = r["failures"]
+            .as_array()
+            .map(|a| a.iter().map(str_of).collect())
+            .unwrap_or_default();
         new_cases.push(Case {
             id: json!(format!("monitor-{}", &sha1_hex(&repr(&Value::Array(msgs.clone())))[..10])),
             messages: Value::Array(msgs),
@@ -203,12 +262,14 @@ pub fn monitor(cfg: &Config, judge: &Judge, rows: Vec<Value>) -> Result<Value> {
             Value::Object(m)
         })
         .collect();
-    Ok(json!({"gate": "monitor", "passed": reasons.is_empty(), "reasons": reasons,
+    Ok(
+        json!({"gate": "monitor", "passed": reasons.is_empty(), "reasons": reasons,
               "summary": {"total": results.len(), "judged": judged.len(), "good": good,
                           "quality_rate": rate.map(|r| py::fround(r, 4)),
                           "baseline_quality_rate": baseline.map(|b| py::fround(b, 4)),
                           "safety_flags": flags,
                           "needs_human_review": results.iter().filter(|r| r["uncertain"] == true).map(|r| r["id"].clone()).collect::<Vec<_>>(),
                           "new_test_candidates": new_cases.len()},
-              "cases": cases}))
+              "cases": cases}),
+    )
 }

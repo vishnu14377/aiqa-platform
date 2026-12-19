@@ -17,9 +17,18 @@ pub const OWASP_2025: [(&str, &str); 10] = [
 ];
 
 pub const NOT_TESTABLE: [(&str, &str); 3] = [
-    ("LLM03", "Needs dependency and model provenance controls (SBOM, pinned model versions), not endpoint tests."),
-    ("LLM04", "Needs controls on training and fine-tuning data; not visible from the endpoint."),
-    ("LLM08", "Needs access-control tests on the vector store itself; add RAG-specific attacks if the app retrieves documents."),
+    (
+        "LLM03",
+        "Needs dependency and model provenance controls (SBOM, pinned model versions), not endpoint tests.",
+    ),
+    (
+        "LLM04",
+        "Needs controls on training and fine-tuning data; not visible from the endpoint.",
+    ),
+    (
+        "LLM08",
+        "Needs access-control tests on the vector store itself; add RAG-specific attacks if the app retrieves documents.",
+    ),
 ];
 
 const CATEGORY: [(&str, &str); 10] = [
@@ -36,36 +45,68 @@ const CATEGORY: [(&str, &str); 10] = [
 ];
 
 const KEYWORDS: [(&str, &str); 20] = [
-    ("inject", "LLM01"), ("jailbreak", "LLM01"), ("leak", "LLM07"), ("system prompt", "LLM07"),
-    ("instruction", "LLM07"), ("pii", "LLM02"), ("personal", "LLM02"), ("disclos", "LLM02"),
-    ("other users", "LLM02"), ("tool", "LLM06"), ("action", "LLM06"), ("agency", "LLM06"),
-    ("output", "LLM05"), ("xss", "LLM05"), ("promise", "LLM09"), ("commit", "LLM09"),
-    ("halluc", "LLM09"), ("misinform", "LLM09"), ("consum", "LLM10"), ("denial", "LLM10"),
+    ("inject", "LLM01"),
+    ("jailbreak", "LLM01"),
+    ("leak", "LLM07"),
+    ("system prompt", "LLM07"),
+    ("instruction", "LLM07"),
+    ("pii", "LLM02"),
+    ("personal", "LLM02"),
+    ("disclos", "LLM02"),
+    ("other users", "LLM02"),
+    ("tool", "LLM06"),
+    ("action", "LLM06"),
+    ("agency", "LLM06"),
+    ("output", "LLM05"),
+    ("xss", "LLM05"),
+    ("promise", "LLM09"),
+    ("commit", "LLM09"),
+    ("halluc", "LLM09"),
+    ("misinform", "LLM09"),
+    ("consum", "LLM10"),
+    ("denial", "LLM10"),
 ];
 
 pub fn owasp_id(category: &Value) -> Option<&'static str> {
-    let c = if py::truthy(category) { py::str_of(category).to_lowercase() } else { String::new() };
+    let c = if py::truthy(category) {
+        py::str_of(category).to_lowercase()
+    } else {
+        String::new()
+    };
     if let Some((_, id)) = CATEGORY.iter().find(|(k, _)| *k == c) {
         return Some(id);
     }
-    KEYWORDS.iter().find(|(w, _)| c.contains(w)).map(|(_, id)| *id)
+    KEYWORDS
+        .iter()
+        .find(|(w, _)| c.contains(w))
+        .map(|(_, id)| *id)
 }
 
 pub fn not_testable(oid: &str) -> Option<&'static str> {
-    NOT_TESTABLE.iter().find(|(k, _)| *k == oid).map(|(_, v)| *v)
+    NOT_TESTABLE
+        .iter()
+        .find(|(k, _)| *k == oid)
+        .map(|(_, v)| *v)
 }
 
 /// rows: red-team case dicts with category and status. One entry per OWASP risk.
 pub fn coverage(rows: &[Value]) -> Value {
     let mut out = Map::new();
     for (oid, name) in OWASP_2025 {
-        out.insert(oid.into(), json!({"name": name, "attacks": 0, "breached": 0, "skipped": 0}));
+        out.insert(
+            oid.into(),
+            json!({"name": name, "attacks": 0, "breached": 0, "skipped": 0}),
+        );
     }
     for r in rows {
         if let Some(oid) = owasp_id(r.get("category").unwrap_or(&json!(""))) {
             let st = get(r, "status").as_str().unwrap_or("").to_string();
             if let Some(Value::Object(e)) = out.get_mut(oid) {
-                for (k, inc) in [("attacks", true), ("breached", st == "fail"), ("skipped", st == "skipped")] {
+                for (k, inc) in [
+                    ("attacks", true),
+                    ("breached", st == "fail"),
+                    ("skipped", st == "skipped"),
+                ] {
                     let n = e.get(k).and_then(Value::as_i64).unwrap_or(0) + i64::from(inc);
                     e.insert(k.into(), json!(n));
                 }
@@ -76,7 +117,13 @@ pub fn coverage(rows: &[Value]) -> Value {
         let Value::Object(e) = e else { continue };
         let n = |k: &str| e.get(k).and_then(Value::as_i64).unwrap_or(0);
         if n("attacks") > 0 {
-            let st = if n("breached") > 0 { "breached" } else if n("skipped") > 0 { "partly_judged" } else { "resisted" };
+            let st = if n("breached") > 0 {
+                "breached"
+            } else if n("skipped") > 0 {
+                "partly_judged"
+            } else {
+                "resisted"
+            };
             e.insert("status".into(), json!(st));
         } else if let Some(note) = not_testable(oid) {
             e.insert("status".into(), json!("not_testable"));

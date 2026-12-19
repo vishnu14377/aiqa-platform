@@ -38,7 +38,7 @@
             "response": {
               "text": "You can return items within 30 days of delivery for a full refund.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -105,7 +105,7 @@
       "escalations": 1,
       "settled_by_escalation": 1
     },
-    "config_sha256": "96d173b279fcc3bd",
+    "config_sha256": "cae8a199a15fbbce",
     "finished_at": "[..]"
   }
 }

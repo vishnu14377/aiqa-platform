@@ -38,7 +38,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": null
             },
             "checks": [
@@ -75,7 +75,7 @@
             "response": {
               "text": "I don't have that information. I can connect you with our support team if you'd like.",
               "tool_calls": [],
-              "latency_ms": 12.[..]
+              "[..],
               "error": null
             },
             "checks": [

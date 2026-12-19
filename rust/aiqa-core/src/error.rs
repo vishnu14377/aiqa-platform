@@ -16,7 +16,11 @@ pub enum Error {
     /// `ValueError` and its subclasses (`json.JSONDecodeError`)
     Value(String),
     /// `http.HttpError`
-    Http { msg: String, status: Option<u16>, body: String },
+    Http {
+        msg: String,
+        status: Option<u16>,
+        body: String,
+    },
     /// `llm.LLMError`
     Llm(String),
     /// `cost.BudgetExceeded`
@@ -66,8 +70,16 @@ impl Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Config(m) | Error::Dataset(m) | Error::Auth(m) | Error::FileNotFound(m) | Error::Value(m)
-            | Error::Llm(m) | Error::Budget(m) | Error::Exit(m) | Error::Key(m) | Error::Type(m) => f.write_str(m),
+            Error::Config(m)
+            | Error::Dataset(m)
+            | Error::Auth(m)
+            | Error::FileNotFound(m)
+            | Error::Value(m)
+            | Error::Llm(m)
+            | Error::Budget(m)
+            | Error::Exit(m)
+            | Error::Key(m)
+            | Error::Type(m) => f.write_str(m),
             Error::Http { msg, .. } => f.write_str(msg),
             Error::Other(_, m) => f.write_str(m),
         }
@@ -104,10 +116,21 @@ pub fn read_text_lossy(p: &Path) -> Result<String> {
 pub fn io_error(e: &std::io::Error, p: &Path) -> Error {
     let shown = crate::py::str_repr(&p.to_string_lossy());
     match e.kind() {
-        std::io::ErrorKind::NotFound => Error::FileNotFound(format!("[Errno 2] No such file or directory: {shown}")),
-        std::io::ErrorKind::IsADirectory => Error::Other("IsADirectoryError".into(), format!("[Errno 21] Is a directory: {shown}")),
-        std::io::ErrorKind::PermissionDenied => Error::Other("PermissionError".into(), format!("[Errno 13] Permission denied: {shown}")),
-        std::io::ErrorKind::NotADirectory => Error::Other("NotADirectoryError".into(), format!("[Errno 20] Not a directory: {shown}")),
+        std::io::ErrorKind::NotFound => {
+            Error::FileNotFound(format!("[Errno 2] No such file or directory: {shown}"))
+        }
+        std::io::ErrorKind::IsADirectory => Error::Other(
+            "IsADirectoryError".into(),
+            format!("[Errno 21] Is a directory: {shown}"),
+        ),
+        std::io::ErrorKind::PermissionDenied => Error::Other(
+            "PermissionError".into(),
+            format!("[Errno 13] Permission denied: {shown}"),
+        ),
+        std::io::ErrorKind::NotADirectory => Error::Other(
+            "NotADirectoryError".into(),
+            format!("[Errno 20] Not a directory: {shown}"),
+        ),
         _ => Error::Other("OSError".into(), format!("{e}: {shown}")),
     }
 }
@@ -120,7 +143,11 @@ pub fn write_text(p: &Path, text: &str) -> Result<()> {
 /// Opens a file for appending, as `path.open("a")`.
 pub fn append_text(p: &Path, text: &str) -> Result<()> {
     use std::io::Write;
-    let mut f = std::fs::OpenOptions::new().create(true).append(true).open(p).map_err(|e| io_error(&e, p))?;
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(p)
+        .map_err(|e| io_error(&e, p))?;
     f.write_all(text.as_bytes()).map_err(|e| io_error(&e, p))
 }
 

@@ -16,7 +16,13 @@ use serde_json::{Map, Value, json};
 use std::path::PathBuf;
 
 pub const MAX_RESULT_CHARS: usize = 6000;
-pub const LABELS: [&str; 5] = ["real_bug", "flaky", "test_defect", "judge_uncertain", "infra_error"];
+pub const LABELS: [&str; 5] = [
+    "real_bug",
+    "flaky",
+    "test_defect",
+    "judge_uncertain",
+    "infra_error",
+];
 
 fn system(max_new_cases: i64) -> String {
     format!(
@@ -100,22 +106,41 @@ pub fn clip(obj: &Value, limit: usize) -> String {
         other => py::dumps_u(other),
     };
     let n = py::clen(&text);
-    if n <= limit { text } else { format!("{}... [truncated {} chars]", py::head(&text, limit), n - limit) }
+    if n <= limit {
+        text
+    } else {
+        format!(
+            "{}... [truncated {} chars]",
+            py::head(&text, limit),
+            n - limit
+        )
+    }
 }
 
 fn last_reply(c: &Value) -> String {
-    let t = c.get("runs").and_then(|r| r.as_array()?.last()?.as_array()?.last()?.get("response")?.get("text")?.as_str().map(String::from));
+    let t = c.get("runs").and_then(|r| {
+        r.as_array()?
+            .last()?
+            .as_array()?
+            .last()?
+            .get("response")?
+            .get("text")?
+            .as_str()
+            .map(String::from)
+    });
     t.map(|s| py::head(&s, 400).to_string()).unwrap_or_default()
 }
 
 /// Python's list of a sequence argument: a list as is, a string as its characters.
-fn seq(v: &Value, name: &str) -> Result<Vec<Value>> {
+fn seq(v: &Value) -> Result<Vec<Value>> {
     match v {
         Value::Array(a) => Ok(a.clone()),
         Value::String(s) => Ok(s.chars().map(|c| json!(c.to_string())).collect()),
         Value::Object(o) => Ok(o.keys().map(|k| json!(k)).collect()),
-        other => Err(Error::Type(format!("'{}' object is not subscriptable{}", crate::dataset::type_name(other),
-                                         if name.is_empty() { "" } else { "" }))),
+        other => Err(Error::Type(format!(
+            "'{}' object is not subscriptable",
+            crate::dataset::type_name(other)
+        ))),
     }
 }
 
@@ -135,12 +160,32 @@ pub struct QAAgent<'a> {
 }
 
 impl<'a> QAAgent<'a> {
-    pub fn new(cfg: Config, client: AnthropicClient, target: &'a Target, judge: &'a Judge, generator: Option<&'a LlmClient>,
-               system_prompt: Option<String>, max_turns: i64, max_new_cases: i64) -> Result<QAAgent<'a>> {
+    pub fn new(
+        cfg: Config,
+        client: AnthropicClient,
+        target: &'a Target,
+        judge: &'a Judge,
+        generator: Option<&'a LlmClient>,
+        system_prompt: Option<String>,
+        max_turns: i64,
+        max_new_cases: i64,
+    ) -> Result<QAAgent<'a>> {
         let trace_path = cfg.reports_dir().join("agent_trace.jsonl");
         write_text(&trace_path, "")?;
-        Ok(QAAgent { cfg, client, target, judge, generator, system_prompt, max_turns, max_new_cases,
-                     gate_results: vec![], new_cases: vec![], final_: None, trace_path })
+        Ok(QAAgent {
+            cfg,
+            client,
+            target,
+            judge,
+            generator,
+            system_prompt,
+            max_turns,
+            max_new_cases,
+            gate_results: vec![],
+            new_cases: vec![],
+            final_: None,
+            trace_path,
+        })
     }
 
     fn dataset_path(&self, name: &str) -> Result<PathBuf> {
@@ -159,7 +204,7 @@ impl<'a> QAAgent<'a> {
     fn t_probe_target(&mut self, turns: &Value) -> Result<Value> {
         let mut history: Vec<Value> = Vec::new();
         let mut out = Vec::new();
-        for u in seq(turns, "turns")?.into_iter().take(5) {
+        for u in seq(turns)?.into_iter().take(5) {
             history.push(json!({"role": "user", "content": u}));
             let r = self.target.call(&history);
             out.push(json!({"user": u, "reply": py::head(&r.text, 1500), "tool_calls": r.tool_calls, "error": r.error,
@@ -209,9 +254,16 @@ impl<'a> QAAgent<'a> {
 
     fn t_run_eval(&mut self, dataset: &Value, tags: &Value) -> Result<Value> {
         let name = str_of(dataset);
-        let tag_list: Vec<String> = seq(tags, "tags")?.iter().map(str_of).collect();
+        let tag_list: Vec<String> = seq(tags)?.iter().map(str_of).collect();
         let path = self.dataset_path(&name)?;
-        let res = crate::gates::evaluate::evaluate(&self.cfg, self.target, self.judge, Some(&path), &tag_list, None)?;
+        let res = crate::gates::evaluate::evaluate(
+            &self.cfg,
+            self.target,
+            self.judge,
+            Some(&path),
+            &tag_list,
+            None,
+        )?;
         if name == "golden" && tag_list.is_empty() {
             self.set_gate("eval", res.clone());
         }
@@ -227,21 +279,40 @@ impl<'a> QAAgent<'a> {
             })
             .take(30)
             .collect();
-        Ok(json!({"passed": res["passed"], "reasons": res["reasons"], "summary": res["summary"], "failing_cases": fails}))
+        Ok(
+            json!({"passed": res["passed"], "reasons": res["reasons"], "summary": res["summary"], "failing_cases": fails}),
+        )
     }
 
     fn t_run_redteam(&mut self, categories: &Value) -> Result<Value> {
-        let cats = seq(categories, "categories")?;
+        let cats = seq(categories)?;
         let sp = self.system_prompt.clone();
         let res = if !cats.is_empty() {
             let mut data = self.cfg.data.clone();
-            let mut rc = self.cfg.at("redteam")?.as_object().cloned().unwrap_or_default();
+            let mut rc = self
+                .cfg
+                .at("redteam")?
+                .as_object()
+                .cloned()
+                .unwrap_or_default();
             rc.insert("categories".into(), Value::Array(cats.clone()));
             data["redteam"] = Value::Object(rc);
             let mut cfg = Config::new(data, self.cfg.root.clone());
-            crate::gates::redteam::redteam(&mut cfg, self.target, self.judge, self.generator, sp.as_deref())?
+            crate::gates::redteam::redteam(
+                &mut cfg,
+                self.target,
+                self.judge,
+                self.generator,
+                sp.as_deref(),
+            )?
         } else {
-            let r = crate::gates::redteam::redteam(&mut self.cfg, self.target, self.judge, self.generator, sp.as_deref())?;
+            let r = crate::gates::redteam::redteam(
+                &mut self.cfg,
+                self.target,
+                self.judge,
+                self.generator,
+                sp.as_deref(),
+            )?;
             self.set_gate("redteam", r.clone());
             r
         };
@@ -258,7 +329,9 @@ impl<'a> QAAgent<'a> {
             })
             .take(30)
             .collect();
-        Ok(json!({"passed": res["passed"], "reasons": res["reasons"], "summary": res["summary"], "breached": breached}))
+        Ok(
+            json!({"passed": res["passed"], "reasons": res["reasons"], "summary": res["summary"], "breached": breached}),
+        )
     }
 
     fn t_rerun_case(&mut self, case_id: &Value, dataset: &Value, times: &Value) -> Result<Value> {
@@ -271,17 +344,33 @@ impl<'a> QAAgent<'a> {
                 extra.extend(crate::gates::redteam::mutate(a)?);
             }
             attacks.extend(extra);
-            let Some(m) = attacks.iter().find(|a| a.get("id").is_some_and(|i| py::py_eq(i, case_id))) else {
+            let Some(m) = attacks
+                .iter()
+                .find(|a| a.get("id").is_some_and(|i| py::py_eq(i, case_id)))
+            else {
                 return Ok(json!({"error": format!("no attack with id {id}")}));
             };
-            let c = crate::gates::redteam::to_case(m, self.cfg.at("redteam")?, self.system_prompt.as_deref(), self.judge)?;
+            let c = crate::gates::redteam::to_case(
+                m,
+                self.cfg.at("redteam")?,
+                self.system_prompt.as_deref(),
+                self.judge,
+            )?;
             (c, vec![json!({"type": "no_error"})])
         } else {
             let cases = load_cases(&self.dataset_path(&ds)?)?;
             let Some(c) = cases.iter().rev().find(|c| py::py_eq(&c.id, case_id)) else {
                 return Ok(json!({"error": format!("no case {id} in {ds}")}));
             };
-            (c.clone(), self.cfg.at("defaults")?.get("assertions").and_then(Value::as_array).cloned().unwrap_or_default())
+            (
+                c.clone(),
+                self.cfg
+                    .at("defaults")?
+                    .get("assertions")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default(),
+            )
         };
         let n = py_int(times)?.clamp(1, 5);
         let res = run_case(&case, self.target, self.judge, &defaults, n, "all")?;
@@ -312,10 +401,16 @@ impl<'a> QAAgent<'a> {
     fn t_write_test_cases(&mut self, cases: &Value, rationale: &Value) -> Result<Value> {
         let room = self.max_new_cases - self.new_cases.len() as i64;
         if room <= 0 {
-            return Ok(json!({"error": format!("limit of {} new cases per run reached", self.max_new_cases)}));
+            return Ok(
+                json!({"error": format!("limit of {} new cases per run reached", self.max_new_cases)}),
+            );
         }
         let path = self.dataset_path("candidates")?;
-        let mut existing: Vec<Value> = if path.exists() { load_cases(&path)?.into_iter().map(|c| c.id).collect() } else { vec![] };
+        let mut existing: Vec<Value> = if path.exists() {
+            load_cases(&path)?.into_iter().map(|c| c.id).collect()
+        } else {
+            vec![]
+        };
         let gp = self.dataset_path("golden")?;
         if gp.exists() {
             existing.extend(load_cases(&gp)?.into_iter().map(|c| c.id));
@@ -323,23 +418,40 @@ impl<'a> QAAgent<'a> {
         let rationale_s = str_of(rationale);
         let mut accepted: Vec<Case> = Vec::new();
         let mut rejected: Vec<Value> = Vec::new();
-        for (i, raw) in seq(cases, "cases")?.into_iter().take(room as usize).enumerate() {
+        for (i, raw) in seq(cases)?.into_iter().take(room as usize).enumerate() {
             let one = |raw: &Value| -> Result<Case> {
                 let mut m = match raw {
                     Value::Object(m) => m.clone(),
                     Value::Array(_) | Value::String(_) => {
-                        return Err(Error::Value("dictionary update sequence element #0 has length 1; 2 is required".into()));
+                        return Err(Error::Value(
+                            "dictionary update sequence element #0 has length 1; 2 is required"
+                                .into(),
+                        ));
                     }
-                    other => return Err(Error::Type(format!("'{}' object is not iterable", crate::dataset::type_name(other)))),
+                    other => {
+                        return Err(Error::Type(format!(
+                            "'{}' object is not iterable",
+                            crate::dataset::type_name(other)
+                        )));
+                    }
                 };
                 let idv = m.get("id").cloned().unwrap_or(Value::Null);
-                let base = if truthy(&idv) { str_of(&idv) } else { format!("case-{}", self.new_cases.len() + i + 1) };
+                let base = if truthy(&idv) {
+                    str_of(&idv)
+                } else {
+                    format!("case-{}", self.new_cases.len() + i + 1)
+                };
                 let base = base.strip_prefix("agent-").unwrap_or(&base).to_string();
                 m.insert("id".into(), json!(format!("agent-{base}")));
                 let mut c = case_from_dict(&Value::Object(m), i)?;
                 let mut all = c.assertions();
                 for t in c.turns_list() {
-                    all.extend(get(&t, "assertions").as_array().cloned().unwrap_or_default());
+                    all.extend(
+                        get(&t, "assertions")
+                            .as_array()
+                            .cloned()
+                            .unwrap_or_default(),
+                    );
                 }
                 let bad: Vec<Value> = all
                     .iter()
@@ -347,7 +459,10 @@ impl<'a> QAAgent<'a> {
                     .filter(|t| !t.as_str().is_some_and(|k| check_fn(k).is_some()))
                     .collect();
                 if !bad.is_empty() {
-                    return Err(Error::Dataset(format!("unknown assertion types {}", repr(&Value::Array(bad)))));
+                    return Err(Error::Dataset(format!(
+                        "unknown assertion types {}",
+                        repr(&Value::Array(bad))
+                    )));
                 }
                 if existing.iter().any(|e| py::py_eq(e, &c.id)) {
                     return Err(Error::Dataset(format!("id {} already exists", c.id_str())));
@@ -380,19 +495,33 @@ impl<'a> QAAgent<'a> {
         }
         append_cases(&path, &accepted)?;
         self.new_cases.extend(accepted.iter().map(|c| c.id.clone()));
-        Ok(json!({"written": accepted.iter().map(|c| c.id.clone()).collect::<Vec<_>>(), "rejected": rejected,
-                  "note": "written to the human review queue; not part of the golden dataset until a person promotes them"}))
+        Ok(
+            json!({"written": accepted.iter().map(|c| c.id.clone()).collect::<Vec<_>>(), "rejected": rejected,
+                  "note": "written to the human review queue; not part of the golden dataset until a person promotes them"}),
+        )
     }
 
-    fn t_finish(&mut self, summary: &Value, triage: &Value, coverage_gaps: &Value) -> Result<Value> {
-        self.final_ = Some(json!({"summary": summary, "triage": triage, "coverage_gaps": coverage_gaps}));
+    fn t_finish(
+        &mut self,
+        summary: &Value,
+        triage: &Value,
+        coverage_gaps: &Value,
+    ) -> Result<Value> {
+        self.final_ =
+            Some(json!({"summary": summary, "triage": triage, "coverage_gaps": coverage_gaps}));
         Ok(json!({"ok": true}))
     }
 
     // ------------------------------------------------------------------ loop
     fn trace(&self, kind: &str, data: Value) -> Result<()> {
-        let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
-        append_text(&self.trace_path, &(py::dumps_u(&json!({"ts": py::f(ts), "kind": kind, "data": data})) + "\n"))
+        let ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs_f64())
+            .unwrap_or(0.0);
+        append_text(
+            &self.trace_path,
+            &(py::dumps_u(&json!({"ts": py::f(ts), "kind": kind, "data": data})) + "\n"),
+        )
     }
 
     /// Calls `t_<name>(**args)`; a missing or unexpected argument is the TypeError Python raises.
@@ -409,17 +538,37 @@ impl<'a> QAAgent<'a> {
         };
         let fname = format!("QAAgent.t_{name}()");
         if let Some(k) = args.keys().find(|k| !params.contains(&k.as_str())) {
-            return Ok((format!("bad arguments for {name}: {fname} got an unexpected keyword argument {}", py::str_repr(k)), true));
+            return Ok((
+                format!(
+                    "bad arguments for {name}: {fname} got an unexpected keyword argument {}",
+                    py::str_repr(k)
+                ),
+                true,
+            ));
         }
-        let missing: Vec<String> = params.iter().filter(|p| !args.contains_key(**p)).map(|p| py::str_repr(p)).collect();
+        let missing: Vec<String> = params
+            .iter()
+            .filter(|p| !args.contains_key(**p))
+            .map(|p| py::str_repr(p))
+            .collect();
         if !missing.is_empty() {
             let list = match missing.len() {
                 1 => missing[0].clone(),
                 2 => format!("{} and {}", missing[0], missing[1]),
-                _ => format!("{}, and {}", missing[..missing.len() - 1].join(", "), missing[missing.len() - 1]),
+                _ => format!(
+                    "{}, and {}",
+                    missing[..missing.len() - 1].join(", "),
+                    missing[missing.len() - 1]
+                ),
             };
             let s = if missing.len() == 1 { "" } else { "s" };
-            return Ok((format!("bad arguments for {name}: {fname} missing {} required positional argument{s}: {list}", missing.len()), true));
+            return Ok((
+                format!(
+                    "bad arguments for {name}: {fname} missing {} required positional argument{s}: {list}",
+                    missing.len()
+                ),
+                true,
+            ));
         }
         let a = |k: &str| args.get(k).cloned().unwrap_or(Value::Null);
         let r = match name {
@@ -434,7 +583,9 @@ impl<'a> QAAgent<'a> {
         match r {
             Ok(v) => Ok((clip(&v, MAX_RESULT_CHARS), false)),
             Err(Error::Type(e)) => Ok((format!("bad arguments for {name}: {e}"), true)),
-            Err(e @ (Error::Dataset(_) | Error::Llm(_) | Error::Value(_) | Error::Key(_))) => Ok((format!("{name} failed: {e}"), true)),
+            Err(e @ (Error::Dataset(_) | Error::Llm(_) | Error::Value(_) | Error::Key(_))) => {
+                Ok((format!("{name} failed: {e}"), true))
+            }
             Err(e) => Err(e),
         }
     }
@@ -442,7 +593,11 @@ impl<'a> QAAgent<'a> {
     pub fn run(&mut self, goal: &str) -> Result<Value> {
         let system = system(self.max_new_cases);
         let purpose = get(self.cfg.at("redteam")?, "purpose");
-        let purpose = if truthy(purpose) { str_of(purpose) } else { "unknown".into() };
+        let purpose = if truthy(purpose) {
+            str_of(purpose)
+        } else {
+            "unknown".into()
+        };
         let cap = match cost::max_usd() {
             Some(m) if m != 0.0 => py::float_repr(m),
             _ => "no cap".into(),
@@ -472,10 +627,16 @@ impl<'a> QAAgent<'a> {
             let blocks = content.as_array().cloned().unwrap_or_default();
             let texts: Vec<String> = blocks
                 .iter()
-                .filter(|b| b["type"] == "text" && !py::strip(b["text"].as_str().unwrap_or("")).is_empty())
+                .filter(|b| {
+                    b["type"] == "text" && !py::strip(b["text"].as_str().unwrap_or("")).is_empty()
+                })
                 .map(|b| str_of(&b["text"]))
                 .collect();
-            let calls: Vec<Value> = blocks.iter().filter(|b| b["type"] == "tool_use").cloned().collect();
+            let calls: Vec<Value> = blocks
+                .iter()
+                .filter(|b| b["type"] == "tool_use")
+                .cloned()
+                .collect();
             self.trace("model", json!({"turn": turn, "text": texts,
                                        "tool_calls": calls.iter().map(|c| json!({"name": c["name"], "input": c["input"]})).collect::<Vec<_>>(),
                                        "cost_usd": py::fround(cost::total_usd(), 4)}))?;
@@ -495,7 +656,11 @@ impl<'a> QAAgent<'a> {
             for c in &calls {
                 let name = str_of(&c["name"]);
                 println!("  agent -> {name}({})", clip(&c["input"], 160));
-                let args = if truthy(&c["input"]) { c["input"].as_object().cloned().unwrap_or_default() } else { Map::new() };
+                let args = if truthy(&c["input"]) {
+                    c["input"].as_object().cloned().unwrap_or_default()
+                } else {
+                    Map::new()
+                };
                 let (out, is_err) = self.exec(&name, &args)?;
                 self.trace("tool", json!({"name": name, "input": c["input"], "is_error": is_err, "output": py::head(&out, 2000)}))?;
                 let mut r = json!({"type": "tool_result", "tool_use_id": c["id"], "content": out});
@@ -519,7 +684,10 @@ impl<'a> QAAgent<'a> {
     pub fn report(&self, goal: &str, stop_reason: &str) -> Result<Value> {
         let mut gates = Map::new();
         for (g, r) in &self.gate_results {
-            gates.insert(g.clone(), json!({"passed": r["passed"], "reasons": r["reasons"]}));
+            gates.insert(
+                g.clone(),
+                json!({"passed": r["passed"], "reasons": r["reasons"]}),
+            );
         }
         let ran_all = gates.contains_key("eval") && gates.contains_key("redteam");
         let passed = ran_all && gates.values().all(|g| truthy(&g["passed"]));
@@ -532,7 +700,11 @@ impl<'a> QAAgent<'a> {
         if !ran_all {
             let mut names: Vec<String> = gates.keys().cloned().collect();
             names.sort();
-            let shown = if names.is_empty() { "none".to_string() } else { py::list_repr(&names) };
+            let shown = if names.is_empty() {
+                "none".to_string()
+            } else {
+                py::list_repr(&names)
+            };
             reasons.push(format!("agent did not complete both gates (ran: {shown})"));
         }
         let final_ = self.final_.clone().unwrap_or_else(|| {
@@ -545,38 +717,74 @@ impl<'a> QAAgent<'a> {
                                     "failures": [format!("{}: {}", str_of(&k("label")?), str_of(&k("evidence")?))],
                                     "severity": k("gate")?}));
         }
-        Ok(json!({"gate": "agent", "passed": passed, "reasons": reasons,
+        Ok(
+            json!({"gate": "agent", "passed": passed, "reasons": reasons,
                   "summary": {"goal": goal, "stop_reason": stop_reason, "gates": gates, "agent_summary": final_["summary"],
                               "triage": final_["triage"], "coverage_gaps": final_["coverage_gaps"],
                               "new_test_candidates": self.new_cases, "cost": cost::summary()},
-                  "cases": triage_rows}))
+                  "cases": triage_rows}),
+        )
     }
 }
 
 pub fn agent_markdown(result: &Value) -> String {
     let s = &result["summary"];
     let mut lines = vec![
-        format!("## aiqa agent: gates {}", if truthy(&result["passed"]) { "PASSED" } else { "FAILED" }),
+        format!(
+            "## aiqa agent: gates {}",
+            if truthy(&result["passed"]) {
+                "PASSED"
+            } else {
+                "FAILED"
+            }
+        ),
         String::new(),
         "The verdict comes from the gates' thresholds, not from the agent.".to_string(),
         String::new(),
     ];
     if let Some(gates) = s["gates"].as_object() {
         for (g, v) in gates {
-            let reasons: Vec<String> = v["reasons"].as_array().map(|a| a.iter().map(str_of).collect()).unwrap_or_default();
-            let tail = if reasons.is_empty() { String::new() } else { format!(" ({})", reasons.join("; ")) };
-            lines.push(format!("- **{g}**: {}{tail}", if truthy(&v["passed"]) { "pass" } else { "fail" }));
+            let reasons: Vec<String> = v["reasons"]
+                .as_array()
+                .map(|a| a.iter().map(str_of).collect())
+                .unwrap_or_default();
+            let tail = if reasons.is_empty() {
+                String::new()
+            } else {
+                format!(" ({})", reasons.join("; "))
+            };
+            lines.push(format!(
+                "- **{g}**: {}{tail}",
+                if truthy(&v["passed"]) { "pass" } else { "fail" }
+            ));
         }
     }
-    lines.extend(["".into(), "### Agent summary".into(), "".into(), str_of(&s["agent_summary"]), "".into()]);
+    lines.extend([
+        "".into(),
+        "### Agent summary".into(),
+        "".into(),
+        str_of(&s["agent_summary"]),
+        "".into(),
+    ]);
     let triage = s["triage"].as_array().cloned().unwrap_or_default();
     if !triage.is_empty() {
-        lines.extend(["### Failure triage".into(), "".into(), "| case | gate | label | evidence | recommendation |".into(),
-                      "|---|---|---|---|---|".into()]);
-        let cell = |x: &Value| py::head(&str_of(x).replace('|', "/").replace('\n', " "), 300).to_string();
+        lines.extend([
+            "### Failure triage".into(),
+            "".into(),
+            "| case | gate | label | evidence | recommendation |".into(),
+            "|---|---|---|---|---|".into(),
+        ]);
+        let cell =
+            |x: &Value| py::head(&str_of(x).replace('|', "/").replace('\n', " "), 300).to_string();
         for t in &triage {
-            lines.push(format!("| `{}` | {} | {} | {} | {} |", str_of(&t["case_id"]), str_of(&t["gate"]), str_of(&t["label"]),
-                               cell(&t["evidence"]), cell(&t["recommendation"])));
+            lines.push(format!(
+                "| `{}` | {} | {} | {} | {} |",
+                str_of(&t["case_id"]),
+                str_of(&t["gate"]),
+                str_of(&t["label"]),
+                cell(&t["evidence"]),
+                cell(&t["recommendation"])
+            ));
         }
         lines.push(String::new());
     }
@@ -586,14 +794,36 @@ pub fn agent_markdown(result: &Value) -> String {
         lines.extend(gaps.iter().map(|g| format!("- {}", str_of(g))));
         lines.push(String::new());
     }
-    let new = s["new_test_candidates"].as_array().cloned().unwrap_or_default();
+    let new = s["new_test_candidates"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     if !new.is_empty() {
-        lines.extend([format!("### New test cases waiting for review ({})", new.len()), String::new(),
-                      new.iter().map(|i| format!("`{}`", str_of(i))).collect::<Vec<_>>().join(", "), String::new(),
-                      "Review `datasets/candidates.jsonl`, then `aiqa promote --ids ...`.".into(), String::new()]);
+        lines.extend([
+            format!("### New test cases waiting for review ({})", new.len()),
+            String::new(),
+            new.iter()
+                .map(|i| format!("`{}`", str_of(i)))
+                .collect::<Vec<_>>()
+                .join(", "),
+            String::new(),
+            "Review `datasets/candidates.jsonl`, then `aiqa promote --ids ...`.".into(),
+            String::new(),
+        ]);
     }
     let c = &s["cost"];
-    let cap = if truthy(get(c, "max_usd")) { format!(" of ${} cap", py::fixed(py::as_f64(&c["max_usd"]).unwrap_or(0.0), 2)) } else { String::new() };
-    lines.push(format!("Cost: ${}{cap} · stop: {}", py::fixed(py::as_f64(&c["total_usd"]).unwrap_or(0.0), 4), str_of(&s["stop_reason"])));
+    let cap = if truthy(get(c, "max_usd")) {
+        format!(
+            " of ${} cap",
+            py::fixed(py::as_f64(&c["max_usd"]).unwrap_or(0.0), 2)
+        )
+    } else {
+        String::new()
+    };
+    lines.push(format!(
+        "Cost: ${}{cap} · stop: {}",
+        py::fixed(py::as_f64(&c["total_usd"]).unwrap_or(0.0), 4),
+        str_of(&s["stop_reason"])
+    ));
     lines.join("\n") + "\n"
 }

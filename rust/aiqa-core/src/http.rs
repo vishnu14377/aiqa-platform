@@ -28,23 +28,43 @@ pub enum Transport {
 
 fn agent(timeout: f64) -> ureq::Agent {
     let t = Duration::from_secs_f64(timeout.max(0.001));
-    ureq::AgentBuilder::new().timeout_connect(t).timeout_read(t).timeout_write(t).redirects(5).build()
+    ureq::AgentBuilder::new()
+        .timeout_connect(t)
+        .timeout_read(t)
+        .timeout_write(t)
+        .redirects(5)
+        .build()
 }
 
 /// Checks a URL the way `urllib.request.Request` does before sending it.
 pub fn check_url(url: &str) -> std::result::Result<(), Transport> {
-    let Some((scheme, _)) = url.split_once("://").filter(|(s, _)| !s.is_empty() && !s.contains('/')) else {
+    let Some((scheme, _)) = url
+        .split_once("://")
+        .filter(|(s, _)| !s.is_empty() && !s.contains('/'))
+    else {
         // `Request.full_url` setter: no scheme
-        if let Some((scheme, _)) = url.split_once(':') {
-            if !scheme.is_empty() && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c)) && !url.contains("://") {
-                return Err(Transport::Failed(format!("<urlopen error unknown url type: {}>", scheme.to_lowercase())));
-            }
+        if let Some((scheme, _)) = url.split_once(':')
+            && !scheme.is_empty()
+            && scheme
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+            && !url.contains("://")
+        {
+            return Err(Transport::Failed(format!(
+                "<urlopen error unknown url type: {}>",
+                scheme.to_lowercase()
+            )));
         }
-        return Err(Transport::BadUrl(format!("unknown url type: {}", py::str_repr(url))));
+        return Err(Transport::BadUrl(format!(
+            "unknown url type: {}",
+            py::str_repr(url)
+        )));
     };
     let s = scheme.to_lowercase();
     if s != "http" && s != "https" {
-        return Err(Transport::Failed(format!("<urlopen error unknown url type: {s}>")));
+        return Err(Transport::Failed(format!(
+            "<urlopen error unknown url type: {s}>"
+        )));
     }
     Ok(())
 }
@@ -60,9 +80,16 @@ fn transport_text(e: &ureq::Transport) -> String {
     }
     match e.kind() {
         ureq::ErrorKind::Dns => "<urlopen error [Errno -2] Name or service not known>".into(),
-        ureq::ErrorKind::ConnectionFailed => "<urlopen error [Errno 111] Connection refused>".into(),
-        ureq::ErrorKind::InvalidUrl => format!("<urlopen error {}>", e.message().unwrap_or("invalid url")),
-        _ => format!("<urlopen error {}>", e.message().unwrap_or("connection failed")),
+        ureq::ErrorKind::ConnectionFailed => {
+            "<urlopen error [Errno 111] Connection refused>".into()
+        }
+        ureq::ErrorKind::InvalidUrl => {
+            format!("<urlopen error {}>", e.message().unwrap_or("invalid url"))
+        }
+        _ => format!(
+            "<urlopen error {}>",
+            e.message().unwrap_or("connection failed")
+        ),
     }
 }
 
@@ -88,8 +115,13 @@ fn io_text(io: &std::io::Error) -> String {
 }
 
 /// Sends one request and returns the response, whatever its status.
-pub fn send(method: &str, url: &str, body: Option<&[u8]>, headers: &[(String, String)], timeout: f64)
-    -> std::result::Result<Raw, Transport> {
+pub fn send(
+    method: &str,
+    url: &str,
+    body: Option<&[u8]>,
+    headers: &[(String, String)],
+    timeout: f64,
+) -> std::result::Result<Raw, Transport> {
     check_url(url)?;
     let mut req = agent(timeout).request(method, url);
     for (k, v) in headers {
@@ -105,17 +137,27 @@ pub fn send(method: &str, url: &str, body: Option<&[u8]>, headers: &[(String, St
         Err(ureq::Error::Transport(t)) => return Err(Transport::Failed(transport_text(&t))),
     };
     let status = resp.status();
-    let headers = resp.headers_names().iter().filter_map(|n| resp.header(n).map(|v| (n.clone(), v.to_string()))).collect();
+    let headers = resp
+        .headers_names()
+        .iter()
+        .filter_map(|n| resp.header(n).map(|v| (n.clone(), v.to_string())))
+        .collect();
     let mut buf = Vec::new();
     use std::io::Read;
     if let Err(e) = resp.into_reader().take(1 << 30).read_to_end(&mut buf) {
         return Err(Transport::Failed(io_text(&e)));
     }
-    Ok(Raw { status, headers, body: buf })
+    Ok(Raw {
+        status,
+        headers,
+        body: buf,
+    })
 }
 
 fn header<'a>(h: &'a [(String, String)], name: &str) -> Option<&'a str> {
-    h.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+    h.iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case(name))
+        .map(|(_, v)| v.as_str())
 }
 
 /// Decodes a body as urllib's callers do: UTF-8 with replacement, JSON when it parses, else text,
@@ -132,11 +174,19 @@ pub fn decode(body: &[u8]) -> Value {
 }
 
 /// `request_json(method, url, body, headers, timeout, max_retries)`.
-pub fn request_json(method: &str, url: &str, body: Option<&Value>, headers: &[(String, String)], timeout: f64,
-    max_retries: u32) -> Result<Value> {
+pub fn request_json(
+    method: &str,
+    url: &str,
+    body: Option<&Value>,
+    headers: &[(String, String)],
+    timeout: f64,
+    max_retries: u32,
+) -> Result<Value> {
     let data = body.map(|b| py::dumps(b).into_bytes());
-    let mut hdrs: Vec<(String, String)> =
-        vec![("Content-Type".into(), "application/json".into()), ("Accept".into(), "application/json".into())];
+    let mut hdrs: Vec<(String, String)> = vec![
+        ("Content-Type".into(), "application/json".into()),
+        ("Accept".into(), "application/json".into()),
+    ];
     for (k, v) in headers {
         if v.is_empty() {
             continue;
@@ -162,24 +212,35 @@ pub fn request_json(method: &str, url: &str, body: Option<&Value>, headers: &[(S
                 if !RETRY_STATUS.contains(&r.status) {
                     return Err(err);
                 }
-                if let Some(ra) = header(&r.headers, "Retry-After") {
-                    if !ra.is_empty() && ra.chars().all(|c| c.is_ascii_digit()) {
-                        delay = ra.parse().ok();
-                    }
+                if let Some(ra) = header(&r.headers, "Retry-After")
+                    && !ra.is_empty()
+                    && ra.chars().all(|c| c.is_ascii_digit())
+                {
+                    delay = ra.parse().ok();
                 }
                 last = Some(err);
             }
             Err(Transport::BadUrl(m)) => return Err(Error::Value(m)),
             Err(Transport::Failed(m)) => {
-                last = Some(Error::Http { msg: format!("Request to {url} failed: {m}"), status: None, body: String::new() });
+                last = Some(Error::Http {
+                    msg: format!("Request to {url} failed: {m}"),
+                    status: None,
+                    body: String::new(),
+                });
             }
         }
         if attempt < max_retries {
-            let wait = delay.unwrap_or_else(|| f64::min(30.0, 2f64.powi(attempt as i32) + rand::random::<f64>()));
+            let wait = delay.unwrap_or_else(|| {
+                f64::min(30.0, 2f64.powi(attempt as i32) + rand::random::<f64>())
+            });
             std::thread::sleep(Duration::from_secs_f64(wait));
         }
     }
-    Err(last.unwrap_or_else(|| Error::Http { msg: format!("Request to {url} failed"), status: None, body: String::new() }))
+    Err(last.unwrap_or_else(|| Error::Http {
+        msg: format!("Request to {url} failed"),
+        status: None,
+        body: String::new(),
+    }))
 }
 
 /// At most `rpm` requests per minute, evenly spaced. rpm <= 0 disables.
@@ -194,7 +255,10 @@ impl RateLimiter {
             Some(r) if r > 0.0 => 60.0 / r,
             _ => 0.0,
         };
-        RateLimiter { interval, next: Mutex::new(None) }
+        RateLimiter {
+            interval,
+            next: Mutex::new(None),
+        }
     }
 
     pub fn from_value(v: &Value) -> RateLimiter {
@@ -223,8 +287,16 @@ impl RateLimiter {
 
 /// `call_with_auth`: request_json with auth headers; on 401 refreshes the token once and retries.
 #[allow(clippy::too_many_arguments)]
-pub fn call_with_auth(method: &str, url: &str, body: Option<&Value>, headers: &[(String, String)], auth: Option<&Auth>,
-    limiter: Option<&RateLimiter>, timeout: f64, max_retries: u32) -> Result<Value> {
+pub fn call_with_auth(
+    method: &str,
+    url: &str,
+    body: Option<&Value>,
+    headers: &[(String, String)],
+    auth: Option<&Auth>,
+    limiter: Option<&RateLimiter>,
+    timeout: f64,
+    max_retries: u32,
+) -> Result<Value> {
     for attempt in 0..2 {
         if let Some(l) = limiter {
             l.wait();
@@ -254,6 +326,11 @@ pub fn call_with_auth(method: &str, url: &str, body: Option<&Value>, headers: &[
 /// Headers from a config mapping (`headers:`), values as Python's `str()` would send them.
 pub fn headers_of(v: &Value) -> Vec<(String, String)> {
     v.as_object()
-        .map(|m| m.iter().filter(|(_, v)| !v.is_null()).map(|(k, v)| (k.clone(), py::str_of(v))).collect())
+        .map(|m| {
+            m.iter()
+                .filter(|(_, v)| !v.is_null())
+                .map(|(k, v)| (k.clone(), py::str_of(v)))
+                .collect()
+        })
         .unwrap_or_default()
 }

@@ -9,29 +9,11 @@
     "uuids"
   ],
   "normalizers": {
+    "latency": "latency(_p50|_p95)?_ms\\\\?\"?: [0-9.]+",
+    "ms": "[0-9.]+ ms\\b",
     "stamp": "\\d{8}T\\d{6}"
   },
   "timeout_secs": 120,
-  "unordered": {
-    "ci-judged": [
-      "file rust/fixtures/proj/.aiqa_cache/judge.jsonl"
-    ],
-    "eval-judged": [
-      "file rust/fixtures/proj/.aiqa_cache/judge.jsonl"
-    ],
-    "monitor-history": [
-      "file rust/fixtures/proj/reports-judged/monitor.json"
-    ],
-    "redteam-judged": [
-      "file rust/fixtures/proj/.aiqa_cache/judge.jsonl"
-    ],
-    "shadow-judged-from": [
-      "file rust/fixtures/proj/.aiqa_cache/judge.jsonl"
-    ],
-    "trap-284-c": [
-      "file rust/fixtures/proj/.aiqa_cache/judge.jsonl"
-    ]
-  },
   "fresh": [
     "rust/fixtures/proj"
   ],

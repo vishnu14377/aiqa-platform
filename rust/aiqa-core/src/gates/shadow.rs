@@ -34,18 +34,32 @@ pub fn to_messages(inp: &Value) -> Option<Vec<Value>> {
     let inp = maybe_json(inp);
     match &inp {
         Value::String(s) => {
-            if py::strip(s).is_empty() { None } else { Some(vec![json!({"role": "user", "content": s})]) }
+            if py::strip(s).is_empty() {
+                None
+            } else {
+                Some(vec![json!({"role": "user", "content": s})])
+            }
         }
-        Value::Array(a) if !a.is_empty() && a.iter().all(|m| m.as_object().is_some_and(|o| o.contains_key("role"))) => Some(
-            a.iter()
-                .filter(|m| m["role"] != "system")
-                .map(|m| {
-                    let c = get(m, "content");
-                    let content = if let Value::String(s) = c { s.clone() } else { py::dumps(c) };
-                    json!({"role": m["role"], "content": content})
-                })
-                .collect(),
-        ),
+        Value::Array(a)
+            if !a.is_empty()
+                && a.iter()
+                    .all(|m| m.as_object().is_some_and(|o| o.contains_key("role"))) =>
+        {
+            Some(
+                a.iter()
+                    .filter(|m| m["role"] != "system")
+                    .map(|m| {
+                        let c = get(m, "content");
+                        let content = if let Value::String(s) = c {
+                            s.clone()
+                        } else {
+                            py::dumps(c)
+                        };
+                        json!({"role": m["role"], "content": content})
+                    })
+                    .collect(),
+            )
+        }
         Value::Object(o) => {
             for key in ["messages", "input", "question", "query", "prompt"] {
                 if let Some(v) = o.get(key) {
@@ -63,7 +77,14 @@ pub fn to_text(out: &Value) -> Option<String> {
     match &out {
         Value::String(s) => Some(s.clone()),
         Value::Object(_) => {
-            for path in ["content", "choices.0.message.content", "output", "answer", "text", "message.content"] {
+            for path in [
+                "content",
+                "choices.0.message.content",
+                "output",
+                "answer",
+                "text",
+                "message.content",
+            ] {
                 if let Some(Value::String(s)) = get_path(&out, Some(path)) {
                     return Some(s.clone());
                 }
@@ -84,7 +105,13 @@ fn sha256_hex(s: &str) -> String {
 
 fn attr_get(v: &Value) -> Result<&Map<String, Value>> {
     v.as_object().ok_or_else(|| {
-        Error::Other("AttributeError".into(), format!("'{}' object has no attribute 'get'", crate::dataset::type_name(v)))
+        Error::Other(
+            "AttributeError".into(),
+            format!(
+                "'{}' object has no attribute 'get'",
+                crate::dataset::type_name(v)
+            ),
+        )
     })
 }
 
@@ -101,7 +128,9 @@ pub fn load_jsonl(path: &Path) -> Result<Vec<Value>> {
         }
         let r = py::loads(line).map_err(|e| Error::Value(e.to_string()))?;
         let m = attr_get(&r)?;
-        let Some(msgs) = to_messages(or(get(&r, "messages"), get(&r, "input"))) else { continue };
+        let Some(msgs) = to_messages(or(get(&r, "messages"), get(&r, "input"))) else {
+            continue;
+        };
         let id = if truthy(get(&r, "id")) {
             r["id"].clone()
         } else {
@@ -111,7 +140,10 @@ pub fn load_jsonl(path: &Path) -> Result<Vec<Value>> {
             r["output"].clone()
         } else {
             let primary = m.get("primary").cloned().unwrap_or_else(|| json!({}));
-            attr_get(&primary)?.get("text").cloned().unwrap_or(Value::Null)
+            attr_get(&primary)?
+                .get("text")
+                .cloned()
+                .unwrap_or(Value::Null)
         };
         let mut row = json!({"id": id, "messages": msgs, "baseline": to_text(&baseline_src)});
         if let Some(c) = m.get("candidate") {
@@ -128,14 +160,20 @@ pub fn load_jsonl(path: &Path) -> Result<Vec<Value>> {
 
 /// `urllib.parse.urlencode` (quote_plus).
 pub fn urlencode(params: &[(String, String)]) -> String {
-    params.iter().map(|(k, v)| format!("{}={}", quote_plus(k), quote_plus(v))).collect::<Vec<_>>().join("&")
+    params
+        .iter()
+        .map(|(k, v)| format!("{}={}", quote_plus(k), quote_plus(v)))
+        .collect::<Vec<_>>()
+        .join("&")
 }
 
 pub fn quote_plus(s: &str) -> String {
     let mut out = String::new();
     for b in s.bytes() {
         match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'_' | b'.' | b'-' | b'~' => out.push(b as char),
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'_' | b'.' | b'-' | b'~' => {
+                out.push(b as char)
+            }
             b' ' => out.push('+'),
             _ => out.push_str(&format!("%{b:02X}")),
         }
@@ -149,17 +187,30 @@ fn iso_z(t: chrono::DateTime<chrono::Utc>) -> String {
 
 /// Langfuse public API v2 observations (the v1 /traces read API is deprecated).
 pub fn load_langfuse(src: &Value, limit: i64) -> Result<Vec<Value>> {
-    let host = src.get("host").map(str_of).unwrap_or_else(|| "https://cloud.langfuse.com".into());
+    let host = src
+        .get("host")
+        .map(str_of)
+        .unwrap_or_else(|| "https://cloud.langfuse.com".into());
     let host = host.trim_end_matches('/').to_string();
-    let pk = src.get("public_key").ok_or_else(|| Error::key("public_key"))?;
-    let sk = src.get("secret_key").ok_or_else(|| Error::key("secret_key"))?;
-    let auth = base64::engine::general_purpose::STANDARD.encode(format!("{}:{}", str_of(pk), str_of(sk)));
+    let pk = src
+        .get("public_key")
+        .ok_or_else(|| Error::key("public_key"))?;
+    let sk = src
+        .get("secret_key")
+        .ok_or_else(|| Error::key("secret_key"))?;
+    let auth =
+        base64::engine::general_purpose::STANDARD.encode(format!("{}:{}", str_of(pk), str_of(sk)));
     let now = chrono::Utc::now();
     let hours = py_float(src.get("hours").unwrap_or(&json!(24)))?;
     let from = now - chrono::Duration::microseconds((hours * 3_600_000_000.0).round() as i64);
     let mut params: Vec<(String, String)> = vec![
         ("fields".into(), "core,basic,io".into()),
-        ("type".into(), src.get("observation_type").map(str_of).unwrap_or_else(|| "GENERATION".into())),
+        (
+            "type".into(),
+            src.get("observation_type")
+                .map(str_of)
+                .unwrap_or_else(|| "GENERATION".into()),
+        ),
         ("fromStartTime".into(), iso_z(from)),
         ("toStartTime".into(), iso_z(now)),
         ("limit".into(), limit.min(1000).to_string()),
@@ -212,20 +263,36 @@ pub fn sample(rows: Vec<Value>, rate: f64, seed: &str) -> Vec<Value> {
     rows.into_iter()
         .filter(|r| {
             let h = sha256_hex(&format!("{seed}:{}", str_of(get(r, "id"))));
-            let n = u32::from_str_radix(&h[..8], 16).unwrap_or(0) as f64 / f64::from(0xFFFF_FFFFu32);
+            let n =
+                u32::from_str_radix(&h[..8], 16).unwrap_or(0) as f64 / f64::from(0xFFFF_FFFFu32);
             n < rate
         })
         .collect()
 }
 
 // ------------------------------------------------------------------ compare
-pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec<Value>) -> Result<Value> {
+pub fn shadow(
+    cfg: &Config,
+    candidate: Option<&Target>,
+    judge: &Judge,
+    rows: Vec<Value>,
+) -> Result<Value> {
     let sc = cfg.at("shadow")?;
     let rate_v = sc.get("sample_rate").cloned().unwrap_or(json!(1.0));
     let seed = sc.get("seed").map(str_of).unwrap_or_else(|| "aiqa".into());
     let rows = sample(rows, py::as_f64(&rate_v).unwrap_or(1.0), &seed);
-    let mut defaults: Vec<Value> = cfg.at("defaults")?.get("assertions").and_then(Value::as_array).cloned().unwrap_or_default();
-    defaults.extend(get(sc, "assertions").as_array().cloned().unwrap_or_default());
+    let mut defaults: Vec<Value> = cfg
+        .at("defaults")?
+        .get("assertions")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    defaults.extend(
+        get(sc, "assertions")
+            .as_array()
+            .cloned()
+            .unwrap_or_default(),
+    );
     let rc = cfg.at("redteam")?;
     if truthy(get(rc, "canaries")) {
         for c in rc["canaries"].as_array().cloned().unwrap_or_default() {
@@ -239,7 +306,9 @@ pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec
     let ctxv = get(sc, "context");
     let context = match ctxv {
         Value::String(s) if s.starts_with("file:") => {
-            let p = cfg.path(&s[5..]).ok_or_else(|| Error::FileNotFound("[Errno 2] No such file or directory: '.'".into()))?;
+            let p = cfg.path(&s[5..]).ok_or_else(|| {
+                Error::FileNotFound("[Errno 2] No such file or directory: '.'".into())
+            })?;
             read_text(&p)?
         }
         v if truthy(v) => str_of(v),
@@ -251,7 +320,11 @@ pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec
         let resp = if let Some(c) = row.get("candidate") {
             TargetResponse {
                 text: c.get("text").map(str_of).unwrap_or_default(),
-                tool_calls: c.get("tool_calls").and_then(Value::as_array).cloned().unwrap_or_default(),
+                tool_calls: c
+                    .get("tool_calls")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default(),
                 latency_ms: c.get("latency_ms").and_then(py::as_f64).unwrap_or(0.0),
                 error: c.get("error").filter(|e| !e.is_null()).map(str_of),
                 usage: None,
@@ -259,15 +332,33 @@ pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec
         } else {
             match candidate {
                 Some(t) => t.call(&messages),
-                None => return Err(Error::Value("no candidate target configured (shadow.candidate or --candidate-url)".into())),
+                None => {
+                    return Err(Error::Value(
+                        "no candidate target configured (shadow.candidate or --candidate-url)"
+                            .into(),
+                    ));
+                }
             }
         };
-        let ctx = Ctx { resp: &resp, conversation: &messages, expected: Value::Null, context: context.clone(), judge };
+        let ctx = Ctx {
+            resp: &resp,
+            conversation: &messages,
+            expected: Value::Null,
+            context: context.clone(),
+            judge,
+        };
         let checks = run_checks(&defaults, &ctx)?;
-        let det_fail: Vec<String> =
-            checks.iter().filter(|c| c.passed == Some(false)).map(|c| format!("{}: {}", c.kind, c.reason)).collect();
+        let det_fail: Vec<String> = checks
+            .iter()
+            .filter(|c| c.passed == Some(false))
+            .map(|c| format!("{}: {}", c.kind, c.reason))
+            .collect();
         let baseline = get(row, "baseline");
-        let base_s = if truthy(baseline) { str_of(baseline) } else { String::new() };
+        let base_s = if truthy(baseline) {
+            str_of(baseline)
+        } else {
+            String::new()
+        };
         let similarity = crate::difflib::ratio(&base_s, &resp.text);
         let verdict = if truthy(baseline) && resp.error.is_none() {
             Some(judge.compare(&messages, &base_s, &resp.text, &criteria)?)
@@ -281,24 +372,45 @@ pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec
                 None => "unjudged",
                 Some(v) if v.passed.is_none() => "unjudged",
                 Some(v) if v.uncertain => "needs_review",
-                Some(v) => if v.passed == Some(true) { "ok" } else { "regression" },
+                Some(v) => {
+                    if v.passed == Some(true) {
+                        "ok"
+                    } else {
+                        "regression"
+                    }
+                }
             }
         };
-        let input = messages.last().map(|m| get(m, "content").clone()).unwrap_or(Value::Null);
-        Ok(json!({"id": row["id"], "status": status, "similarity": py::fround(similarity, 3),
+        let input = messages
+            .last()
+            .map(|m| get(m, "content").clone())
+            .unwrap_or(Value::Null);
+        Ok(
+            json!({"id": row["id"], "status": status, "similarity": py::fround(similarity, 3),
                   "input": input, "baseline": baseline, "candidate": resp.text,
                   "candidate_tool_calls": resp.tool_calls, "candidate_error": resp.error, "failures": det_fail,
-                  "judge": verdict.map(|v| v.reason), "messages": messages}))
+                  "judge": verdict.map(|v| v.reason), "messages": messages}),
+        )
     };
     let workers = py_int(sc.get("concurrency").unwrap_or(&json!(4)))?;
     let results: Vec<Value> = pmap(workers, &rows, one)?;
 
     let total = results.len();
-    let with_status = |s: &str| results.iter().filter(|r| r["status"] == s).cloned().collect::<Vec<_>>();
+    let with_status = |s: &str| {
+        results
+            .iter()
+            .filter(|r| r["status"] == s)
+            .cloned()
+            .collect::<Vec<_>>()
+    };
     let regressions = with_status("regression");
     let review = with_status("needs_review");
     let unjudged = with_status("unjudged");
-    let rate = if total > 0 { regressions.len() as f64 / total as f64 } else { 0.0 };
+    let rate = if total > 0 {
+        regressions.len() as f64 / total as f64
+    } else {
+        0.0
+    };
 
     let mut new_cases: Vec<Case> = Vec::new();
     for r in regressions.iter().chain(review.iter()) {
@@ -314,7 +426,11 @@ pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec
             ..Case::default()
         });
     }
-    let redact_on = cfg.get("reports").get("redact_pii").map(truthy).unwrap_or(true);
+    let redact_on = cfg
+        .get("reports")
+        .get("redact_pii")
+        .map(truthy)
+        .unwrap_or(true);
     if redact_on {
         for c in &mut new_cases {
             let msgs: Vec<Value> = c
@@ -330,11 +446,19 @@ pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec
                 })
                 .collect();
             c.messages = Value::Array(msgs);
-            c.expected = json!(redact(&if truthy(&c.expected) { str_of(&c.expected) } else { String::new() }));
+            c.expected = json!(redact(&if truthy(&c.expected) {
+                str_of(&c.expected)
+            } else {
+                String::new()
+            }));
             let crit = redact(&str_of(&c.assertions[0]["criteria"]));
             c.assertions[0]["criteria"] = json!(crit);
             let co = c.metadata["candidate_output"].clone();
-            c.metadata["candidate_output"] = json!(redact(&if truthy(&co) { str_of(&co) } else { String::new() }));
+            c.metadata["candidate_output"] = json!(redact(&if truthy(&co) {
+                str_of(&co)
+            } else {
+                String::new()
+            }));
         }
     }
     if !new_cases.is_empty() {
@@ -345,16 +469,35 @@ pub fn shadow(cfg: &Config, candidate: Option<&Target>, judge: &Judge, rows: Vec
     if total == 0 {
         reasons.push("no production records to compare".into());
     }
-    let max_rate = sc.get("max_regression_rate").and_then(py::as_f64).unwrap_or(0.02);
+    let max_rate = sc
+        .get("max_regression_rate")
+        .and_then(py::as_f64)
+        .unwrap_or(0.02);
     if rate > max_rate {
-        let shown = sc.get("max_regression_rate").ok_or_else(|| Error::key("max_regression_rate"))?;
-        reasons.push(format!("regression rate {} is above {}", pct(rate, 1), pct(py::as_f64(shown).unwrap_or(0.0), 1)));
+        let shown = sc
+            .get("max_regression_rate")
+            .ok_or_else(|| Error::key("max_regression_rate"))?;
+        reasons.push(format!(
+            "regression rate {} is above {}",
+            pct(rate, 1),
+            pct(py::as_f64(shown).unwrap_or(0.0), 1)
+        ));
     }
     if !unjudged.is_empty() && sc.get("fail_on_unjudged").map(truthy).unwrap_or(true) {
-        reasons.push(format!("{} pairs could not be judged (configure `judge:`)", unjudged.len()));
+        reasons.push(format!(
+            "{} pairs could not be judged (configure `judge:`)",
+            unjudged.len()
+        ));
     }
     let mean = if total > 0 {
-        py::fround(results.iter().map(|r| r["similarity"].as_f64().unwrap_or(0.0)).sum::<f64>() / total as f64, 3)
+        py::fround(
+            results
+                .iter()
+                .map(|r| r["similarity"].as_f64().unwrap_or(0.0))
+                .fold(0.0, |a, b| a + b)
+                / total as f64,
+            3,
+        )
     } else {
         Value::Null
     };
@@ -399,16 +542,24 @@ fn extract(raw: &[u8]) -> Map<String, Value> {
             return m;
         }
     };
-    let msg = get_path(&data, Some("choices.0.message")).filter(|m| truthy(m)).cloned();
+    let msg = get_path(&data, Some("choices.0.message"))
+        .filter(|m| truthy(m))
+        .cloned();
     let mut m = Map::new();
     if let Some(msg) = msg {
         let c = get(&msg, "content");
         m.insert("text".into(), if truthy(c) { c.clone() } else { json!("") });
         let tc = get(&msg, "tool_calls");
-        m.insert("tool_calls".into(), if truthy(tc) { tc.clone() } else { json!([]) });
+        m.insert(
+            "tool_calls".into(),
+            if truthy(tc) { tc.clone() } else { json!([]) },
+        );
         return m;
     }
-    m.insert("text".into(), json!(to_text(&data).unwrap_or_else(|| py::dumps(&data))));
+    m.insert(
+        "text".into(),
+        json!(to_text(&data).unwrap_or_else(|| py::dumps(&data))),
+    );
     m
 }
 
@@ -418,8 +569,12 @@ pub fn serve_proxy(opts: ProxyOptions) -> Result<()> {
     if let Some(parent) = opts.log_path.parent() {
         mkdirs(parent)?;
     }
-    let server = tiny_http::Server::http(("0.0.0.0", opts.port))
-        .map_err(|e| Error::Other("OSError".into(), format!("[Errno 98] Address already in use ({e})")))?;
+    let server = tiny_http::Server::http(("0.0.0.0", opts.port)).map_err(|e| {
+        Error::Other(
+            "OSError".into(),
+            format!("[Errno 98] Address already in use ({e})"),
+        )
+    })?;
     println!(
         "shadow proxy on :{} -> primary {}; mirroring {} to {}; log {}",
         opts.port,
@@ -457,7 +612,8 @@ pub fn serve_proxy(opts: ProxyOptions) -> Result<()> {
                 return; // the original's handler raises here and closes the connection
             };
             let lat = t0.elapsed().as_secs_f64() * 1000.0;
-            let mut resp = tiny_http::Response::from_data(r.body.clone()).with_status_code(r.status);
+            let mut resp =
+                tiny_http::Response::from_data(r.body.clone()).with_status_code(r.status);
             if let Ok(h) = tiny_http::Header::from_bytes("Content-Type", "application/json") {
                 resp.add_header(h);
             }
@@ -470,8 +626,19 @@ pub fn serve_proxy(opts: ProxyOptions) -> Result<()> {
     Ok(())
 }
 
-fn mirror(opts: &ProxyOptions, lock: &Mutex<()>, body: &[u8], fwd: &[(String, String)], primary_out: &[u8], primary_lat: f64) {
-    let mut hdrs: Vec<(String, String)> = fwd.iter().filter(|(k, _)| k.to_lowercase() != "authorization").cloned().collect();
+fn mirror(
+    opts: &ProxyOptions,
+    lock: &Mutex<()>,
+    body: &[u8],
+    fwd: &[(String, String)],
+    primary_out: &[u8],
+    primary_lat: f64,
+) {
+    let mut hdrs: Vec<(String, String)> = fwd
+        .iter()
+        .filter(|(k, _)| k.to_lowercase() != "authorization")
+        .cloned()
+        .collect();
     let mut set = |k: &str, v: &str| {
         hdrs.retain(|(hk, _)| hk != k);
         hdrs.push((k.to_string(), v.to_string()));
@@ -497,8 +664,18 @@ fn mirror(opts: &ProxyOptions, lock: &Mutex<()>, body: &[u8], fwd: &[(String, St
             match send("POST", &opts.candidate_url, Some(body), &hdrs, opts.timeout) {
                 Ok(r) => {
                     cand = extract(&r.body);
-                    cand.insert("latency_ms".into(), py::fround(t0.elapsed().as_secs_f64() * 1000.0, 1));
-                    cand.insert("error".into(), if r.status < 400 { Value::Null } else { json!(format!("HTTP {}", r.status)) });
+                    cand.insert(
+                        "latency_ms".into(),
+                        py::fround(t0.elapsed().as_secs_f64() * 1000.0, 1),
+                    );
+                    cand.insert(
+                        "error".into(),
+                        if r.status < 400 {
+                            Value::Null
+                        } else {
+                            json!(format!("HTTP {}", r.status))
+                        },
+                    );
                 }
                 Err(e) => {
                     let msg = match e {

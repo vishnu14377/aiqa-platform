@@ -49,7 +49,7 @@
       "by_model": {
         "claude-haiku-5-5": {
           "calls": 5,
-          "input_tokens": [..]
+          "input_tokens": 9844,
           "output_tokens": 431,
           "usd": 0.0012,
           "cache_read_tokens": 0,
@@ -82,7 +82,7 @@
       "by_model": {
         "claude-haiku-5-5": {
           "calls": 5,
-          "input_tokens": [..]
+          "input_tokens": 9844,
           "output_tokens": 431,
           "usd": 0.0012,
           "cache_read_tokens": 0,

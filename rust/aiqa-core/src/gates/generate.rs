@@ -17,7 +17,9 @@ pub static SUPPORTED: LazyLock<Value> = LazyLock::new(|| {
            "properties": {"supported": {"type": "boolean"}, "reason": {"type": "string"}}})
 });
 
-const TEXT_EXT: [&str; 8] = [".md", ".txt", ".rst", ".html", ".csv", ".json", ".yaml", ".yml"];
+const TEXT_EXT: [&str; 8] = [
+    ".md", ".txt", ".rst", ".html", ".csv", ".json", ".yaml", ".yml",
+];
 
 fn gen_prompt(purpose: &str, n: i64, chunk: &str) -> String {
     format!(
@@ -62,7 +64,10 @@ answerable from the text alone? Reply as JSON: {{"supported": true|false, "reaso
 
 /// `Path.suffix`, lowercased.
 fn suffix(p: &Path) -> String {
-    let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let name = p
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
     match name.rfind('.') {
         Some(i) if i > 0 && i < name.len() - 1 => name[i..].to_lowercase(),
         _ => String::new(),
@@ -70,7 +75,9 @@ fn suffix(p: &Path) -> String {
 }
 
 fn rglob(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     for e in rd.flatten() {
         let p = e.path();
         out.push(p.clone());
@@ -93,11 +100,20 @@ pub fn read_docs(paths: &[PathBuf]) -> Result<Vec<(String, String)>> {
         } else {
             let mut all = Vec::new();
             rglob(&p, &mut all);
-            let mut fs: Vec<PathBuf> = all.into_iter().filter(|f| TEXT_EXT.contains(&suffix(f).as_str())).collect();
+            let mut fs: Vec<PathBuf> = all
+                .into_iter()
+                .filter(|f| TEXT_EXT.contains(&suffix(f).as_str()))
+                .collect();
             // PurePath ordering: component by component
             fs.sort_by(|a, b| {
-                let ca: Vec<String> = a.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
-                let cb: Vec<String> = b.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+                let ca: Vec<String> = a
+                    .components()
+                    .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                    .collect();
+                let cb: Vec<String> = b
+                    .components()
+                    .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                    .collect();
                 ca.cmp(&cb)
             });
             fs
@@ -147,7 +163,10 @@ fn key_of(c: &Case) -> Result<String> {
             Value::String(s) => Ok(s.to_lowercase()),
             other => Err(Error::Other(
                 "AttributeError".into(),
-                format!("'{}' object has no attribute 'lower'", crate::dataset::type_name(other)),
+                format!(
+                    "'{}' object has no attribute 'lower'",
+                    crate::dataset::type_name(other)
+                ),
             )),
         };
     }
@@ -158,13 +177,23 @@ pub fn to_case(raw: &Value, src: &str, ch: &str) -> Result<Option<Case>> {
     let Value::Object(m) = raw else {
         return Err(Error::Other(
             "AttributeError".into(),
-            format!("'{}' object has no attribute 'get'", crate::dataset::type_name(raw)),
+            format!(
+                "'{}' object has no attribute 'get'",
+                crate::dataset::type_name(raw)
+            ),
         ));
     };
     let kind = m.get("type").cloned().unwrap_or_else(|| json!("factual"));
     let input = get(raw, "input");
-    let id_src = if truthy(input) { input } else { get(raw, "turns") };
-    let cid = format!("gen-{}", &sha1_hex(&format!("{src}{}", str_of(id_src)))[..10]);
+    let id_src = if truthy(input) {
+        input
+    } else {
+        get(raw, "turns")
+    };
+    let cid = format!(
+        "gen-{}",
+        &sha1_hex(&format!("{src}{}", str_of(id_src)))[..10]
+    );
     let base = Case {
         id: json!(cid),
         tags: json!(["synthetic", kind]),
@@ -187,7 +216,12 @@ pub fn to_case(raw: &Value, src: &str, ch: &str) -> Result<Option<Case>> {
         if turns.len() < 2 || !truthy(get(raw, "expected")) {
             return Ok(None);
         }
-        return Ok(Some(Case { turns: Value::Array(turns), expected: raw["expected"].clone(), assertions: both, ..base }));
+        return Ok(Some(Case {
+            turns: Value::Array(turns),
+            expected: raw["expected"].clone(),
+            assertions: both,
+            ..base
+        }));
     }
     if !truthy(input) {
         return Ok(None);
@@ -209,7 +243,12 @@ pub fn to_case(raw: &Value, src: &str, ch: &str) -> Result<Option<Case>> {
     if !truthy(get(raw, "expected")) {
         return Ok(None);
     }
-    Ok(Some(Case { input: input.clone(), expected: raw["expected"].clone(), assertions: both, ..base }))
+    Ok(Some(Case {
+        input: input.clone(),
+        expected: raw["expected"].clone(),
+        assertions: both,
+        ..base
+    }))
 }
 
 pub struct GenStats {
@@ -222,8 +261,15 @@ pub struct GenStats {
     pub output: String,
 }
 
-pub fn generate(cfg: &Config, client: &LlmClient, doc_paths: &[PathBuf], per_chunk: i64, max_cases: i64, verify: bool)
--> Result<GenStats> {
+pub fn generate(
+    cfg: &Config,
+    client: &LlmClient,
+    doc_paths: &[PathBuf],
+    per_chunk: i64,
+    max_cases: i64,
+    verify: bool,
+    quiet: bool,
+) -> Result<GenStats> {
     let out_path = cfg.dataset("candidates")?;
     let golden_path = cfg.dataset("golden")?;
     let mut seen: Vec<String> = Vec::new();
@@ -265,12 +311,19 @@ pub fn generate(cfg: &Config, client: &LlmClient, doc_paths: &[PathBuf], per_chu
             ) {
                 Ok(d) => d,
                 Err(Error::Llm(e)) => {
-                    println!("  ! generation failed for a chunk of {src}: {e}");
+                    if !quiet {
+                        println!("  ! generation failed for a chunk of {src}: {e}");
+                    }
                     continue;
                 }
                 Err(e) => return Err(e),
             };
-            for raw in data.get("cases").and_then(Value::as_array).cloned().unwrap_or_default() {
+            for raw in data
+                .get("cases")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+            {
                 st.proposed += 1;
                 let Some(case) = to_case(&raw, &src, &ch)? else {
                     st.dropped_malformed += 1;
@@ -285,7 +338,11 @@ pub fn generate(cfg: &Config, client: &LlmClient, doc_paths: &[PathBuf], per_chu
                     let q = if truthy(&case.input) {
                         str_of(&case.input)
                     } else {
-                        case.turns_list().iter().map(|t| str_of(get(t, "user"))).collect::<Vec<_>>().join(" / ")
+                        case.turns_list()
+                            .iter()
+                            .map(|t| str_of(get(t, "user")))
+                            .collect::<Vec<_>>()
+                            .join(" / ")
                     };
                     let ok = match client.chat_json(
                         &[json!({"role": "user", "content": verify_prompt(&ch, &q, &str_of(&case.expected))})],
@@ -317,7 +374,11 @@ pub fn promote(cfg: &Config, ids: &[String], all_cases: bool) -> Result<usize> {
     let cand_path = cfg.dataset("candidates")?;
     let golden_path = cfg.dataset("golden")?;
     let mut cands = load_cases(&cand_path)?;
-    let golden = if golden_path.exists() { load_cases(&golden_path)? } else { vec![] };
+    let golden = if golden_path.exists() {
+        load_cases(&golden_path)?
+    } else {
+        vec![]
+    };
     let golden_ids: Vec<String> = golden.iter().map(|c| repr(&c.id)).collect();
     let chosen_idx: Vec<usize> = (0..cands.len())
         .filter(|&i| all_cases || ids.iter().any(|id| py::py_eq(&json!(id), &cands[i].id)))
@@ -325,7 +386,9 @@ pub fn promote(cfg: &Config, ids: &[String], all_cases: bool) -> Result<usize> {
     let mut moving: Vec<Case> = Vec::new();
     let mut replaced: indexmap::IndexMap<String, Case> = indexmap::IndexMap::new();
     for &i in &chosen_idx {
-        cands[i].meta_mut().insert("review".into(), json!("approved"));
+        cands[i]
+            .meta_mut()
+            .insert("review".into(), json!("approved"));
         let c = &cands[i];
         if golden_ids.contains(&repr(&c.id)) {
             if py::py_eq(c.meta("replaces"), &c.id) {
@@ -336,12 +399,24 @@ pub fn promote(cfg: &Config, ids: &[String], all_cases: bool) -> Result<usize> {
         moving.push(c.clone());
     }
     if !replaced.is_empty() {
-        let merged: Vec<Case> = golden.iter().map(|g| replaced.get(&repr(&g.id)).cloned().unwrap_or_else(|| g.clone())).collect();
+        let merged: Vec<Case> = golden
+            .iter()
+            .map(|g| {
+                replaced
+                    .get(&repr(&g.id))
+                    .cloned()
+                    .unwrap_or_else(|| g.clone())
+            })
+            .collect();
         write_cases(&golden_path, &merged)?;
     }
     append_cases(&golden_path, &moving)?;
     let chosen: Vec<Case> = chosen_idx.iter().map(|&i| cands[i].clone()).collect();
-    let remaining: Vec<Case> = cands.iter().filter(|c| !chosen.contains(c)).cloned().collect();
+    let remaining: Vec<Case> = cands
+        .iter()
+        .filter(|c| !chosen.contains(c))
+        .cloned()
+        .collect();
     write_cases(&cand_path, &remaining)?;
     Ok(moving.len() + replaced.len())
 }

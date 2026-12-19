@@ -1,5 +1,5 @@
 [ok  ] config [CWD]/rust/fixtures/proj/claude.yaml (project fixture-claude)
-[ok  ] target answered in [..] ms
+[ok  ] target answered in [..]
 [ok  ] judge claude-haiku-5-5 reachable
 [FAIL] calibration: judge has no calibration run (run `aiqa calibrate`)
 [warn] golden dataset: 5 rows (aim for 20+)

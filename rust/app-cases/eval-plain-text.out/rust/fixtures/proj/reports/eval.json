@@ -66,7 +66,7 @@
             "response": {
               "text": "",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": "response_path 'x' not found in response"
             },
             "checks": [
@@ -115,7 +115,7 @@
             "response": {
               "text": "",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": "response_path 'x' not found in response"
             },
             "checks": [
@@ -154,7 +154,7 @@
             "response": {
               "text": "",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": "response_path 'x' not found in response"
             },
             "checks": [
@@ -193,7 +193,7 @@
             "response": {
               "text": "",
               "tool_calls": [],
-              "latency_ms": [..]
+              "[..],
               "error": "response_path 'x' not found in response"
             },
             "checks": [
@@ -231,7 +231,7 @@
             "response": {
               "text": "",
               "tool_calls": [],
-              "latency_ms": [..].7,
+              "[..],
               "error": "response_path 'x' not found in response"
             },
             "checks": [

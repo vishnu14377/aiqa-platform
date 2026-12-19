@@ -1,5 +1,5 @@
 [ok  ] config [CWD]/rust/fixtures/proj/monitor.yaml (project fixture-monitor)
-[ok  ] target answered in [..] ms
+[ok  ] target answered in [..]
 [ok  ] judge fake-judge reachable
 [warn] calibration: never run (recommended: `aiqa calibrate` with 30+ labelled examples)
 [warn] golden dataset: 5 rows (aim for 20+)

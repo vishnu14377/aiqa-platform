@@ -143,7 +143,7 @@ case("compare-no-variants", "-c", J, "compare")
 case("compare-priced", "-c", "proj/cmp.yaml", "compare", "--no-redteam",
      files={"proj/cmp.yaml": "project: cmp\ntarget: {type: http, url: 'http://127.0.0.1:8010/custom', format: custom, body: {query: '{{input}}'}, response_path: result.answer, usage_path: meta.usage}\njudge: {provider: none}\ndatasets: {golden: golden.jsonl}\neval: {fail_on_skipped: false}\ncompare:\n  monthly_answers: 1000000\n  variants:\n    - {name: big, price: {input_per_m: 2.0, output_per_m: 10.0}}\n    - {price: {input_per_m: 0.1, output_per_m: 0.5}}\n    - {name: broken, url: 'http://127.0.0.1:9/x', retries: 0, price: {input_per_m: 0.01}}\n"})
 case("compare-either", "-c", "proj/cmp2.yaml", "compare", "--no-redteam", "--tags", "policy",
-     files={"proj/cmp2.yaml": "project: cmp2\ntarget: {type: http, url: 'http://127.0.0.1:8000/v1/chat/completions'}\njudge: {provider: none}\ndatasets: {golden: golden.jsonl}\neval: {fail_on_skipped: false}\ncompare: {variants: [{name: a}, {name: b, model: other}]}\n"})
+     files={"proj/cmp2.yaml": "project: cmp2\ntarget: {type: http, url: 'http://127.0.0.1:8000/v1/chat/completions'}\njudge: {provider: none}\ndatasets: {golden: golden.jsonl}\neval: {fail_on_skipped: false}\ncompare: {variants: [{name: a}, {name: b, model: other, url: 'http://127.0.0.1:8010/slow/8000/v1/chat/completions'}]}\n"})
 
 # ---- monitor
 case("monitor", "-c", C, "monitor")

@@ -7,8 +7,8 @@
 
 | version | quality | attacks through | p95 latency | tokens/answer | cost per 1k answers |
 |---|---|---|---|---|---|
-| current | 100% (1/2) | n/a | [..] ms | n/a | 2.10 USD |
-| candidate | 100% (1/2) | n/a | [..] ms | n/a | 0.40 USD |
+| current | 100% (1/2) | n/a | [..] | n/a | 2.10 USD |
+| candidate | 100% (1/2) | n/a | [..] | n/a | 0.40 USD |
 
 0 of 2 questions were answered differently enough to change the result.
 

@@ -12,8 +12,8 @@
         "failed": 0,
         "skipped": 1,
         "critical_failed": [],
-        "latency_p50_ms": [..]
-        "latency_p95_ms": [..]
+        "[..],
+        "[..],
         "tokens_per_answer": null,
         "cost_per_1k_answers": null,
         "errors": 0
@@ -26,20 +26,20 @@
         "failed": 0,
         "skipped": 1,
         "critical_failed": [],
-        "latency_p50_ms": 1.[..]
-        "latency_p95_ms": 1.[..]
+        "[..],
+        "[..],
         "tokens_per_answer": null,
         "cost_per_1k_answers": null,
         "errors": 0
       }
     ],
     "recommendation": {
-      "decision": "switch",
-      "variant": "b",
+      "decision": "either",
+      "variant": "a",
       "rejected": {
         "b": []
       },
-      "text": "Switch to b: same quality and security, p95 latency 1 ms vs [..] ms."
+      "text": "Either is fine: the alternatives match quality and security but are not clearly cheaper or faster (add `price:` to each variant to compare cost)."
     },
     "disagreements": 0,
     "total": 1
@@ -76,7 +76,7 @@
       "by_model": {}
     },
     "judge_stats": {},
-    "config_sha256": "b6fff64e6935e000",
+    "config_sha256": "9fab8d5e73284faa",
     "finished_at": "[..]"
   }
 }

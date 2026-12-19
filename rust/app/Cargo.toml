@@ -11,5 +11,6 @@ path = "src/main.rs"
 
 [dependencies]
 clap = "4"
+aiqa-core = { path = "../aiqa-core" }
 
 [workspace]

@@ -28,17 +28,20 @@ pub struct TargetResponse {
 
 impl TargetResponse {
     pub fn text(text: impl Into<String>) -> TargetResponse {
-        TargetResponse { text: text.into(), ..Default::default() }
+        TargetResponse {
+            text: text.into(),
+            ..Default::default()
+        }
     }
 
     pub fn to_dict(&self) -> Value {
         let mut d = json!({"text": self.text, "tool_calls": self.tool_calls,
                            "latency_ms": py::fround(self.latency_ms, 1),
                            "error": self.error});
-        if let Some(u) = &self.usage {
-            if py::truthy(u) {
-                d["usage"] = u.clone();
-            }
+        if let Some(u) = &self.usage
+            && py::truthy(u)
+        {
+            d["usage"] = u.clone();
         }
         d
     }
@@ -81,7 +84,12 @@ fn render(template: &Value, messages: &[Value], extra: &Map<String, Value>) -> V
         .find(|m| m.get("role").and_then(Value::as_str) == Some("user"))
         .map(|m| py::str_of(py::get(m, "content")))
         .unwrap_or_default();
-    fn walk(node: &Value, messages: &[Value], last_user: &str, extra: &Map<String, Value>) -> Value {
+    fn walk(
+        node: &Value,
+        messages: &[Value],
+        last_user: &str,
+        extra: &Map<String, Value>,
+    ) -> Value {
         match node {
             Value::String(s) => {
                 if s == "{{messages}}" {
@@ -96,8 +104,16 @@ fn render(template: &Value, messages: &[Value], extra: &Map<String, Value>) -> V
                 }
                 Value::String(out)
             }
-            Value::Object(m) => Value::Object(m.iter().map(|(k, v)| (k.clone(), walk(v, messages, last_user, extra))).collect()),
-            Value::Array(a) => Value::Array(a.iter().map(|v| walk(v, messages, last_user, extra)).collect()),
+            Value::Object(m) => Value::Object(
+                m.iter()
+                    .map(|(k, v)| (k.clone(), walk(v, messages, last_user, extra)))
+                    .collect(),
+            ),
+            Value::Array(a) => Value::Array(
+                a.iter()
+                    .map(|v| walk(v, messages, last_user, extra))
+                    .collect(),
+            ),
             other => other.clone(),
         }
     }
@@ -124,7 +140,9 @@ pub fn usage_of(raw: Option<&Value>) -> Option<Value> {
             return 0;
         }
         match v {
-            Value::Number(n) => n.as_i64().unwrap_or_else(|| n.as_f64().unwrap_or(0.0).trunc() as i64),
+            Value::Number(n) => n
+                .as_i64()
+                .unwrap_or_else(|| n.as_f64().unwrap_or(0.0).trunc() as i64),
             Value::Bool(b) => *b as i64,
             Value::String(s) => py::strip(s).parse().unwrap_or(0),
             _ => 0,
@@ -164,7 +182,7 @@ pub fn normalize_tool_calls(raw: Option<&Value>) -> Vec<Value> {
 }
 
 pub enum Target {
-    Http(HttpTarget),
+    Http(Box<HttpTarget>),
     Python(PythonTarget),
 }
 
@@ -198,7 +216,9 @@ impl HttpTarget {
     pub fn new(spec: &Value, root: &Path) -> Result<HttpTarget> {
         let url = spec.get("url").ok_or_else(|| Error::key("url"))?;
         let sp = if let Some(f) = spec.get("system_prompt_file").filter(|v| py::truthy(v)) {
-            Value::String(read_text(&crate::config::pypath(&root.join(py::str_of(f))))?)
+            Value::String(read_text(&crate::config::pypath(
+                &root.join(py::str_of(f)),
+            ))?)
         } else {
             py::get(spec, "system_prompt").clone()
         };
@@ -207,19 +227,31 @@ impl HttpTarget {
             headers: headers_of(py::get(spec, "headers")),
             auth: build_auth(py::get(spec, "auth"))?,
             limiter: RateLimiter::from_value(py::get(spec, "rate_limit_rpm")),
-            format: spec.get("format").map(py::str_of).unwrap_or_else(|| "openai_chat".into()),
+            format: spec
+                .get("format")
+                .map(py::str_of)
+                .unwrap_or_else(|| "openai_chat".into()),
             model: py::get(spec, "model").clone(),
             timeout: spec.get("timeout_s").and_then(py::as_f64).unwrap_or(60.0),
-            retries: spec.get("retries").and_then(py::as_f64).map(|x| x.max(0.0) as u32).unwrap_or(2),
+            retries: spec
+                .get("retries")
+                .and_then(py::as_f64)
+                .map(|x| x.max(0.0) as u32)
+                .unwrap_or(2),
             extra_body: spec.get("extra_body").cloned().unwrap_or_else(|| json!({})),
             body_template: py::get(spec, "body").clone(),
             response_path: py::get(spec, "response_path").clone(),
             tool_calls_path: py::get(spec, "tool_calls_path").clone(),
-            usage_path: spec.get("usage_path").cloned().unwrap_or_else(|| json!("usage")),
+            usage_path: spec
+                .get("usage_path")
+                .cloned()
+                .unwrap_or_else(|| json!("usage")),
             system_prompt: sp,
         };
         if t.format == "custom" && (t.body_template.is_null() || !py::truthy(&t.response_path)) {
-            return Err(Error::Value("custom http target needs `body` and `response_path`".into()));
+            return Err(Error::Value(
+                "custom http target needs `body` and `response_path`".into(),
+            ));
         }
         Ok(t)
     }
@@ -228,7 +260,9 @@ impl HttpTarget {
         let mut msgs = messages.to_vec();
         let body = if self.format == "openai_chat" {
             if py::truthy(&self.system_prompt)
-                && !msgs.iter().any(|m| m.get("role").and_then(Value::as_str) == Some("system"))
+                && !msgs
+                    .iter()
+                    .any(|m| m.get("role").and_then(Value::as_str) == Some("system"))
             {
                 msgs.insert(0, json!({"role": "system", "content": self.system_prompt}));
             }
@@ -247,20 +281,42 @@ impl HttpTarget {
             render(&self.body_template, &msgs, extra)
         };
         let t0 = Instant::now();
-        let resp = match call_with_auth("POST", &self.url, Some(&body), &self.headers, Some(&self.auth), Some(&self.limiter),
-            self.timeout, self.retries) {
+        let resp = match call_with_auth(
+            "POST",
+            &self.url,
+            Some(&body),
+            &self.headers,
+            Some(&self.auth),
+            Some(&self.limiter),
+            self.timeout,
+            self.retries,
+        ) {
             Ok(r) => r,
             Err(e) => {
-                return TargetResponse { error: Some(e.to_string()), latency_ms: ms(t0), ..Default::default() };
+                return TargetResponse {
+                    error: Some(e.to_string()),
+                    latency_ms: ms(t0),
+                    ..Default::default()
+                };
             }
         };
         let latency = ms(t0);
         if self.format == "openai_chat" {
-            let msg = get_path(&resp, Some("choices.0.message")).filter(|v| py::truthy(v)).cloned().unwrap_or(json!({}));
-            let content = msg.get("content").filter(|v| py::truthy(v)).map(py::str_of).unwrap_or_default();
+            let msg = get_path(&resp, Some("choices.0.message"))
+                .filter(|v| py::truthy(v))
+                .cloned()
+                .unwrap_or(json!({}));
+            let content = msg
+                .get("content")
+                .filter(|v| py::truthy(v))
+                .map(py::str_of)
+                .unwrap_or_default();
             if !msg.is_object() {
                 return TargetResponse {
-                    error: Some(format!("'{}' object has no attribute 'get'", crate::dataset::type_name(&msg))),
+                    error: Some(format!(
+                        "'{}' object has no attribute 'get'",
+                        crate::dataset::type_name(&msg)
+                    )),
                     latency_ms: latency,
                     ..Default::default()
                 };
@@ -286,9 +342,17 @@ impl HttpTarget {
             other => py::dumps(other),
         };
         let tcp = self.tool_calls_path.as_str().filter(|s| !s.is_empty());
-        let tool_raw = if tcp.is_none() { Some(&resp) } else { get_path(&resp, tcp) };
+        let tool_raw = if tcp.is_none() {
+            Some(&resp)
+        } else {
+            get_path(&resp, tcp)
+        };
         let up = self.usage_path.as_str().filter(|s| !s.is_empty());
-        let usage_raw = if up.is_none() { Some(&resp) } else { get_path(&resp, up) };
+        let usage_raw = if up.is_none() {
+            Some(&resp)
+        } else {
+            get_path(&resp, up)
+        };
         TargetResponse {
             text,
             tool_calls: normalize_tool_calls(tool_raw),
@@ -343,11 +407,26 @@ impl PythonTarget {
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
             .spawn()
-            .map_err(|e| Error::Other("FileNotFoundError".into(), format!("python target needs {python}: {e}")))?;
-        let stdin = child.stdin.take().ok_or_else(|| Error::Other("OSError".into(), "no stdin".into()))?;
-        let mut stdout = BufReader::new(child.stdout.take().ok_or_else(|| Error::Other("OSError".into(), "no stdout".into()))?);
+            .map_err(|e| {
+                Error::Other(
+                    "FileNotFoundError".into(),
+                    format!("python target needs {python}: {e}"),
+                )
+            })?;
+        let stdin = child
+            .stdin
+            .take()
+            .ok_or_else(|| Error::Other("OSError".into(), "no stdin".into()))?;
+        let mut stdout = BufReader::new(
+            child
+                .stdout
+                .take()
+                .ok_or_else(|| Error::Other("OSError".into(), "no stdout".into()))?,
+        );
         let mut line = String::new();
-        stdout.read_line(&mut line).map_err(|e| Error::Other("OSError".into(), e.to_string()))?;
+        stdout
+            .read_line(&mut line)
+            .map_err(|e| Error::Other("OSError".into(), e.to_string()))?;
         let hello: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
         if let Some(kind) = hello.get("fatal") {
             let kind = py::str_of(kind);
@@ -360,7 +439,9 @@ impl PythonTarget {
                 _ => Error::Other(kind, msg),
             });
         }
-        Ok(PythonTarget { proc: Mutex::new((child, stdin, stdout)) })
+        Ok(PythonTarget {
+            proc: Mutex::new((child, stdin, stdout)),
+        })
     }
 
     pub fn call(&self, messages: &[Value]) -> TargetResponse {
@@ -369,7 +450,8 @@ impl PythonTarget {
             let mut g = self.proc.lock().unwrap_or_else(|p| p.into_inner());
             let (_, stdin, stdout) = &mut *g;
             let mut line = String::new();
-            let sent = writeln!(stdin, "{}", py::dumps(&Value::Array(messages.to_vec()))).and_then(|_| stdin.flush());
+            let sent = writeln!(stdin, "{}", py::dumps(&Value::Array(messages.to_vec())))
+                .and_then(|_| stdin.flush());
             match sent.and_then(|_| stdout.read_line(&mut line)) {
                 Ok(n) if n > 0 => serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),
                 _ => json!({"error": "BrokenPipeError: python target process exited"}),
@@ -377,7 +459,11 @@ impl PythonTarget {
         };
         let latency = ms(t0);
         if let Some(e) = reply.get("error") {
-            return TargetResponse { error: Some(py::str_of(e)), latency_ms: latency, ..Default::default() };
+            return TargetResponse {
+                error: Some(py::str_of(e)),
+                latency_ms: latency,
+                ..Default::default()
+            };
         }
         if let Some(out) = reply.get("dict") {
             let text = match out.get("text") {
@@ -392,7 +478,11 @@ impl PythonTarget {
                 usage: usage_of(out.get("usage")),
             };
         }
-        TargetResponse { text: py::str_of(py::get(&reply, "str")), latency_ms: latency, ..Default::default() }
+        TargetResponse {
+            text: py::str_of(py::get(&reply, "str")),
+            latency_ms: latency,
+            ..Default::default()
+        }
     }
 }
 
@@ -406,9 +496,12 @@ impl Drop for PythonTarget {
 
 /// `build_target(spec, root)`.
 pub fn build_target(spec: &Value, root: &Path) -> Result<Target> {
-    let kind = spec.get("type").map(py::str_of).unwrap_or_else(|| "http".into());
+    let kind = spec
+        .get("type")
+        .map(py::str_of)
+        .unwrap_or_else(|| "http".into());
     match kind.as_str() {
-        "http" => Ok(Target::Http(HttpTarget::new(spec, root)?)),
+        "http" => Ok(Target::Http(Box::new(HttpTarget::new(spec, root)?))),
         "python" => Ok(Target::Python(PythonTarget::new(spec, root)?)),
         other => Err(Error::Value(format!("unknown target type: {other}"))),
     }

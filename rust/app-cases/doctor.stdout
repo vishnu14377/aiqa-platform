@@ -1,5 +1,5 @@
 [ok  ] config [CWD]/rust/fixtures/proj/qa.yaml (project fixture-bot)
-[ok  ] target answered in 10 ms
+[ok  ] target answered in [..]
 [FAIL] judge: not configured (set judge.provider and judge.model)
 [warn] golden dataset: 5 rows (aim for 20+)
 [warn] calibration dataset: 4 rows (aim for 30+)

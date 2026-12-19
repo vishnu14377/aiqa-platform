@@ -14,7 +14,13 @@ pub fn path(cfg: &Config) -> PathBuf {
     cfg.reports_dir().join("audit_log.jsonl")
 }
 
-pub fn record(cfg: &Config, user: Option<&str>, action: &str, detail: Value, role: Option<&str>) -> Result<Value> {
+pub fn record(
+    cfg: &Config,
+    user: Option<&str>,
+    action: &str,
+    detail: Value,
+    role: Option<&str>,
+) -> Result<Value> {
     let row = json!({"at": now_iso(), "user": user.filter(|u| !u.is_empty()).unwrap_or("unknown"), "role": role,
                      "action": action, "detail": if py::truthy(&detail) { detail } else { json!({}) }});
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
@@ -27,7 +33,10 @@ pub fn read(cfg: &Config, limit: Option<usize>) -> Result<Vec<Value>> {
     if !p.exists() {
         return Ok(vec![]);
     }
-    let rows: Vec<Value> = py::splitlines(&read_text(&p)?).into_iter().filter_map(|l| py::loads(l).ok()).collect();
+    let rows: Vec<Value> = py::splitlines(&read_text(&p)?)
+        .into_iter()
+        .filter_map(|l| py::loads(l).ok())
+        .collect();
     Ok(match limit {
         Some(n) if n > 0 => rows[rows.len().saturating_sub(n)..].to_vec(),
         _ => rows,
@@ -35,5 +44,7 @@ pub fn read(cfg: &Config, limit: Option<usize>) -> Result<Vec<Value>> {
 }
 
 pub fn latest_signoff(cfg: &Config) -> Result<Option<Value>> {
-    Ok(read(cfg, None)?.into_iter().filter(|r| r.get("action").and_then(Value::as_str) == Some("signoff")).last())
+    Ok(read(cfg, None)?
+        .into_iter()
+        .rfind(|r| r.get("action").and_then(Value::as_str) == Some("signoff")))
 }

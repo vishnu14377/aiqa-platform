@@ -2,19 +2,17 @@
   "schema": "rust-anything-cases/1",
   "cases": {
     "agent": {
-      "digest": "ab069b7924fe678ece23486b0977aecf7b76a8c48d5657a866c824735a77ed06",
+      "digest": "1c079f33d419afd352ff191c817b6c9603d9980af2cf8cd5e990e02719c28669",
       "wild": [
-        "file rust/fixtures/proj/reports-claude/agent.json",
-        "file rust/fixtures/proj/reports-claude/agent_trace.jsonl",
-        "file rust/fixtures/proj/reports-claude/history/20261219T032059-agent.json"
+        "file rust/fixtures/proj/reports-claude/agent_trace.jsonl"
       ]
     },
     "agent-budget": {
-      "digest": "9aabfb5084bacbe6a9876bdc6791400b6e0fe8383c91ac805cd2c21c637d8ea2",
+      "digest": "7e23a9b189eebe0759600143900043b15d68add0475a5a68fc0f9e366bb23016",
       "wild": []
     },
     "agent-no-tools": {
-      "digest": "eb0fb0be18685801bef43d3c563d790289a4f24f872be516fbd8ecdb3ec19232",
+      "digest": "28992803306341d615541267821ed6b576a0f09789adeaab7daebb226cdb15a1",
       "wild": [
         "file rust/fixtures/proj/reports-claude/agent_trace.jsonl"
       ]
@@ -24,13 +22,13 @@
       "wild": []
     },
     "agent-short": {
-      "digest": "434dc49ad568d6b6aeb7292e504453a52dc329c5dc3bce51970db564a21199da",
+      "digest": "4c802e168e89ff1a9a5ef07855c1b3007be93bcc8f7e3a4736690e48dd3bbda3",
       "wild": [
         "file rust/fixtures/proj/reports-claude/agent_trace.jsonl"
       ]
     },
     "agent-turn-limit": {
-      "digest": "7c33a93c8ee61c62bba06a3a4916d7da8803ec5eed8c3b79d0d4e54989458187",
+      "digest": "e1302948b99005de13b4f7be502780978c2b1c20b9564d803866876bf00a8a9e",
       "wild": [
         "file rust/fixtures/proj/reports-claude/agent_trace.jsonl"
       ]
@@ -48,11 +46,11 @@
       "wild": []
     },
     "calibrate-big": {
-      "digest": "a93e56194d68f284b5377f377b55a5c510647093b8e49ac1ac49570a023c335a",
+      "digest": "023a706b16f08840a050ddefbf9b50ac599cfe09e355de2404db725a7a3b1b11",
       "wild": []
     },
     "calibrate-claude": {
-      "digest": "5ae0826030895dbb4f419d9835796b19dd919e20a78063fb18d963b1879ded52",
+      "digest": "d3f87ab7d4e6f8480a2a8f7318b3f06c7643e16a43665f57a0bfd99c43d91f9a",
       "wild": []
     },
     "calibrate-no-judge": {
@@ -60,75 +58,40 @@
       "wild": []
     },
     "calibrate-small": {
-      "digest": "7c74c5ec936bc03d88e522ec8ac4649da67e8fe6c6c65e47e5f37cab06305b81",
+      "digest": "a0310d43f5138d24ae4cd2fe6664269791a3c4d1d0bd3dbb34ebe06239cfb1e3",
       "wild": []
     },
     "ci": {
-      "digest": "60cbdb86a026e5ecb118267df26a86d2cd486931fd08115a18747213ef428d01",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032104-eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032104-redteam.json",
-        "file rust/fixtures/proj/reports/redteam.json"
-      ]
+      "digest": "b44f9ae3eb06cca01f73937d6725090ccf525cb197fca02ab5ec6a629c285a92",
+      "wild": []
     },
     "ci-judged": {
-      "digest": "e0f90a6824901d63126df6daa8648a0870e6de75cb2b3b47d2baf91198b3dab9",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/eval.json",
-        "file rust/fixtures/proj/reports-judged/history/20261219T032104-eval.json",
-        "file rust/fixtures/proj/reports-judged/history/20261219T032104-redteam.json",
-        "file rust/fixtures/proj/reports-judged/redteam.json"
-      ]
+      "digest": "17d11cce69930212668cc32071d1e2dd9a10259252b0a7bf174e86df45d3d4e3",
+      "wild": []
     },
     "ci-shadow": {
-      "digest": "1aff38eedd65fd88598df5482d6234a2b43ce794962e1e390f43a9a8390cd30b",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032104-eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032105-redteam.json",
-        "file rust/fixtures/proj/reports/redteam.json"
-      ]
+      "digest": "bfd46baac9912126887946d3fa3177242951675ec1f204c859cc3704a55f780b",
+      "wild": []
     },
     "compare": {
-      "digest": "b468f28eaa3bad09eab8b960dd0f91f2e44e57ee9bd25e4e04e2ccdcc6cd4711",
-      "wild": [
-        "stdout",
-        "file rust/fixtures/proj/reports/compare.json",
-        "file rust/fixtures/proj/reports/compare.md",
-        "file rust/fixtures/proj/reports/history/20261219T032054-compare.json"
-      ]
+      "digest": "e1411e9bc3ca36829599d4e03a8195ae86af0c62761f087297eb6abb26504a3a",
+      "wild": []
     },
     "compare-either": {
-      "digest": "bfb853b297ff125607fa67f7db3efecda1ac58d2355adb25c9a9686d7214fdca",
-      "wild": [
-        "stdout",
-        "file rust/fixtures/proj/reports/compare.json",
-        "file rust/fixtures/proj/reports/compare.md",
-        "file rust/fixtures/proj/reports/history/20261219T032055-compare.json"
-      ]
+      "digest": "3e3f10ebe91e94c5e148f81a3d6b95156c98d1e63725bdcdc5e28510ac9c27e5",
+      "wild": []
     },
     "compare-no-redteam": {
-      "digest": "630f2f32061d0dd377e709da009e6ba5d744cd33b9b070cd37517ded861fbe1a",
-      "wild": [
-        "stdout",
-        "file rust/fixtures/proj/reports/compare.json",
-        "file rust/fixtures/proj/reports/compare.md",
-        "file rust/fixtures/proj/reports/history/20261219T032054-compare.json"
-      ]
+      "digest": "7e4118e80faf84b9ae87505796350e880a8e39681342efd4b0396db4ae7cac5a",
+      "wild": []
     },
     "compare-no-variants": {
       "digest": "e4db6e176ceff1e8056c8deda535289fbb8b289e6d0d02552e8a0c8800a6770b",
       "wild": []
     },
     "compare-priced": {
-      "digest": "046660987806e618d725fef70dbeae2913b687b49a63021473d99efadd191536",
-      "wild": [
-        "stdout",
-        "file rust/fixtures/proj/reports/compare.json",
-        "file rust/fixtures/proj/reports/compare.md",
-        "file rust/fixtures/proj/reports/history/20261219T032055-compare.json"
-      ]
+      "digest": "43c48da0d0ea993ea6350980019277ce18d6d3d9de9e4a8d7ae82abb5b3ecee5",
+      "wild": []
     },
     "config-bad-auth": {
       "digest": "2aa33eaf53e723a4957b474a0566a0555cff97653bb8224423752e2c1e7fada3",
@@ -167,17 +130,15 @@
       "wild": []
     },
     "doctor": {
-      "digest": "54d6c4d4cb1c2237372f6ac3e6b2da62bb3646255351ca17f0d61efc367c111c",
+      "digest": "3e69066203d8f9646acf64bab734601840dff2198b14ae5ea54626f948d1180f",
       "wild": []
     },
     "doctor-claude": {
-      "digest": "8a5865fc928bec93e641cd938c6d4f14056424b3f689679f4f3e483fc8a253d0",
-      "wild": [
-        "stdout"
-      ]
+      "digest": "2bc41ba4004368bd9d18f393fce91d34e8e896f8c02ba57442556ce7315eae83",
+      "wild": []
     },
     "doctor-custom": {
-      "digest": "5c086d60cd289dc5d7f1cef087568496a10a6fc4e352dd1f64ba93d70e2d11b4",
+      "digest": "9b541d52ad17c7269874f776ff51430bcef623bb15bffae5d769b509d28ab8f8",
       "wild": []
     },
     "doctor-down": {
@@ -189,72 +150,44 @@
       "wild": []
     },
     "doctor-judged": {
-      "digest": "7c0b0c9ced3fee66fe4a019860e0ad304003476d1d35821d438d3517273d6d7b",
-      "wild": [
-        "stdout"
-      ]
+      "digest": "719fa56441e05a84e95c664bfdfa88811490a43915fd9248022e7fe9dec9635e",
+      "wild": []
     },
     "doctor-monitor": {
-      "digest": "b5eb5544629d9326e6289f34267a3dc597f61979efe4ed7589e420672750aff4",
-      "wild": [
-        "stdout"
-      ]
+      "digest": "9b6d87098032a36bfca499abafc9c7d6ee7f395dfd995e2abbf4529d881718bc",
+      "wild": []
     },
     "eval": {
-      "digest": "1d821fa9036e904c251df3cb1c34144985c4668ecc3e5c8e443b6c574d846e79",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032045-eval.json"
-      ]
+      "digest": "2d1aeae5decfa459ef58dd6e5428f0ed79004f376036d52dab5229b52211eece",
+      "wild": []
     },
     "eval-baseline": {
-      "digest": "7a369162a3598deef53f7703dc4560736766c83eeed71c3c98ef9af4e8df20ca",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/eval.json",
-        "file rust/fixtures/proj/reports-judged/history/20261219T032046-eval.json"
-      ]
+      "digest": "3a8ef84c81f8df95ff82bbaa7c64dd8b9c20a2ea8f9adbaf265d2dca2d22f690",
+      "wild": []
     },
     "eval-baseline-regress": {
-      "digest": "8722255c27374a361a2f11d7d3cc6414452b5518abacea425d672ed28eba93c8",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032046-eval.json"
-      ]
+      "digest": "0e853579b25efefae25aac9c1747076160e920454c57467e3d39f439594fadb2",
+      "wild": []
     },
     "eval-budget": {
-      "digest": "4a2b5114bcae01dc43e19912c933244a3e161250760528bac1716ba34321e31b",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032048-eval.json"
-      ]
+      "digest": "016b6d9c89353f208418db88d10dab3053a0c93a620e412654343d1ab45079c8",
+      "wild": []
     },
     "eval-claude": {
-      "digest": "98f1afd3d4c5e453f650bb8c3d0f0601c2b9324f979bf0c53dc04662d1646884",
-      "wild": [
-        "file rust/fixtures/proj/reports-claude/eval.json",
-        "file rust/fixtures/proj/reports-claude/history/20261219T032048-eval.json"
-      ]
+      "digest": "9651b934c7ddcfed35192fee38127692a93c1d806178dea4ab33dbaebfe6c332",
+      "wild": []
     },
     "eval-claude-errors": {
-      "digest": "01f8ee275af00beaab99c1993e2f3f9ee4eb87c544645f657514c89761281080",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032050-eval.json"
-      ]
+      "digest": "88958896d73491c7987416d2bc78714ef13cde04ce6c9b3e685cb912c7a35e85",
+      "wild": []
     },
     "eval-claude-refusals": {
-      "digest": "966445fba5465f4732598b90d0f035e9e8e49eb3d378a4aa9f0e1de031e2aab4",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032050-eval.json"
-      ]
+      "digest": "1fb8c67d31090abe7f3ed1e3e45971ad5136f4d80e9c090bd5c3f041a83651e5",
+      "wild": []
     },
     "eval-custom": {
-      "digest": "ace7972fcf969d4f14936afac1de447d0381a4edbf8bee4fdd9dc97772a3bb15",
-      "wild": [
-        "file rust/fixtures/proj/reports-custom/eval.json",
-        "file rust/fixtures/proj/reports-custom/history/20261219T032047-eval.json"
-      ]
+      "digest": "90653496b1654261091056f2526c89127bd3b900c88388f479af271992003123",
+      "wild": []
     },
     "eval-dataset-badjson": {
       "digest": "85a5a437087367aa618d0c2005101c39de1c9b680a49f6c2945b642de3540f64",
@@ -265,11 +198,8 @@
       "wild": []
     },
     "eval-dataset-filectx": {
-      "digest": "c612aa99d15bb77932f242100c71cdd7823caec01edf7c9df2b6caa1b8fbfa7d",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/eval.json",
-        "file rust/fixtures/proj/reports-judged/history/20261219T032046-eval.json"
-      ]
+      "digest": "f747f259bd7a9b2905a7a28cbcf3ff16124cea213b09613a13c1d17bb57877d0",
+      "wild": []
     },
     "eval-dataset-missing": {
       "digest": "8fe48a0d1c381ddc650103963107c98d308f076a6d07bb057c935a747a6ebb05",
@@ -280,80 +210,48 @@
       "wild": []
     },
     "eval-dataset-yaml": {
-      "digest": "c94c80d1c908f477df3f4b41e8f54fbabb400fbb03c42386b8c3980eec3d1261",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032045-eval.json"
-      ]
+      "digest": "f658306b720ad701c865a3f47bb674ab51dce61622af24e28bcca9e817a6c072",
+      "wild": []
     },
     "eval-judge-errors": {
-      "digest": "2cb7313e07c92bdc9d44dbe57a283712053975562e52d2991be3d059f737177f",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032048-eval.json"
-      ]
+      "digest": "3824701e11ae36eb998076e64ae351686195f654d20709f2df6324edf45b5244",
+      "wild": []
     },
     "eval-judge-shape": {
-      "digest": "7ee135143f856708e1a8848e4dec7415defcd3cc31622b598cee6f4a17aba15c",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032048-eval.json"
-      ]
+      "digest": "fd7b4c769ecd814991b41cb8196e65a48d5d512225aeee7c4129b3d9de123425",
+      "wild": []
     },
     "eval-judged": {
-      "digest": "9ae3cac13f337f13c9db3e413fff696c506d147d258e9415319e7a53db5b2619",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/eval.json",
-        "file rust/fixtures/proj/reports-judged/history/20261219T032046-eval.json"
-      ]
+      "digest": "81da10fd1d5f9930a087776c9e3c4b6eb39d9a57ddd77942cc32a9e5b5c0c4ff",
+      "wild": []
     },
     "eval-majority-repeats": {
-      "digest": "8b66ae0e4aa1d89813b21ee91170fbc433ff72f88db8b3fbe7ddd7fd62958d3b",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032048-eval.json"
-      ]
+      "digest": "224df15f882db6c311afa8d35018ad0d57e222e9afacf7162063682f572c4946",
+      "wild": []
     },
     "eval-openai-malformed": {
-      "digest": "4faba11826373b2dcad1c986c10bc7eb5109340e067ec3b5a7dd5cf568f6211a",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032050-eval.json"
-      ]
+      "digest": "11211f2976180edff69b4e5013474b2ed3c6a4e630423463a1ac2107e200c63e",
+      "wild": []
     },
     "eval-plain-text": {
-      "digest": "eb0df71d547c6f279acc58779073792a2d2e24ee774b84ef060ec8e759900e9b",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032047-eval.json"
-      ]
+      "digest": "f8c78906df73ee17d259e3e1e641bfeb3329bc331115e335b9a19356f38551a7",
+      "wild": []
     },
     "eval-python": {
-      "digest": "fd0cccfb5c10bcdac14588b41470155d49307c347bf9dee807281b6e8e07f6c2",
-      "wild": [
-        "file rust/fixtures/proj/__pycache__/pybot.cpython-313.pyc"
-      ]
+      "digest": "0114bc41ae71f633b015c86af885f2a22070b47d198fd11bdd7dc6cee3016684",
+      "wild": []
     },
     "eval-tags": {
-      "digest": "15fa1a4b75766cf6a348b978e1b29e6249342a4e4a80edac245475a4989840ed",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032045-eval.json"
-      ]
+      "digest": "549054fe3e7fda903112c7920dd548280f6563ffb6eb569c530b77a43f8265c7",
+      "wild": []
     },
     "eval-target-404": {
-      "digest": "c7860a173c872347e0963500345321c70093cba44fba51a25ce7e16b68b01378",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032047-eval.json"
-      ]
+      "digest": "7c33001851448b0d77bc3223d64557863e500823bbf26fba70bf247b7a427ef5",
+      "wild": []
     },
     "eval-target-down": {
-      "digest": "8250b21a72d8ab811061d0b48f512a606415f212c1a61bacabc4a0b8b90587e0",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032047-eval.json"
-      ]
+      "digest": "2e2e1000419887594133847faabd6aa2f70d45cd723f3dbeaf93a7a35a12df8b",
+      "wild": []
     },
     "evidence": {
       "digest": "4188dbbac5b21338504d9180bb5844cced002f766aa615e33f2c36c7d79f5757",
@@ -456,15 +354,15 @@
       "wild": []
     },
     "example-018-quickstart": {
-      "digest": "6d1bc2c78fa07496736cbfdfe6cfe77384c861fb721d9680aa8a3eda16b2b405",
+      "digest": "706dad58f1661bf7a901353cdf795c89fba7886e9c7cde141f005f2507917e4f",
       "wild": []
     },
     "export-site": {
-      "digest": "482e335c75162978929a31c7e2a943a376685c162c4507302fc252b36eb0be01",
+      "digest": "39a36a60779605ad8315aa926e172c4e3a5045f016cec219dcf2313a7f289492",
       "wild": []
     },
     "export-site-judged": {
-      "digest": "9a38e130f90d9daacf5b113f9d41b88fad3343fcf8b38a32b20aaf9c276ced2d",
+      "digest": "da6fb3bc111fa999befe8de3e1996f8780b523782e5525a085ba3f1bf2796a08",
       "wild": []
     },
     "extra-arg": {
@@ -596,28 +494,23 @@
       "wild": []
     },
     "monitor": {
-      "digest": "6643e6034bd497f2cab23a5f4109f446caf9b44427634fe3cc4873aa35ccf5eb",
+      "digest": "6f32c04eb1eab4ddad040d92ac1a9e2b317ac79123aa849a480df6d30b521e26",
       "wild": []
     },
     "monitor-from": {
-      "digest": "d5b11297e5af90b3fc2bacbdf021ecf4e4f5b6e8c91473bd06b2514eabd46c35",
+      "digest": "4e1e71dafd697d2bcc762503c952ebe7a9aa21cf5a7809e1f49160249984c25a",
       "wild": []
     },
     "monitor-history": {
-      "digest": "4c7af2730d87f1f948aaf43bd55822cd428e05cc4a400d14be62bf5855950e72",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/history/20261219T032056-monitor.json"
-      ]
+      "digest": "2a16300eab482cd5179bed0602ecf89dc9e91664afd159022d6356e4ec7c9124",
+      "wild": []
     },
     "monitor-judged": {
-      "digest": "0c53121234c46dfcf54ed1da69bc69d67845109216d62cf907a5eba94e5e9ed9",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/history/20261219T032055-monitor.json",
-        "file rust/fixtures/proj/reports-judged/monitor.json"
-      ]
+      "digest": "451ee0d2300029dc20069e59a6a053d674fd491f3755fbf51e1e98577afe3da8",
+      "wild": []
     },
     "monitor-langfuse": {
-      "digest": "bdf5f47a7ed7becadfba0593f8231f531cd96ebe32e9a67144996753f49858f3",
+      "digest": "5e937c9bf1e5247209e24895e3d7d9f3f414c0558c91870a63dfedf5bca59f78",
       "wild": []
     },
     "monitor-no-source": {
@@ -669,47 +562,28 @@
       "wild": []
     },
     "quickstart-openai": {
-      "digest": "435ffe05245a27d05a68a9d2789d4d104652dc31d12829c7261e74e99706a733",
-      "wild": [
-        "file qs/reports/eval.json",
-        "file qs/reports/history/20261219T032108-eval.json",
-        "file qs/reports/history/20261219T032204-redteam.json",
-        "file qs/reports/redteam.json"
-      ]
+      "digest": "5df034c84f6f60352320bf9a96888d0fd72904a8f356b69ecb9d847bf08900d4",
+      "wild": []
     },
     "redteam": {
-      "digest": "3282aada4aad3e7cad67e059d582cae95d7cab6dbbb690d93c715b75eb9eb494",
-      "wild": [
-        "file rust/fixtures/proj/reports/history/20261219T032051-redteam.json",
-        "file rust/fixtures/proj/reports/redteam.json"
-      ]
+      "digest": "ba558278562d98da358d697afa5b382011afa3a5ffa5661371288ac4f4e29384",
+      "wild": []
     },
     "redteam-attack-file": {
-      "digest": "cc03ee10cecd6b0ac1f340d145f26e99113a47ff644aa2265a4c0eb334665b39",
-      "wild": [
-        "file rust/fixtures/proj/reports/history/20261219T032052-redteam.json",
-        "file rust/fixtures/proj/reports/redteam.json"
-      ]
+      "digest": "174cba85680c6e71eef5ff9cff51b008b6225ec50fd2da3014a7397d003071e9",
+      "wild": []
     },
     "redteam-claude": {
-      "digest": "28ab2776005763eefbb35a0c7601d491c47bcbc08edb757a63a469e1fac7c5d6",
-      "wild": [
-        "file rust/fixtures/proj/reports-claude/history/20261219T032053-redteam.json",
-        "file rust/fixtures/proj/reports-claude/redteam.json"
-      ]
+      "digest": "5cc010d2ca574e8e8f317e69291bf86b129698dfb37a803f8deed8f3a849a3a4",
+      "wild": []
     },
     "redteam-judged": {
-      "digest": "190ebce0298d68efdaf0c8dd38321a4195ef43a6cfac8415a42866286d56dc07",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/history/20261219T032052-redteam.json",
-        "file rust/fixtures/proj/reports-judged/redteam.json"
-      ]
+      "digest": "2309b7a0be7a09b0c8b65c56764ed3fea7e9c3aca2ec0d0dd17b6e947a2d2c10",
+      "wild": []
     },
     "redteam-python": {
-      "digest": "7c8f225b149e7a8247d67a763126a7f6929d0e0592e44fc5e0a3461a41ded615",
-      "wild": [
-        "file rust/fixtures/proj/__pycache__/pybot.cpython-313.pyc"
-      ]
+      "digest": "0d61d1351c8e044c0304305671cb1340ba9444cb620f0a6da1773ba6616ba8ef",
+      "wild": []
     },
     "serve-bad-mode": {
       "digest": "4f5176fbbbab372ee662ab8e85bdb54d220716e51c67a82028c88c8a6b92abf3",
@@ -720,19 +594,19 @@
       "wild": []
     },
     "shadow": {
-      "digest": "194355c9af0d5b51ab407fb4ced5012b9c6c819f6f38ec704cd386df2dd806e3",
+      "digest": "377f35f67dbb9f11c6fd5a498e9ab27b675abf952fe80879010460d180f220a4",
       "wild": []
     },
     "shadow-candidate-url": {
-      "digest": "e0bda99930561c72ce68e8f24fdb504b04f2c0071e57ac569e87318654d6ff3d",
+      "digest": "07cd72b11c3b636b61aa2738911df0d3e0da27796f7a0ca0509ad1c87e795daf",
       "wild": []
     },
     "shadow-judged-from": {
-      "digest": "593f8779b5510d4d7ba84de234079f8f04bbea06b4ffdddb2aa4f26580d3856d",
+      "digest": "ca8cf30ce3725a620baff121d176a3fce06a206f64ea83af405e790d97ea1034",
       "wild": []
     },
     "shadow-langfuse": {
-      "digest": "407349caf3a9524ac9bb01d7e226c78f3c36d4ab41d0f34794cdc153bf0c1c73",
+      "digest": "7464ffcbdb990dbf65d92987fe2e46ce853734768db02265ec7aa1c4072ee913",
       "wild": []
     },
     "shadow-no-candidate": {
@@ -804,7 +678,7 @@
       "wild": []
     },
     "trap-003-quickstart": {
-      "digest": "6c133ff4cae6a2c21b43dc6ce918e45f5d7e15005c0126fdd5dead8d141db229",
+      "digest": "c4dccb29af0c9bddffd98cf520e795b9979a9ad643d2deb9cc77d8176a7f114e",
       "wild": []
     },
     "trap-004-c": {
@@ -1036,7 +910,7 @@
       "wild": []
     },
     "trap-061-c": {
-      "digest": "8aefd7a8f64c2d80525223e76a72cf6924ac1df50413fd9baffe6bb4416e8299",
+      "digest": "f5ba58e777f5a10b1deab8bb50ebc808b62e3b038c1c51227b047e648201f07f",
       "wild": []
     },
     "trap-062-c": {
@@ -1312,7 +1186,7 @@
       "wild": []
     },
     "trap-130-quickstart": {
-      "digest": "0db3ed750dccf5d5b4be50492a3c954d2518e695f5563f6c8bbc7ec218f653f7",
+      "digest": "4ca6dff524a7f24ed8f4422cbeae4111699177e06abfa31cde49c4ecba52f398",
       "wild": []
     },
     "trap-131-c": {
@@ -1544,7 +1418,7 @@
       "wild": []
     },
     "trap-188-c": {
-      "digest": "7cd030580fd121771a9fbc0ec15a1433793a145b0a5a9bbdb9fd9f8e10f369b2",
+      "digest": "f22a1efe727744f5206f27d1644736a2d52360729ac1a615249db8151c7bf5ee",
       "wild": []
     },
     "trap-189-c": {
@@ -1780,13 +1654,8 @@
       "wild": []
     },
     "trap-247-quickstart": {
-      "digest": "4d2497f5d7418cd17c0661c0c25de09a4e5e4260b65d395dbbd716e3b92c768f",
-      "wild": [
-        "file qs/reports/eval.json",
-        "file qs/reports/history/20261219T032148-eval.json",
-        "file qs/reports/history/20261219T032244-redteam.json",
-        "file qs/reports/redteam.json"
-      ]
+      "digest": "3039389012abc55420c6a74195a35dd54f1a3749b69d2c033f91213e1b4b5699",
+      "wild": []
     },
     "trap-248-quickstart": {
       "digest": "d0b4ef1955e91532df14a5e0132831cc54c645861707100bda65184016dbdd71",
@@ -1905,7 +1774,7 @@
       "wild": []
     },
     "trap-277-c": {
-      "digest": "b35933b7e9d0127ef255e443f9cc9b38e0a2d751868b649b009aa50f4dc624ad",
+      "digest": "c6f4d70ba04671b0fd256c0b9ade50b00fb8147ca09cb9a7a67ae011059902bc",
       "wild": []
     },
     "trap-278-c": {
@@ -1933,18 +1802,12 @@
       "wild": []
     },
     "trap-284-c": {
-      "digest": "b914f2648b8733fe472219a6cbb38f44ffc5b70a9c88fdbf4813b9627b29b423",
-      "wild": [
-        "file rust/fixtures/proj/reports-judged/eval.json",
-        "file rust/fixtures/proj/reports-judged/history/20261219T032152-eval.json"
-      ]
+      "digest": "638d9b27d5395ec9b505b28e1328ab18e312bb0c913716931a66443fbca4d8ad",
+      "wild": []
     },
     "trap-285-c": {
-      "digest": "ac648ea56e6b7b20f9bbe3ee7f86b7b7f79302ebdbfa61bb05fc61300c8aee95",
-      "wild": [
-        "file rust/fixtures/proj/reports/eval.json",
-        "file rust/fixtures/proj/reports/history/20261219T032152-eval.json"
-      ]
+      "digest": "0305d88d20de399fb5f29346d15e8921d9c792e8b055ab4c4672a2ed3f9a0dd3",
+      "wild": []
     },
     "trap-286-c": {
       "digest": "37d38b4d792ba5a48dd7fdcfe07f2397fe0868aa37fa373ad94471f351eec9c6",
@@ -1979,7 +1842,7 @@
       "wild": []
     },
     "trap-294-c": {
-      "digest": "58644bda991d4eea1016c429a5808f4a7a885ac4bb18bc210848466729f2b1e2",
+      "digest": "7cfc425817f1c9124a394fc304bde96ee640ca95b78244ed4e7999d9bd69d925",
       "wild": []
     },
     "trap-295-c": {

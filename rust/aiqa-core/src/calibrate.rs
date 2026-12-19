@@ -15,7 +15,9 @@ fn key<'a>(r: &'a Value, k: &str) -> Result<&'a Value> {
 
 pub fn calibrate(judge: &mut Judge, path: &Path, out_dir: &Path) -> Result<Value> {
     if !judge.available() {
-        return Err(Error::Exit("calibration needs a judge: configure `judge:` in qa.yaml".into()));
+        return Err(Error::Exit(
+            "calibration needs a judge: configure `judge:` in qa.yaml".into(),
+        ));
     }
     let mut rows: Vec<Value> = Vec::new();
     for line in py::splitlines(&read_text(path)?) {
@@ -29,18 +31,28 @@ pub fn calibrate(judge: &mut Judge, path: &Path, out_dir: &Path) -> Result<Value
     judge.require_calibration = saved;
     let (agree, false_pass, false_fail, uncertain, cases) = res?;
     let n = if rows.is_empty() { 1 } else { rows.len() };
-    let negs = rows.iter().filter(|r| r.get("label").and_then(Value::as_str) == Some("fail")).count();
+    let negs = rows
+        .iter()
+        .filter(|r| r.get("label").and_then(Value::as_str) == Some("fail"))
+        .count();
     let neg = if negs == 0 { 1 } else { negs };
     let agreement = agree as f64 / n as f64;
     let fpr = false_pass as f64 / neg as f64;
     let summary = json!({"total": rows.len(), "agreement": py::f(agreement), "false_pass_rate": py::f(fpr),
                          "false_fail": false_fail, "uncertain": uncertain});
-    let model = judge.client.as_ref().map(|c| c.model().to_string()).unwrap_or_default();
+    let model = judge
+        .client
+        .as_ref()
+        .map(|c| c.model().to_string())
+        .unwrap_or_default();
     let mut record = json!({"fingerprint": judge.fingerprint(), "model": model, "at": now_iso()});
     for (k, v) in summary.as_object().cloned().unwrap_or_default() {
         record[k] = v;
     }
-    write_text(&out_dir.join("judge_calibration.json"), &py::dumps_indent(&record, true))?;
+    write_text(
+        &out_dir.join("judge_calibration.json"),
+        &py::dumps_indent(&record, true),
+    )?;
     judge.calibration = Some(record);
     let mut ok = agreement >= judge.min_agreement && fpr <= judge.max_false_pass_rate;
     let mut reasons: Vec<String> = Vec::new();
@@ -60,7 +72,9 @@ pub fn calibrate(judge: &mut Judge, path: &Path, out_dir: &Path) -> Result<Value
         ));
         ok = false;
     }
-    Ok(json!({"gate": "calibrate", "passed": ok, "reasons": reasons, "summary": summary, "cases": cases}))
+    Ok(
+        json!({"gate": "calibrate", "passed": ok, "reasons": reasons, "summary": summary, "cases": cases}),
+    )
 }
 
 type Tally = (i64, i64, i64, i64, Vec<Value>);
@@ -75,9 +89,13 @@ fn run_rows(judge: &Judge, path: &Path, rows: &mut [Value]) -> Result<Tally> {
             vec![json!({"role": "user", "content": key(r, "input")?})]
         };
         let ctx_v = r.get("context").cloned().unwrap_or(json!(""));
-        let ctx_s = if ctx_v.is_null() { "None".to_string() } else { str_of(&ctx_v) };
-        if ctx_s.starts_with("file:") {
-            let p = path.parent().unwrap_or(Path::new("")).join(&ctx_s[5..]);
+        let ctx_s = if ctx_v.is_null() {
+            "None".to_string()
+        } else {
+            str_of(&ctx_v)
+        };
+        if let Some(rest) = ctx_s.strip_prefix("file:") {
+            let p = path.parent().unwrap_or(Path::new("")).join(rest);
             r["context"] = json!(read_text(&p)?);
         }
         let context = match r.get("context") {
@@ -85,7 +103,13 @@ fn run_rows(judge: &Judge, path: &Path, rows: &mut [Value]) -> Result<Tally> {
             Some(v) => str_of(v),
         };
         let resp = TargetResponse::text(str_of(key(r, "output")?));
-        let ctx = Ctx { resp: &resp, conversation: &msgs, expected: get(r, "expected").clone(), context, judge };
+        let ctx = Ctx {
+            resp: &resp,
+            conversation: &msgs,
+            expected: get(r, "expected").clone(),
+            context,
+            judge,
+        };
         let check = key(r, "check")?.clone();
         let res = run_checks(&[check], &ctx)?.remove(0);
         let label = key(r, "label")?.clone();
@@ -99,7 +123,11 @@ fn run_rows(judge: &Judge, path: &Path, rows: &mut [Value]) -> Result<Tally> {
         let failures: Vec<String> = if got == human {
             vec![]
         } else {
-            vec![format!("judge said {said}, human said {}: {}", str_of(&label), res.reason)]
+            vec![format!(
+                "judge said {said}, human said {}: {}",
+                str_of(&label),
+                res.reason
+            )]
         };
         cases.push(json!({"id": r.get("id").cloned().unwrap_or_else(|| json!(format!("cal-{}", i + 1))),
                           "status": if got == human { "pass" } else { "fail" },

@@ -12,8 +12,8 @@
         "failed": 3,
         "skipped": 2,
         "critical_failed": [],
-        "latency_p50_ms": [..]
-        "latency_p95_ms": 26.[..]
+        "[..],
+        "[..],
         "tokens_per_answer": 21,
         "cost_per_1k_answers": 0.114,
         "errors": 0
@@ -26,8 +26,8 @@
         "failed": 3,
         "skipped": 2,
         "critical_failed": [],
-        "latency_p50_ms": [..]
-        "latency_p95_ms": [..]
+        "[..],
+        "[..],
         "tokens_per_answer": 21,
         "cost_per_1k_answers": 0.0057,
         "errors": 0

@@ -1,9 +1,9 @@
 error: could not talk to the endpoint. Tried:
-  openai_chat: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
-  message: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
-  input: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
-  query: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
-  question: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
-  prompt: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
-  text: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
-  messages: gcloud auth print-identity-token failed: ERROR: (gcloud.auth.print-identity-token) No identity token can be obtained fro
+  openai_chat: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  message: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  input: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  query: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  question: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  prompt: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  text: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar
+  messages: could not get a GCP ID token for https://my-app.run.app: Neither metadata server or valid service account credentials ar

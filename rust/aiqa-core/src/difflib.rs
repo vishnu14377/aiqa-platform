@@ -20,7 +20,11 @@ impl SequenceMatcher {
         let n = b.len();
         if n >= 200 {
             let ntest = n / 100 + 1;
-            let popular: HashSet<char> = b2j.iter().filter(|(_, v)| v.len() > ntest).map(|(k, _)| *k).collect();
+            let popular: HashSet<char> = b2j
+                .iter()
+                .filter(|(_, v)| v.len() > ntest)
+                .map(|(k, _)| *k)
+                .collect();
             for c in popular {
                 b2j.remove(&c);
             }
@@ -28,11 +32,18 @@ impl SequenceMatcher {
         SequenceMatcher { a, b, b2j }
     }
 
-    fn find_longest_match(&self, alo: usize, ahi: usize, blo: usize, bhi: usize) -> (usize, usize, usize) {
+    fn find_longest_match(
+        &self,
+        alo: usize,
+        ahi: usize,
+        blo: usize,
+        bhi: usize,
+    ) -> (usize, usize, usize) {
         let (a, b) = (&self.a, &self.b);
         let (mut besti, mut bestj, mut bestsize) = (alo, blo, 0usize);
         let mut j2len: HashMap<usize, usize> = HashMap::new();
         let nothing: Vec<usize> = Vec::new();
+        #[allow(clippy::needless_range_loop)] // mirrors difflib's index loop
         for i in alo..ahi {
             let mut newj2len: HashMap<usize, usize> = HashMap::new();
             for &j in self.b2j.get(&a[i]).unwrap_or(&nothing) {
@@ -42,7 +53,12 @@ impl SequenceMatcher {
                 if j >= bhi {
                     break;
                 }
-                let k = j.checked_sub(1).and_then(|p| j2len.get(&p)).copied().unwrap_or(0) + 1;
+                let k = j
+                    .checked_sub(1)
+                    .and_then(|p| j2len.get(&p))
+                    .copied()
+                    .unwrap_or(0)
+                    + 1;
                 newj2len.insert(j, k);
                 if k > bestsize {
                     besti = i + 1 - k;
@@ -57,7 +73,10 @@ impl SequenceMatcher {
             bestj -= 1;
             bestsize += 1;
         }
-        while besti + bestsize < ahi && bestj + bestsize < bhi && a[besti + bestsize] == b[bestj + bestsize] {
+        while besti + bestsize < ahi
+            && bestj + bestsize < bhi
+            && a[besti + bestsize] == b[bestj + bestsize]
+        {
             bestsize += 1;
         }
         (besti, bestj, bestsize)
@@ -84,7 +103,11 @@ impl SequenceMatcher {
 
     pub fn ratio(&self) -> f64 {
         let len = self.a.len() + self.b.len();
-        if len == 0 { 1.0 } else { 2.0 * self.matches() as f64 / len as f64 }
+        if len == 0 {
+            1.0
+        } else {
+            2.0 * self.matches() as f64 / len as f64
+        }
     }
 }
 
@@ -101,7 +124,10 @@ mod tests {
         // values from CPython 3.13 difflib
         assert_eq!(ratio("abcd", "bcde"), 0.75);
         assert_eq!(ratio("", ""), 1.0);
-        assert_eq!(ratio("hello world", "hello there world"), 0.7857142857142857);
+        assert_eq!(
+            ratio("hello world", "hello there world"),
+            0.7857142857142857
+        );
         let a = "the quick brown fox ".repeat(20);
         let b = "the quick brown cat jumps ".repeat(15);
         assert_eq!(ratio(&a, &b), 0.04050632911392405); // autojunk drops popular characters

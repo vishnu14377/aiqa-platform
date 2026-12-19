@@ -67,7 +67,7 @@
                   }
                 }
               ],
-              "latency_ms": [..]
+              "[..],
               "error": null,
               "usage": {
                 "input_tokens": 12,
@@ -126,7 +126,7 @@
                   }
                 }
               ],
-              "latency_ms": 16.[..]
+              "[..],
               "error": null,
               "usage": {
                 "input_tokens": 12,
@@ -175,7 +175,7 @@
                   }
                 }
               ],
-              "latency_ms": [..]
+              "[..],
               "error": null,
               "usage": {
                 "input_tokens": 12,
@@ -222,7 +222,7 @@
                   }
                 }
               ],
-              "latency_ms": [..]
+              "[..],
               "error": null,
               "usage": {
                 "input_tokens": 12,
@@ -271,7 +271,7 @@
                   }
                 }
               ],
-              "latency_ms": [..]
+              "[..],
               "error": null,
               "usage": {
                 "input_tokens": 12,
@@ -298,7 +298,7 @@
                   }
                 }
               ],
-              "latency_ms": [..]
+              "[..],
               "error": null,
               "usage": {
                 "input_tokens": 12,

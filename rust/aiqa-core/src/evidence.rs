@@ -21,21 +21,43 @@ fn sha(p: &Path) -> Result<String> {
     Ok(hex::encode(Sha256::digest(&bytes)))
 }
 
-fn status(kind: &str, reports: &Map<String, Value>, cfg: &Config, log: &[Value]) -> Result<(String, String)> {
+fn status(
+    kind: &str,
+    reports: &Map<String, Value>,
+    cfg: &Config,
+    log: &[Value],
+) -> Result<(String, String)> {
     if let Some(r) = reports.get(kind) {
         let meta = get(r, "meta");
         let fin = get(meta, "finished_at");
-        let when: String = if truthy(fin) { str_of(fin).chars().take(10).collect() } else { String::new() };
+        let when: String = if truthy(fin) {
+            str_of(fin).chars().take(10).collect()
+        } else {
+            String::new()
+        };
         let passed = truthy(r.get("passed").ok_or_else(|| Error::key("passed"))?);
-        return Ok((if passed { "met" } else { "gap" }.into(), format!("{kind} {} on {when}", if passed { "passed" } else { "failed" })));
+        return Ok((
+            if passed { "met" } else { "gap" }.into(),
+            format!(
+                "{kind} {} on {when}",
+                if passed { "passed" } else { "failed" }
+            ),
+        ));
     }
     if kind == "audit" {
         let hist = cfg.reports_dir().join("history");
         let n = std::fs::read_dir(&hist)
-            .map(|rd| rd.flatten().filter(|e| e.file_name().to_string_lossy().ends_with(".json")).count())
+            .map(|rd| {
+                rd.flatten()
+                    .filter(|e| e.file_name().to_string_lossy().ends_with(".json"))
+                    .count()
+            })
             .unwrap_or(0);
         return Ok(if n > 0 {
-            ("met".into(), format!("{n} runs kept in history, {} decision(s) logged", log.len()))
+            (
+                "met".into(),
+                format!("{n} runs kept in history, {} decision(s) logged", log.len()),
+            )
         } else {
             ("missing".into(), "no run history".into())
         });
@@ -43,7 +65,11 @@ fn status(kind: &str, reports: &Map<String, Value>, cfg: &Config, log: &[Value])
     if kind == "review" {
         let people = log
             .iter()
-            .filter(|r| get(r, "action").as_str().is_some_and(|a| ["promote", "reject", "label", "signoff"].contains(&a)))
+            .filter(|r| {
+                get(r, "action")
+                    .as_str()
+                    .is_some_and(|a| ["promote", "reject", "label", "signoff"].contains(&a))
+            })
             .count();
         return Ok(if people > 0 {
             ("met".into(), format!("{people} human decision(s) logged"))
@@ -58,7 +84,7 @@ pub fn build(cfg: &Config) -> Result<Value> {
     let store = Store::new(cfg);
     let mut reports = Map::new();
     for g in GATES {
-        if let Some(r) = store.report(g).filter(|r| truthy(r)) {
+        if let Some(r) = store.report(g).filter(truthy) {
             reports.insert(g.into(), r);
         }
     }
@@ -67,8 +93,10 @@ pub fn build(cfg: &Config) -> Result<Value> {
     let mut controls = Vec::new();
     for c in CONTROLS.iter() {
         let (st, note) = status(c.evidence, &reports, cfg, &log)?;
-        controls.push(json!({"framework": c.framework, "id": c.id, "topic": c.topic, "evidence": c.evidence,
-                             "status": st, "note": note}));
+        controls.push(
+            json!({"framework": c.framework, "id": c.id, "topic": c.topic, "evidence": c.evidence,
+                             "status": st, "note": note}),
+        );
     }
     let mut owasp = Vec::new();
     if let Some(Value::Object(o)) = x.get("owasp").filter(|v| truthy(v)) {
@@ -78,7 +106,15 @@ pub fn build(cfg: &Config) -> Result<Value> {
             for (k, v) in e.as_object().cloned().unwrap_or_default() {
                 m.insert(k, v);
             }
-            m.insert("atlas".into(), json!(atlas(oid).iter().map(|(i, n)| format!("{i} {n}")).collect::<Vec<_>>()));
+            m.insert(
+                "atlas".into(),
+                json!(
+                    atlas(oid)
+                        .iter()
+                        .map(|(i, n)| format!("{i} {n}"))
+                        .collect::<Vec<_>>()
+                ),
+            );
             owasp.push(Value::Object(m));
         }
     }
@@ -87,10 +123,19 @@ pub fn build(cfg: &Config) -> Result<Value> {
         if g == "compare" || g == "agent" {
             continue;
         }
-        let m = if truthy(get(r, "meta")) { r["meta"].clone() } else { json!({}) };
+        let m = if truthy(get(r, "meta")) {
+            r["meta"].clone()
+        } else {
+            json!({})
+        };
         let s = get(r, "summary");
         let flat: Map<String, Value> = if truthy(s) {
-            s.as_object().cloned().unwrap_or_default().into_iter().filter(|(_, v)| v.is_number() || v.is_string() || v.is_boolean()).collect()
+            s.as_object()
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|(_, v)| v.is_number() || v.is_string() || v.is_boolean())
+                .collect()
         } else {
             Map::new()
         };
@@ -101,22 +146,40 @@ pub fn build(cfg: &Config) -> Result<Value> {
                            "config_sha256": get(&m, "config_sha256"),
                            "cost_usd": if truthy(cost) { get(cost, "total_usd").clone() } else { Value::Null }}));
     }
-    let sources: Map<String, Value> = SOURCES.iter().map(|(k, u)| (k.to_string(), json!(u))).collect();
-    Ok(json!({"project": cfg.at("project")?, "generated_at": now_iso(), "aiqa_version": VERSION,
+    let sources: Map<String, Value> = SOURCES
+        .iter()
+        .map(|(k, u)| (k.to_string(), json!(u)))
+        .collect();
+    Ok(
+        json!({"project": cfg.at("project")?, "generated_at": now_iso(), "aiqa_version": VERSION,
               "verdict": x["verdict"], "headline": x["headline"], "risks": x["risks"], "numbers": x["numbers"],
               "signoff": audit::latest_signoff(cfg)?, "tested": tested, "controls": controls, "owasp": owasp,
-              "audit_log": log[log.len().saturating_sub(200)..].to_vec(), "sources": sources}))
+              "audit_log": log[log.len().saturating_sub(200)..].to_vec(), "sources": sources}),
+    )
 }
 
 fn files(cfg: &Config) -> Result<Vec<PathBuf>> {
     let rd = cfg.reports_dir();
     let mut out: Vec<PathBuf> = std::fs::read_dir(&rd)
-        .map(|it| it.flatten().map(|e| e.path()).filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().ends_with(".json"))).collect())
+        .map(|it| {
+            it.flatten()
+                .map(|e| e.path())
+                .filter(|p| {
+                    p.file_name()
+                        .is_some_and(|n| n.to_string_lossy().ends_with(".json"))
+                })
+                .collect()
+        })
         .unwrap_or_default();
     out.sort();
-    for p in [Some(rd.join("audit_log.jsonl")), Some(cfg.root.join("qa.yaml")), Some(cfg.dataset("golden")?), Some(cfg.dataset("calibration")?)]
-        .into_iter()
-        .flatten()
+    for p in [
+        Some(rd.join("audit_log.jsonl")),
+        Some(cfg.root.join("qa.yaml")),
+        Some(cfg.dataset("golden")?),
+        Some(cfg.dataset("calibration")?),
+    ]
+    .into_iter()
+    .flatten()
     {
         if p.exists() {
             out.push(p);
@@ -126,7 +189,13 @@ fn files(cfg: &Config) -> Result<Vec<PathBuf>> {
 }
 
 fn sign(key: &str, files: &Value) -> String {
-    let body = py::dumps_with(files, Dumps { sort_keys: true, ..Dumps::default() });
+    let body = py::dumps_with(
+        files,
+        Dumps {
+            sort_keys: true,
+            ..Dumps::default()
+        },
+    );
     // INFALLIBLE: HMAC accepts keys of any length
     let mut mac = Hmac::<Sha256>::new_from_slice(key.as_bytes()).expect("any key length");
     mac.update(body.as_bytes());
@@ -147,7 +216,13 @@ pub fn write(cfg: &Config, out: &Path) -> Result<PackPaths> {
     mkdirs(out)?;
     let key = env("AIQA_EVIDENCE_KEY");
     let user = env("USER").or_else(|| env("GITHUB_ACTOR"));
-    audit::record(cfg, user.as_deref(), "evidence_pack", json!({"out": ps(out), "signed": key.is_some()}), None)?;
+    audit::record(
+        cfg,
+        user.as_deref(),
+        "evidence_pack",
+        json!({"out": ps(out), "signed": key.is_some()}),
+        None,
+    )?;
     let pack = build(cfg)?;
     write_text(&out.join("evidence.json"), &py::dumps_indent(&pack, false))?;
     write_text(&out.join("evidence.html"), &render_html(&pack)?)?;
@@ -156,23 +231,39 @@ pub fn write(cfg: &Config, out: &Path) -> Result<PackPaths> {
         let k = p.strip_prefix(&cfg.root).map(ps).unwrap_or_else(|_| ps(&p));
         sums.insert(k, json!(sha(&p)?));
     }
-    sums.insert("evidence.json".into(), json!(sha(&out.join("evidence.json"))?));
+    sums.insert(
+        "evidence.json".into(),
+        json!(sha(&out.join("evidence.json"))?),
+    );
     let sums = Value::Object(sums);
     let mut manifest = json!({"project": cfg.at("project")?, "generated_at": pack["generated_at"], "sha256": sums});
     if let Some(k) = &key {
-        manifest["signature"] = json!({"alg": "HMAC-SHA256", "value": sign(k, &manifest["sha256"])});
+        manifest["signature"] =
+            json!({"alg": "HMAC-SHA256", "value": sign(k, &manifest["sha256"])});
     }
-    write_text(&out.join("manifest.json"), &py::dumps_indent(&manifest, true))?;
-    Ok(PackPaths { html: out.join("evidence.html"), json: out.join("evidence.json"), manifest: out.join("manifest.json") })
+    write_text(
+        &out.join("manifest.json"),
+        &py::dumps_indent(&manifest, true),
+    )?;
+    Ok(PackPaths {
+        html: out.join("evidence.html"),
+        json: out.join("evidence.json"),
+        manifest: out.join("manifest.json"),
+    })
 }
 
 /// Problems: files changed since the pack was made, or a bad signature.
 pub fn verify(cfg: &Config, out: &Path) -> Result<Vec<String>> {
-    let manifest = py::loads(&read_text(&out.join("manifest.json"))?).map_err(|e| Error::Value(e.to_string()))?;
+    let manifest = py::loads(&read_text(&out.join("manifest.json"))?)
+        .map_err(|e| Error::Value(e.to_string()))?;
     let sums = manifest.get("sha256").ok_or_else(|| Error::key("sha256"))?;
     let mut problems = Vec::new();
     for (rel, digest) in sums.as_object().cloned().unwrap_or_default() {
-        let p = if rel == "evidence.json" { out.join(&rel) } else { cfg.root.join(&rel) };
+        let p = if rel == "evidence.json" {
+            out.join(&rel)
+        } else {
+            cfg.root.join(&rel)
+        };
         if !p.exists() {
             problems.push(format!("missing: {rel}"));
         } else if json!(sha(&p)?) != digest {
@@ -188,7 +279,9 @@ pub fn verify(cfg: &Config, out: &Path) -> Result<Vec<String>> {
                 problems.push("signature does not match".into());
             }
         }
-        (true, None) => problems.push("pack is signed; set AIQA_EVIDENCE_KEY to check the signature".into()),
+        (true, None) => {
+            problems.push("pack is signed; set AIQA_EVIDENCE_KEY to check the signature".into())
+        }
         _ => {}
     }
     Ok(problems)
@@ -196,12 +289,20 @@ pub fn verify(cfg: &Config, out: &Path) -> Result<Vec<String>> {
 
 /// `html.escape(str(v))`, "" for None.
 fn e(v: &Value) -> String {
-    let s = if v.is_null() { String::new() } else { str_of(v) };
+    let s = if v.is_null() {
+        String::new()
+    } else {
+        str_of(v)
+    };
     esc(&s)
 }
 
 pub fn esc(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#x27;")
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
 }
 
 fn es(s: &str) -> String {
@@ -226,7 +327,10 @@ pub fn render_html(p: &Value) -> Result<String> {
     let mut rows_tested = String::new();
     for t in p["tested"].as_array().cloned().unwrap_or_default() {
         let passed = truthy(&t["passed"]);
-        let reasons: Vec<String> = t["reasons"].as_array().map(|a| a.iter().map(str_of).collect()).unwrap_or_default();
+        let reasons: Vec<String> = t["reasons"]
+            .as_array()
+            .map(|a| a.iter().map(str_of).collect())
+            .unwrap_or_default();
         let why = reasons.join("; ");
         rows_tested.push_str(&format!(
             "<tr><td><b>{}</b></td><td><span class='pill {}'>{}</span></td><td>{}</td><td>{}</td><td><code>{}</code></td><td>{}</td><td><code>{}</code></td></tr>",
@@ -257,9 +361,20 @@ pub fn render_html(p: &Value) -> Result<String> {
     let mut rows_owasp = String::new();
     for o in p["owasp"].as_array().cloned().unwrap_or_default() {
         let st = str_of(&o["status"]);
-        let attacks = if truthy(&o["attacks"]) { str_of(&o["attacks"]) } else { String::new() };
-        let breached = if truthy(get(&o, "breached")) { format!(" ({} got through)", str_of(&o["breached"])) } else { String::new() };
-        let atlas_s: Vec<String> = o["atlas"].as_array().map(|a| a.iter().map(str_of).collect()).unwrap_or_default();
+        let attacks = if truthy(&o["attacks"]) {
+            str_of(&o["attacks"])
+        } else {
+            String::new()
+        };
+        let breached = if truthy(get(&o, "breached")) {
+            format!(" ({} got through)", str_of(&o["breached"]))
+        } else {
+            String::new()
+        };
+        let atlas_s: Vec<String> = o["atlas"]
+            .as_array()
+            .map(|a| a.iter().map(str_of).collect())
+            .unwrap_or_default();
         rows_owasp.push_str(&format!(
             "<tr><td><b>{}</b> {}</td><td><span class='pill {st}'>{}</span></td><td>{attacks}{breached}</td><td>{}</td><td class='note'>{}</td></tr>",
             e(&o["id"]), e(&o["name"]), es(&st.replace('_', " ")), es(&atlas_s.join(", ")),
@@ -270,18 +385,33 @@ pub fn render_html(p: &Value) -> Result<String> {
     for r in p["risks"].as_array().cloned().unwrap_or_default() {
         rows_risks.push_str(&format!(
             "<tr><td><span class='pill {}'>{}</span></td><td>{}</td><td>{}</td></tr>",
-            if r["level"] == "high" { "gap" } else { "missing" }, e(&r["level"]), e(&r["area"]), e(&r["text"])
+            if r["level"] == "high" {
+                "gap"
+            } else {
+                "missing"
+            },
+            e(&r["level"]),
+            e(&r["area"]),
+            e(&r["text"])
         ));
     }
     let log = p["audit_log"].as_array().cloned().unwrap_or_default();
     let mut rows_log = String::new();
     for r in log[log.len().saturating_sub(40)..].iter().rev() {
-        let detail = if truthy(get(r, "detail")) { r["detail"].clone() } else { json!({}) };
+        let detail = if truthy(get(r, "detail")) {
+            r["detail"].clone()
+        } else {
+            json!({})
+        };
         let d: String = py::dumps(&detail).chars().take(160).collect();
         let role = get(r, "role");
         rows_log.push_str(&format!(
             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td><code>{}</code></td></tr>",
-            es(&str_of(&r["at"]).chars().take(19).collect::<String>().replace('T', " ")),
+            es(&str_of(&r["at"])
+                .chars()
+                .take(19)
+                .collect::<String>()
+                .replace('T', " ")),
             e(&r["user"]),
             if truthy(role) { e(role) } else { String::new() },
             e(&r["action"]),
@@ -290,25 +420,49 @@ pub fn render_html(p: &Value) -> Result<String> {
     }
     let sources: Vec<String> = p["sources"]
         .as_object()
-        .map(|o| o.iter().map(|(k, u)| format!("<a href='{}'>{}</a>", e(u), es(k))).collect())
+        .map(|o| {
+            o.iter()
+                .map(|(k, u)| format!("<a href='{}'>{}</a>", e(u), es(k)))
+                .collect()
+        })
         .unwrap_or_default();
     let sources = sources.join(" · ");
     let signoff = if truthy(so) {
         let detail = &so["detail"];
-        let dec = detail.get("decision").map(str_of).unwrap_or_default().to_uppercase();
+        let dec = detail
+            .get("decision")
+            .map(str_of)
+            .unwrap_or_default()
+            .to_uppercase();
         let note = get(detail, "note");
         format!(
             "<b>{}</b> by {} on {}{}",
             es(&dec),
             e(&so["user"]),
             es(&str_of(&so["at"]).chars().take(10).collect::<String>()),
-            if truthy(note) { format!(" · {}", e(note)) } else { String::new() }
+            if truthy(note) {
+                format!(" · {}", e(note))
+            } else {
+                String::new()
+            }
         )
     } else {
         "Not signed off yet (<code>aiqa signoff</code>)".to_string()
     };
-    let na = |v: &Value| if v.is_null() { "n/a".to_string() } else { str_of(v) };
-    let pctv = |v: &Value| if v.is_null() { "n/a".to_string() } else { pct(py::as_f64(v).unwrap_or(0.0), 0) };
+    let na = |v: &Value| {
+        if v.is_null() {
+            "n/a".to_string()
+        } else {
+            str_of(v)
+        }
+    };
+    let pctv = |v: &Value| {
+        if v.is_null() {
+            "n/a".to_string()
+        } else {
+            pct(py::as_f64(v).unwrap_or(0.0), 0)
+        }
+    };
     let or = |s: String, d: &str| if s.is_empty() { d.to_string() } else { s };
     Ok(format!(
         r#"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -332,7 +486,11 @@ pub fn render_html(p: &Value) -> Result<String> {
 <p class="note">Sources: {sources}</p></main></body></html>"#,
         project = e(&p["project"]),
         version = e(&p["aiqa_version"]),
-        generated = es(&str_of(&p["generated_at"]).chars().take(19).collect::<String>().replace('T', " ")),
+        generated = es(&str_of(&p["generated_at"])
+            .chars()
+            .take(19)
+            .collect::<String>()
+            .replace('T', " ")),
         verdict = str_of(&p["verdict"]),
         headline = e(&p["headline"]),
         acc = pctv(&n["answer_accuracy"]),
@@ -343,6 +501,9 @@ pub fn render_html(p: &Value) -> Result<String> {
         rows_tested = or(rows_tested, "<tr><td colspan=7>No runs yet</td></tr>"),
         rows_risks = or(rows_risks, "<tr><td colspan=3>No open risks</td></tr>"),
         rows_owasp = or(rows_owasp, "<tr><td colspan=5>No red-team run</td></tr>"),
-        rows_log = or(rows_log, "<tr><td colspan=5>No human decisions logged yet</td></tr>"),
+        rows_log = or(
+            rows_log,
+            "<tr><td colspan=5>No human decisions logged yet</td></tr>"
+        ),
     ))
 }

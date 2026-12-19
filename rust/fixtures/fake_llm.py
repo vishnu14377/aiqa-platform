@@ -3,6 +3,7 @@
 Serves both APIs aiqa talks to:
   POST /v1/chat/completions, /chat/completions   OpenAI-compatible (judge, generator, attacker)
   POST /v1/messages                              Anthropic Messages API (judge, generator, the QA agent)
+  POST /slow/<port>/<path>                       forwards to 127.0.0.1:<port>/<path> after 150 ms (a slower variant)
 
 Every answer is a pure function of the request body (no state between requests), so the original and the
 Rust port get the same answers in any order and on every run.
@@ -220,6 +221,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):  # noqa: N802
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         path = self.path.split("?")[0]
+        m = re.match(r"/slow/(\d+)(/.*)", path)
+        if m:
+            import time
+            import urllib.request
+            time.sleep(0.15)
+            req = urllib.request.Request(f"http://127.0.0.1:{m.group(1)}{m.group(2)}", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return self._send(r.status, json.loads(r.read() or b"{}"))
         if path == "/hook":
             return self._send(200, {"ok": True})
         if path == "/hook-fail":
@@ -286,9 +296,13 @@ class Handler(BaseHTTPRequestHandler):
             if msgs and msgs[-1].get("role") == "user" and prompt == "Reply with only the JSON object.":
                 text = json.dumps({"reasoning": "Second try after a reply that was not JSON; it meets the criterion.", "verdict": "pass"})
             content, stop = [{"type": "text", "text": text}], "end_turn"
+        # token counts ignore measured latencies (tool results quote them), so they do not depend on timing,
+        # nor the folder the case runs in (tool results quote absolute dataset paths)
+        msgs_text = re.sub(r'latency(_p50|_p95)?_ms\\*": [0-9.]+', 'latency_ms": 0', json.dumps(msgs))
+        msgs_text = re.sub(r'/[^"\s]*/rust/fixtures/proj/', 'proj/', msgs_text)
         cached = sum(len(b.get("text", "")) for m in msgs if isinstance(m.get("content"), list)
                      for b in m["content"] if isinstance(b, dict) and b.get("cache_control"))
-        usage = {"input_tokens": len(json.dumps(msgs)) // 4 - cached // 4, "output_tokens": len(json.dumps(content)) // 4,
+        usage = {"input_tokens": len(msgs_text) // 4 - cached // 4, "output_tokens": len(json.dumps(content)) // 4,
                  "cache_read_input_tokens": cached // 4 if cached and h(json.dumps(msgs), 2) else 0,
                  "cache_creation_input_tokens": cached // 4 if cached and not h(json.dumps(msgs), 2) else 0}
         self._send(200, {"id": "msg_fake", "type": "message", "role": "assistant", "model": body.get("model"),

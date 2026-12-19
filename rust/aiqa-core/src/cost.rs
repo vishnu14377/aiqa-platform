@@ -34,12 +34,17 @@ pub struct CostMeter {
 
 impl CostMeter {
     fn total(&self) -> f64 {
-        self.by_model.iter().map(|(_, m)| m.usd).sum()
+        self.by_model.iter().fold(0.0, |a, (_, m)| a + m.usd)
     }
 }
 
 pub static METER: LazyLock<Mutex<CostMeter>> = LazyLock::new(|| {
-    Mutex::new(CostMeter { max_usd: None, max_raw: Value::Null, prices: default_prices(), by_model: Vec::new() })
+    Mutex::new(CostMeter {
+        max_usd: None,
+        max_raw: Value::Null,
+        prices: default_prices(),
+        by_model: Vec::new(),
+    })
 });
 
 fn meter() -> std::sync::MutexGuard<'static, CostMeter> {
@@ -74,14 +79,25 @@ pub fn check() -> Result<()> {
 pub fn add(model: &str, input_tokens: i64, output_tokens: i64, cache_read: i64, cache_write: i64) {
     let mut m = meter();
     let priced = m.prices.iter().any(|(k, _)| k == model);
-    let (pin, pout) = m.prices.iter().find(|(k, _)| k == model).map(|(_, p)| *p).unwrap_or((0.0, 0.0));
+    let (pin, pout) = m
+        .prices
+        .iter()
+        .find(|(k, _)| k == model)
+        .map(|(_, p)| *p)
+        .unwrap_or((0.0, 0.0));
     let usd = ((input_tokens as f64 + cache_write as f64 * 1.25 + cache_read as f64 * 0.1) * pin
         + output_tokens as f64 * pout)
         / 1e6;
     let idx = match m.by_model.iter().position(|(k, _)| k == model) {
         Some(i) => i,
         None => {
-            m.by_model.push((model.to_string(), ModelUse { priced, ..Default::default() }));
+            m.by_model.push((
+                model.to_string(),
+                ModelUse {
+                    priced,
+                    ..Default::default()
+                },
+            ));
             m.by_model.len() - 1
         }
     };
@@ -108,7 +124,11 @@ pub fn summary() -> Value {
     }
     let total = m.total();
     // `round(sum)` is an int only when nothing was spent on an empty meter: sum([]) == 0
-    let total_v = if m.by_model.is_empty() { json!(0) } else { py::fround(total, 4) };
+    let total_v = if m.by_model.is_empty() {
+        json!(0)
+    } else {
+        py::fround(total, 4)
+    };
     json!({"total_usd": total_v, "max_usd": m.max_raw, "by_model": Value::Object(by)})
 }
 
@@ -122,7 +142,10 @@ pub fn configure(cfg: &Config) {
     if let Some(prices) = py::get(b, "prices").as_object() {
         for (k, v) in prices {
             let a = v.as_array().cloned().unwrap_or_default();
-            let p = (a.first().and_then(py::as_f64).unwrap_or(0.0), a.get(1).and_then(py::as_f64).unwrap_or(0.0));
+            let p = (
+                a.first().and_then(py::as_f64).unwrap_or(0.0),
+                a.get(1).and_then(py::as_f64).unwrap_or(0.0),
+            );
             if let Some(slot) = m.prices.iter_mut().find(|(n, _)| n == k) {
                 slot.1 = p;
             } else {
